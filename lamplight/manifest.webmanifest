@@ -1,0 +1,1 @@
+{"name": "Lamplight: The Undertide of Brindle Cove", "short_name": "Lamplight", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#04121c", "theme_color": "#04121c", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}]}

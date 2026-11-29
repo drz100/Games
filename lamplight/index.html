@@ -67,6 +67,11 @@ body{font-family:var(--body);-webkit-text-size-adjust:100%;-webkit-user-select:n
 #tbtns button.primary{background:rgba(31,95,85,.92);border-color:#e8c172}
 #here{position:sticky;top:0;z-index:2;margin:0 -18px 6px;padding:8px 18px 7px;font-family:var(--sc);font-weight:700;font-size:20px;color:var(--gold);background:linear-gradient(#0d1d24 75%,rgba(13,29,36,0));letter-spacing:.5px}
 #log .msg.room.new{display:none}
+.msg.subhead{display:flex;align-items:center;gap:14px;margin:14px 0 10px;padding-top:10px;border-top:1px solid #2a3f46}
+.msg.subhead img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none;box-shadow:0 3px 10px #000;border:1px solid #5a4422}
+.msg.subhead .shname{font-family:var(--sc);font-weight:700;font-size:23px;color:var(--gold);line-height:1.15}
+.msg.subhead .shsub{font-family:var(--sc);font-size:15px;color:var(--acc);margin-top:3px}
+.msg.subhead.old{opacity:.75} .msg.subhead.old img{width:56px;height:56px}
 #more{position:absolute;right:14px;bottom:12px;font-family:var(--sc);font-size:16px;color:#1a1208;background:#e8c172;border:0;border-radius:20px;padding:8px 16px;box-shadow:0 3px 10px #000;opacity:0;pointer-events:none;transition:opacity .2s}
 #more.show{opacity:1;pointer-events:auto}
 #panel button.back{border-color:var(--acc);color:var(--acc)}
@@ -638,6 +643,34 @@ function endBanish(){
   return "You hold up the Wakelight. It flares green-white, brighter than the lamp itself, and the Fogwright recoils with a sound like a hundred kettles. It shrinks, sinks, and pours down the cliffs and back into the deep, and the hanging sea goes with it.\n\nDawn comes up over Brindle Cove. The town wakes, puzzled and damp. Odessa climbs the stairs and eats her bun, which is still warm.\n\nIt's a happy ending, mostly. But some nights, when the fog comes in, you think you hear it out there, lonely, and you wonder if there might have been another way.";
 }
 
+
+// ---------- pictures for every clickable thing ----------
+const th = n => 'things/'+n+'.jpg', sh = n => 'img/shot_'+n+'.jpg', it = n => 'items/'+n+'.jpg';
+const PICS = {
+  'shed.note':th('note'), 'shed.pole':it('pole'), 'shed.bench':th('bench'), 'shed.can':it('can'), 'shed.matches':it('matches'),
+  'shed.board':th('board'), 'shed.cot':th('cot'), 'shed.window':()=>U()?th('window_under'):sh('fogwall'), 'shed.fish':th('fish'),
+  'harbor.lighthouse':()=>U()?sh('lighthouse_under'):sh('lighthouse_dusk'), 'harbor.chandlery':th('chandlery_door'), 'harbor.gloamer':sh('gloamer'),
+  'bakery.tolliver':()=>U()?th('tolliver_under'):th('tolliver_dusk'), 'bakery.oven':()=>U()?th('oven_under'):th('oven_dusk'),
+  'bakery.jars':th('jars'), 'bakery.lard':it('lard'), 'bakery.bunbag':it('bun'), 'bakery.bread':th('bread'),
+  'square.lamp':th('square_lamp'), 'square.fountain':()=>U()?sh('fountain_column'):sh('fountain_dusk'), 'square.tower':sh('clocktower'),
+  'square.library':sh('library_front'), 'square.arcade':sh('arcade_window'),
+  'cliff.lighthouse':()=>U()?sh('lighthouse_under'):sh('lighthouse_dusk'), 'cliff.fog':()=>U()?th('fog_under'):sh('fogwall'),
+  'cliff.lamp':()=>F('clifflamp')?th('cliff_lamp_lit'):th('cliff_lamp'),
+  'lhbase.door':()=>U()?th('door_coral'):th('door_dusk'), 'lhbase.window':sh('odessa_window'),
+  'pier.odessa':()=>F('odessa')?th('odessa_awake'):th('odessa_asleep'), 'pier.bell':sh('bell'),
+  'beach.pools':sh('tidepools'), 'beach.cave':()=>F('lowtide')?th('cave_open'):sh('cave_flooded'),
+  'cave.walls':th('cave_walls'), 'cave.breathing':th('cave_breathing'),
+  'grotto.crab':()=>F('crabSwap')?th('crab_helmet'):th('crab_lens'), 'grotto.fog':th('grotto_fog'),
+  'chandlery.barrel':th('barrel'), 'chandlery.helmet':sh('helmet'), 'chandlery.albatross':th('albatross'), 'chandlery.stuff':th('ropes'),
+  'library.books':sh('books'), 'library.okafor':()=>F('librarian')?th('okafor_awake'):th('okafor_asleep'),
+  'arcade.dex':()=>F('dex')?th('dex_awake'):th('dex_asleep'), 'arcade.claw':th('claw_machine'), 'arcade.book':it('book'), 'arcade.pinball':th('pinball'),
+  'clock.mech':th('clock_mech'), 'clock.face':th('clock_face'),
+  'stairs.gloamers':th('baby_gloamers'), 'stairs.chair':th('chair'),
+  'lamp.lamp':th('great_lamp'), 'lamp.windows':sh('fogface'),
+};
+function thingPic(t){ const p=PICS[S.room+'.'+t.id]; return typeof p==='function'?p():p; }
+function subhead(name, img, sub){ OUT.push({t:name, cls:'subhead', img, sub}); }
+
 // ---------- ENGINE API ----------
 const INSIDE = new Set(['shed','bakery','chandlery','library','arcade','clock','stairs','lamp']);
 const SHOPS = new Set(['bakery','chandlery','arcade']);
@@ -671,7 +704,7 @@ function enterRoom(){
 function flush(){ const o=OUT; OUT=[]; S.log.push(...o); if(S.log.length>80) S.log=S.log.slice(-80); return o; }
 function itemImg(i){ return i==='jar' && F('jarGlow') ? 'jarglow' : i; }
 function act(fn){ OUT=[]; GOT=[]; if(S.ended) return flush(); S.shot=null; const r=fn(); if(typeof r==='string') say(r);
-  GOT.forEach(i=>OUT.push({t:'Added to your pockets: '+nm(i)+'.', cls:'gotitem', img:itemImg(i)})); GOT=[];
+  GOT.forEach(i=>OUT.push({t:'Added to your pockets: '+nm(i)+'.', cls:'gotitem', img:'items/'+itemImg(i)+'.jpg'})); GOT=[];
   S.moves++; S.ver++; return flush(); }
 
 function doLook(){ return act(()=>{ say(room().name,'room'); return room().desc(); }); }
@@ -691,6 +724,7 @@ function findThing(id){ return things().find(t=>t.id===id); }
 function doVerb(id, verb){
   return act(()=>{
     const t=findThing(id); if(!t) return "That's not here any more.";
+    subhead(t.name, thingPic(t), verb==='look'||verb==='take'||verb==='talk' ? null : verb);
     if(verb==='look'){ const sh = typeof t.shot==='function' ? t.shot() : t.shot; if(sh) S.shot=sh; return t.look(); }
     if(verb==='take') return t.take ? t.take() : "You can't take that.";
     if(verb==='talk') return t.talk ? t.talk() : "It isn't much of a talker.";
@@ -715,12 +749,14 @@ function doUse(item, target, targetIsItem){
   return act(()=>{
     if(!has(item)) return;
     if(targetIsItem){
+      subhead(nm(target), 'items/'+itemImg(target)+'.jpg', 'with the '+nm(item).toLowerCase());
       if(item===target) return "That would be philosophically interesting but practically useless.";
       const key=[item,target].sort().join('+');
       if(COMBOS[key]) return COMBOS[key]();
       return "Nothing happens. The "+nm(item).toLowerCase()+" and the "+nm(target).toLowerCase()+" have nothing to say to each other.";
     }
     const t=findThing(target); if(!t) return;
+    subhead(t.name, thingPic(t), 'with the '+nm(item).toLowerCase());
     if(t.use && t.use[item]) return t.use[item]();
     const r=room(); if(r.useAny && r.useAny[item]){ const x=r.useAny[item](); if(x) return x; }
     if(item==='wakelight') return "You hold up the Wakelight. It glows politely at the "+t.name.toLowerCase()+", but stays quiet. Not here.";
@@ -730,15 +766,15 @@ function doUse(item, target, targetIsItem){
 }
 // set jar down in open places
 ['square'].forEach(k=>{ ROOMS[k].useAny={jar:lureJar}; });
-function doExamineItem(i){ return act(()=>{ OUT.push({t:ds(i), cls:'itemmsg', img:itemImg(i), name:nm(i)}); }); }
-function doListen(){ return act(()=>{ sfx('glim'); return "The Wakelight hums against your palm, and a thought arrives that isn't quite yours:\n\n" + hint(); }); }
+function doExamineItem(i){ return act(()=>{ subhead(nm(i), 'items/'+itemImg(i)+'.jpg', 'in your pockets'); return ds(i); }); }
+function doListen(){ return act(()=>{ sfx('glim'); subhead('The Wakelight', 'items/wakelight.jpg', 'listening'); return "The Wakelight hums against your palm, and a thought arrives that isn't quite yours:\n\n" + hint(); }); }
 function doChoice(i){
   return act(()=>{ const c=S.choice; if(!c) return; S.choice=null; const r=c.options[i].fn(); return r; });
 }
 function doClaw(now){ return act(()=>{ if(S.mini!=='claw') return; clawDrop(now); }); }
 function doClawQuit(){ return act(()=>{ S.mini=null; return "You step back from the machine. The claw sags, disappointed."; }); }
 
-if(typeof module!=='undefined') module.exports = {itemImg, get S(){return S}, set S(v){S=v}, begin, doLook, doGo, doVerb, doUse, doExamineItem, doListen, doChoice, doClaw, doClawQuit, things, exits, thingVerbs, nm, ITEMS, ROOMS, MAXSCORE, clawPos, CLAW_TARGET, hint};
+if(typeof module!=='undefined') module.exports = {itemImg, thingPic, get S(){return S}, set S(v){S=v}, begin, doLook, doGo, doVerb, doUse, doExamineItem, doListen, doChoice, doClaw, doClawQuit, things, exits, thingVerbs, nm, ITEMS, ROOMS, MAXSCORE, clawPos, CLAW_TARGET, hint};
 </script>
 <script>// ===== LAMPLIGHT: painted scenes + live effects =====
 const W=1280, H=720;
@@ -917,7 +953,9 @@ function paras(t){ return esc(t).split('\n\n').map(p=>'<p>'+p.replace(/\n/g,'<br
 function renderLog(){
   const el=$('#log'); const L=S.log; const start=Math.max(0,L.length-40);
   let h=''; for(let i=start;i<L.length;i++){ const m=L[i]; const age=i>=ui.newFrom?'new':'old';
-    if(m.img) h+=`<div class="msg card ${m.cls||''} ${age}"><img src="items/${esc(m.img)}.jpg" alt=""><div>${m.name?'<div class="cardname">'+esc(m.name)+'</div>':''}${paras(m.t)}</div></div>`;
+    const src = m.img ? (m.img.includes('/') ? m.img : 'items/'+m.img+'.jpg') : null;
+    if(m.cls==='subhead') h+=`<div class="msg subhead ${age}">${src?`<img src="${esc(src)}" alt="">`:''}<div><div class="shname">${esc(m.t)}</div>${m.sub?`<div class="shsub">${esc(m.sub)}</div>`:''}</div></div>`;
+    else if(src) h+=`<div class="msg card ${m.cls||''} ${age}"><img src="${esc(src)}" alt=""><div>${m.name?'<div class="cardname">'+esc(m.name)+'</div>':''}${paras(m.t)}</div></div>`;
     else h+=`<div class="msg ${m.cls||''} ${age}">${paras(m.t)}</div>`; }
   el.innerHTML=`<div id="here">${esc(S.ended?'The End':ROOMS[S.room].name)}</div>`+h+`<div class="spacer" style="height:${Math.max(0,el.clientHeight-120)}px"></div>`;
   const hereH = el.querySelector('#here').offsetHeight;

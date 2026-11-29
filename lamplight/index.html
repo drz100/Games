@@ -24,14 +24,15 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overscroll-behavior:none}
 body{font-family:var(--body);-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
-#app{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;max-width:1180px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;max-width:1180px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #stage{background:#000;position:relative;line-height:0;border-bottom:2px solid #5a4422;box-shadow:0 2px 0 #1a1208}
-#cv{width:100%;aspect-ratio:16/9;display:block;max-height:46dvh;object-fit:contain;background:#000}
+#cv{width:100%;aspect-ratio:16/9;display:block;max-height:34dvh;object-fit:contain;background:#000}
 #status{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(#1a2a30,#0c1a20);border-bottom:2px solid #5a4422;font-family:var(--sc);font-size:18px}
 #roomname{flex:1;font-weight:700;color:var(--gold);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
 #score{color:var(--dim);font-size:16px} .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--acc);margin-left:4px} .dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
 #menuBtn{background:#132a33;border:1px solid #5a4422;color:var(--gold);font-size:18px;border-radius:8px;padding:3px 12px;cursor:pointer}
-#log{overflow-y:auto;padding:12px 18px 22px;font-size:19px;line-height:1.5;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
+#logwrap{position:relative;min-height:0;display:flex}
+#log{flex:1;min-height:0;overflow-y:auto;padding:12px 18px 56px;font-size:19px;line-height:1.5;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
 .msg{margin:0 0 4px} .msg p{margin:0 0 10px} .msg.old{color:#b4ab97} .msg.old.room{color:#b89a5c}
 .msg.room{font-family:var(--sc);font-weight:700;color:var(--gold);margin-top:16px;font-size:21px;letter-spacing:.5px}
 .msg.title{font-family:var(--deco);color:var(--acc);font-size:26px;text-align:center;line-height:1.25;text-shadow:0 0 14px rgba(127,224,200,.35)}
@@ -40,7 +41,7 @@ body{font-family:var(--body);-webkit-text-size-adjust:100%;-webkit-user-select:n
 .msg.card{display:flex;gap:14px;align-items:flex-start;background:#0f232b;border:1px solid #3a3420;border-radius:12px;padding:10px 12px 0;margin:6px 0 10px}
 .msg.card img{width:84px;height:84px;border-radius:10px;flex:none;box-shadow:0 2px 8px #000;margin-bottom:10px} .msg.gotitem img{width:56px;height:56px}
 .msg.gotitem{font-family:var(--sc);color:var(--gold);font-size:17px;align-items:center} .cardname{font-family:var(--sc);font-weight:700;color:var(--gold);font-size:19px;margin-bottom:2px}
-#panel{background:linear-gradient(#0f2630,#0a1b22);border-top:2px solid #5a4422;padding:8px 10px calc(10px + env(safe-area-inset-bottom));max-height:44dvh;overflow-y:auto}
+#panel{background:linear-gradient(#0f2630,#0a1b22);border-top:2px solid #5a4422;padding:8px 10px calc(10px + env(safe-area-inset-bottom));max-height:34dvh;overflow-y:auto}
 .sec{margin-bottom:6px} .hd{font-family:var(--sc);font-size:15px;letter-spacing:1px;color:var(--dim);margin:4px 2px 6px}
 #panel button{font-family:var(--body);font-size:17px;color:var(--ink);background:linear-gradient(#183641,#112832);border:1px solid #33515a;border-radius:10px;padding:9px 14px;margin:0 6px 7px 0;cursor:pointer;min-height:46px;text-align:left;box-shadow:0 2px 0 #050d11}
 #panel button:active{background:var(--btnh);transform:translateY(1px);box-shadow:none}
@@ -64,12 +65,15 @@ body{font-family:var(--body);-webkit-text-size-adjust:100%;-webkit-user-select:n
 #title .tag{font-style:italic;color:#e6f2ee;font-size:17px;max-width:560px;margin:8px auto 20px;text-shadow:0 2px 6px #000}
 #tbtns button{font-family:var(--sc);font-size:21px;padding:13px 34px;margin:6px;border-radius:12px;border:2px solid #8a7440;background:rgba(14,32,40,.85);color:#f3ead2;cursor:pointer;min-width:190px;box-shadow:0 3px 0 #000}
 #tbtns button.primary{background:rgba(31,95,85,.92);border-color:#e8c172}
+#more{position:absolute;right:14px;bottom:12px;font-family:var(--sc);font-size:16px;color:#1a1208;background:#e8c172;border:0;border-radius:20px;padding:8px 16px;box-shadow:0 3px 10px #000;opacity:0;pointer-events:none;transition:opacity .2s}
+#more.show{opacity:1;pointer-events:auto}
+#panel button.back{border-color:var(--acc);color:var(--acc)}
 #loading{font-family:var(--sc);color:#e8c172;font-size:18px;padding:14px}
 @media (min-width:900px) and (orientation:landscape){
-  #app{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);grid-template-rows:auto auto 1fr}
-  #status{grid-column:1 / 3;grid-row:1} #stage{grid-column:1;grid-row:2} #log{grid-column:1;grid-row:3}
+  #app{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #status{grid-column:1 / 3;grid-row:1} #stage{grid-column:1;grid-row:2} #logwrap{grid-column:1;grid-row:3}
   #panel{grid-column:2;grid-row:2 / 4;max-height:none;border-top:none;border-left:2px solid #5a4422}
-  #cv{max-height:60dvh}
+  #cv{max-height:52dvh}
 }
 body.titlemode #stage{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;border:0}
 body.titlemode #cv{max-height:100dvh;height:100%;width:100%;object-fit:cover;object-position:72% 50%}
@@ -79,7 +83,7 @@ body.titlemode #cv{max-height:100dvh;height:100%;width:100%;object-fit:cover;obj
 <div id="app">
   <div id="status"><span id="roomname">Lamplight</span><span id="glims"></span><span id="score"></span><button id="menuBtn" aria-label="Menu">☰</button></div>
   <div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
-  <div id="log"></div>
+  <div id="logwrap"><div id="log"></div><button id="more" aria-label="More text">More ▾</button></div>
   <div id="panel"></div>
 </div>
 <div id="title">
@@ -210,7 +214,7 @@ ROOMS.shed = {
       acts: F('pried') ? [] : [{label:'Step on it', fn:()=>"SQUEEEAK. It sounds hollower than you remember."}, {label:'Pry it up', fn:pryBoard}],
       use:{pole:pryBoard}},
     {id:'cot', name:'Cot', look:()=>"Strictly for emergencies. There have been a lot of emergencies.", acts:[{label:'Have a nap', fn:()=>"Not now. Odessa would know. She always knows."}]},
-    {id:'window', name:'Window', look:()=> U() ? "Outside, the sea hangs overhead like a ceiling, and a school of fish swims past the glass at chimney height." : "The sky over the harbor is going from peach to plum. Out past the point, a low grey wall of fog lies on the sea."},
+    {id:'window', name:'Window', shot:()=>U()?null:'shot_fogwall', look:()=> U() ? "Outside, the sea hangs overhead like a ceiling, and a school of fish swims past the glass at chimney height." : "The sky over the harbor is going from peach to plum. Out past the point, a low grey wall of fog lies on the sea."},
     U() && {id:'fish', name:'Silver fish', look:()=>"It looks at you. You look at it. It drifts away with the air of someone who will be writing a strongly worded letter.", take:()=>"It slips away like a thought you almost had."},
   ],
   exits:()=>[{label:'Outside to Harbor Street', to:'harbor', dir:'Out'}],
@@ -228,9 +232,9 @@ ROOMS.harbor = {
     ? "Harbor Street, drowned in air. The cobbles shine wet, the shop signs drift a few inches off their hooks, and the sea has risen into the sky above the rooftops and hangs there like a ceiling. Everything is the colour of the inside of a bottle." + (F('lured') ? " The chandlery door is clear now." : "\n\nA Gloamer hangs in front of the chandlery door: a jellyfish of pale light the size of a wardrobe, tendrils swaying. It isn't doing anything. It is very good at not doing anything in front of that door.")
     : "Harbor Street curves along the water like it's keeping an eye on it. Tolliver's Bakery glows butter-yellow; next door, Gage's Chandlery has a CLOSED sign and a painted anchor. Your shed is west. The square is up the hill to the north, the pier is south, and to the east the cliff path climbs toward the lighthouse, which, you notice, is dark.",
   things:()=>[
-    {id:'lighthouse', name:'The lighthouse', look:()=> U() ? "Up on the headland the Brindle Light stands dark, a grey finger in grey fog." : "The Brindle Light should be turning by now. It isn't. Odessa has not missed a lighting in forty-one years, including the night of her own wedding, which she attended by telescope."},
+    {id:'lighthouse', name:'The lighthouse', shot:()=>U()?'shot_lighthouse_under':'shot_lighthouse_dusk', look:()=> U() ? "Up on the headland the Brindle Light stands dark, a grey finger in grey fog." : "The Brindle Light should be turning by now. It isn't. Odessa has not missed a lighting in forty-one years, including the night of her own wedding, which she attended by telescope."},
     {id:'chandlery', name:"Gage's Chandlery", look:()=> U() ? "The door hangs open. Inside, shapes of rope and barrels." : "CLOSED. BACK AT DAWN. –G. Mr. Gage keeps sailor's hours."},
-    U() && !F('lured') && {id:'gloamer', name:'Gloamer', look:()=>"It turns its glow toward you lazily, the way a cat looks at a door it has no intention of using. Gloamers, Odessa called them in her bedtime stories: the fog's lanterns. They drift toward light like moths, and they do not like being argued with.",
+    U() && !F('lured') && {id:'gloamer', name:'Gloamer', shot:'shot_gloamer', look:()=>"It turns its glow toward you lazily, the way a cat looks at a door it has no intention of using. Gloamers, Odessa called them in her bedtime stories: the fog's lanterns. They drift toward light like moths, and they do not like being argued with.",
       talk:()=>"It makes a sound like a wet finger on a wine glass. You decide to take that as a no.",
       take:()=>"You'd sooner hug a chandelier made of nettles.",
       use:{
@@ -287,7 +291,7 @@ ROOMS.square = {
   things:()=>[
     {id:'lamp', name:'Lamp post', look:()=> F('squarelamp') ? (U() ? "Still burning, but the flame has turned blue and cold." : "Burning gold. The flame keeps leaning east, toward the sea, though there's no wind.") : "A cast-iron lamp post, its lantern eight feet up. The wick is trimmed. You trimmed it.",
       acts: F('squarelamp') ? [] : [{label:'Light the lamp', fn:lightSquare}], use:{matches:lightSquare, pole:lightSquare}},
-    {id:'fountain', name:'Fountain', look:()=>{
+    {id:'fountain', name:'Fountain', shot:()=>!U()?'shot_fountain_dusk':((!F('clapperGot')||!F('tokenGot'))?'shot_fountain_column':null), look:()=>{
         if(!U()) return "Coins wink at the bottom, a whole town's worth of wishes. Something heavier lies among them: a brass bell clapper, green with age. Funny thing to wish with.";
         const left = [!has('clapper')&&!F('clapperGot')&&'the brass clapper', !F('tokenGot')&&'an arcade token'].filter(Boolean);
         return "The water climbs upward in a slow glassy column and vanishes into the sea overhead. " + (left.length ? "Turning in it, well above your head: " + left.join(' and ') + ', among a slow blizzard of pennies.' : "Nothing left in it but pennies, and those are other people's wishes.");
@@ -298,9 +302,9 @@ ROOMS.square = {
         if(!F('clapperGot')){ set('clapperGot'); give('clapper'); pts('clapper',true); }
         if(!F('tokenGot')){ set('tokenGot'); give('token'); pts('token'); }
         say("The column of water shivers and drops, just for a moment, like a curtain falling, and the clapper and a brass token land neatly in your hands. Then the fountain climbs back up, as if nothing happened.");})}},
-    {id:'tower', name:'Clock tower', look:()=> U() ? "Its door stands open. Inside, stairs go up into ticking dark. The clock face has stopped." : "Brindle Cove's clock tower, 1887. Its door is locked; the key lives with the Mayor, who lives in Florida from November to April."},
-    {id:'library', name:'Library', look:()=> U() ? "Its door hangs open. Something flaps past the windows. Several somethings." : "Closed. A sign in the window: GONE HOME. READ SOMETHING. –M.O."},
-    {id:'arcade', name:'Cove Arcade', look:()=> U() ? "The neon sign flickers aqua. The door is open." : "Locked, but through the glass you can see Dex playing pinball alone in the dark, the way he does every night after closing."},
+    {id:'tower', name:'Clock tower', shot:()=>U()?null:'shot_clocktower', look:()=> U() ? "Its door stands open. Inside, stairs go up into ticking dark. The clock face has stopped." : "Brindle Cove's clock tower, 1887. Its door is locked; the key lives with the Mayor, who lives in Florida from November to April."},
+    {id:'library', name:'Library', shot:()=>U()?null:'shot_library_front', look:()=> U() ? "Its door hangs open. Something flaps past the windows. Several somethings." : "Closed. A sign in the window: GONE HOME. READ SOMETHING. –M.O."},
+    {id:'arcade', name:'Cove Arcade', shot:()=>U()?null:'shot_arcade_window', look:()=> U() ? "The neon sign flickers aqua. The door is open." : "Locked, but through the glass you can see Dex playing pinball alone in the dark, the way he does every night after closing."},
   ],
   exits:()=>[
     {label:'South to Harbor Street', to:'harbor', dir:'S'},
@@ -332,8 +336,8 @@ ROOMS.cliff = {
     ? "The cliff path, buried in fog so thick it has texture. Halfway up stands an old iron lamp post that nobody has lit since the road was paved. " + (F('clifflamp') ? "It burns now, a small warm coin of light, and the path to the lighthouse shows clear through the murk." : "It's dark. Above it, the path dissolves into grey.")
     : "The cliff path climbs east from the harbor through sea grass and wind. Below, the water is turning from blue to pewter. Above, the lighthouse stands on its headland, tall and white and still dark. The fog is on the horizon, a long grey wall, and it is coming in faster than fog has any right to.",
   things:()=>[
-    {id:'lighthouse', name:'Lighthouse', look:()=>"The Brindle Light, white with a red band at the top. No beam. No glow in the keeper's window."},
-    {id:'fog', name:'The fog', look:()=> U() ? "It moves when you aren't looking at it, and stops, a little too innocently, when you are." : "It's coming in against the wind. That's not how fog works. You're fairly sure that's not how fog works."},
+    {id:'lighthouse', name:'Lighthouse', shot:()=>U()?'shot_lighthouse_under':'shot_lighthouse_dusk', look:()=>"The Brindle Light, white with a red band at the top. No beam. No glow in the keeper's window."},
+    {id:'fog', name:'The fog', shot:()=>U()?null:'shot_fogwall', look:()=> U() ? "It moves when you aren't looking at it, and stops, a little too innocently, when you are." : "It's coming in against the wind. That's not how fog works. You're fairly sure that's not how fog works."},
     U() && {id:'lamp', name:'Old lamp post', look:()=> F('clifflamp') ? "Burning warm and orange. The fog keeps a respectful distance." : "Old iron, salt-scabbed. There's still a stub of wick in it. Your grandfather might have trimmed that wick.",
       acts: F('clifflamp') ? [] : [{label:'Light the lamp', fn:lightCliff}], use:{matches:lightCliff, pole:lightCliff,
       wakelight:()=>"The stone stays quiet. This lamp wants an honest flame."}},
@@ -363,7 +367,7 @@ ROOMS.lhbase = {
       use:{key:()=>{ if(!U()) return "It isn't locked from out here. It's bolted from inside."; if(F('unlocked')) return "It's open.";
           set('unlocked'); pts('unlock'); sfx('door'); return "The scallop key slides into the coral lock and turns with a sound like a shell being opened. The coral crumbles away like sugar, and the door swings in.";},
         wakelight:()=>"The stone stays quiet. Some doors want their own key."}},
-    {id:'window', name:"Odessa's window", look:()=> U() ? "Dark, and full of slow-swimming fish." : "Dark. Her geraniums are on the sill. She'd never leave them out in a fog."},
+    {id:'window', name:"Odessa's window", shot:()=>U()?null:'shot_odessa_window', look:()=> U() ? "Dark, and full of slow-swimming fish." : "Dark. Her geraniums are on the sill. She'd never leave them out in a fog."},
   ],
   exits:()=>[
     {label:'Down the Cliff Path', to:'cliff', dir:'Down'},
@@ -394,7 +398,7 @@ ROOMS.pier = {
       take:()=> F('odessa') ? "She is not a parcel." : "You reach for the key and her hand closes over it, gentle and absolutely immovable. Sleepwalking or not, Odessa Pell does not hand over the lighthouse key.",
       use:{bun:()=> F('odessa') ? "'Is that a Tolliver bun?' She looks at it hungrily. 'Hang on to it. You'll want it for something. I can feel it in my knees.'" : "She doesn't even smell it. That's how you know it's bad.",
         wakelight:()=>"The stone hums, but it won't wake her. Some things need to be done the old way."}},
-    {id:'bell', name:'Harbor bell', look:()=> F('odessa') ? "The old bell, clapper back where it belongs." : "The harbor bell. They rang it for fog in the old days, and for weddings, and once for a very large fish. Its clapper has been missing since you were small. Someone said the Mayor's nephew threw it in the fountain on a dare.",
+    {id:'bell', name:'Harbor bell', shot:()=>F('odessa')?null:'shot_bell', look:()=> F('odessa') ? "The old bell, clapper back where it belongs." : "The harbor bell. They rang it for fog in the old days, and for weddings, and once for a very large fish. Its clapper has been missing since you were small. Someone said the Mayor's nephew threw it in the fountain on a dare.",
       acts: F('odessa') ? [{label:'Ring it', fn:()=>{sfx('bell'); return "BONNNG. Odessa winces. 'Once was plenty, love.'";}}] : [{label:'Ring it', fn:()=>"You swing the bell. It sways silently. A bell without a clapper is just a very heavy hat."}],
       use:{clapper:wakeOdessa}},
   ],
@@ -418,10 +422,10 @@ ROOMS.beach = {
   desc:()=> "A crescent of sand under the cliffs, silver in the Undertide light. Tide pools glow along the waterline, full of something luminous and green. " +
     (F('lowtide') ? "The tide has gone out a long way, wandering off as if it forgot something, and the mouth of the sea cave stands open and dripping." : "At the foot of the cliff a sea cave opens, or would if the tide weren't filling it to the roof. Water slaps at the rock."),
   things:()=>[
-    {id:'pools', name:'Glowing tide pools', look:()=>"The pools are full of a soft green slime that glows like a city seen from a plane. It ripples when you lean over it.",
+    {id:'pools', name:'Glowing tide pools', shot:'shot_tidepools', look:()=>"The pools are full of a soft green slime that glows like a city seen from a plane. It ripples when you lean over it.",
       take:()=> has('jar') ? useJarPools() : "It slides through your fingers like cold light. You'd need something to carry it in.",
       use:{jar:useJarPools}},
-    {id:'cave', name:'Sea cave', look:()=> F('lowtide') ? "Open and dripping. A green glow and a smell of old pennies come out of it." : "Full of sea to the roof. You'd need the tide to go out, a long way out."},
+    {id:'cave', name:'Sea cave', shot:()=>F('lowtide')?null:'shot_cave_flooded', look:()=> F('lowtide') ? "Open and dripping. A green glow and a smell of old pennies come out of it." : "Full of sea to the roof. You'd need the tide to go out, a long way out."},
   ],
   useAny:{jar:lureJar},
   exits:()=>[{label:'Up the steps to the Pier', to:'pier', dir:'Up'},
@@ -474,7 +478,7 @@ ROOMS.chandlery = {
       use:{can:fillCan, lard:()=>{ if(F('spigot')) return "It's turning fine already."; lose('lard'); set('spigot');
           return "You smear a generous fistful of Tolliver's lard over the spigot and work it back and forth. It squeals, then gives, then turns as smooth as a promise. Your hand will smell like pie crust for a week.";},
         wakelight:()=> F('spigot') ? "It's already turning." : offerGlimmer('free the spigot', ()=>{ set('spigot'); set('spigotGlim'); say("The rust on the spigot glows, flakes and falls away like autumn leaves.");})}},
-    !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', look:()=>"Brass, with a round glass faceplate, up on the highest shelf. Gage used to say it belonged to his grandfather, who was either a famous diver or a famous liar.",
+    !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', shot:'shot_helmet', look:()=>"Brass, with a round glass faceplate, up on the highest shelf. Gage used to say it belonged to his grandfather, who was either a famous diver or a famous liar.",
       take:()=>{ if(!has('pole')) return "It's on the top shelf, well out of reach."; give('helmet'); return "You hook the helmet down with your pole and catch it, staggering. It's heavy and roomy. You could live in it, if you were very small and very determined."; },
       use:{pole:()=>{ give('helmet'); return "You hook the helmet down with your pole and catch it, staggering. Heavy, roomy, very well made."; }}},
     {id:'albatross', name:'Stuffed albatross', look:()=>"It has been stuffed in an expression of profound regret. You know how it feels.", talk:()=>"It doesn't answer, which is the most sensible thing anyone has done tonight."},
@@ -493,7 +497,7 @@ ROOMS.library = {
   name:'Brindle Cove Library', scene:'library',
   desc:()=>"Tall windows, taller shelves, and tonight, books swimming slowly through the air in schools, their pages rippling like fins. " + (F('librarian') ? "Ms. Okafor is awake at her desk, catching books one at a time with a butterfly net and reshelving them with tremendous dignity." : "Ms. Okafor, the librarian, drifts between the stacks with her arms out, shushing them gently. They do not shush."),
   things:()=>[
-    {id:'books', name:'Swimming books', look:()=>"A school of paperbacks turns as one, like sardines. A heavy atlas cruises past like a whale. A blue book and a grey book flap lazily near the reading desk.",
+    {id:'books', name:'Swimming books', shot:'shot_books', look:()=>"A school of paperbacks turns as one, like sardines. A heavy atlas cruises past like a whale. A blue book and a grey book flap lazily near the reading desk.",
       acts:[{label:'Catch the blue book', fn:()=>{ set('readTide'); return "You snatch it out of the air. TIDES & TELLS OF BRINDLE COVE. It falls open where someone has dog-eared it:\n\n'The town clock was built by the same hands as the harbor wall, and the old folk swore the two were married. Set the clock to three, they said, and the sea goes out to visit its mother.'\n\nThe book wriggles free and swims off.";}},
         {label:'Catch the grey book', fn:()=>{ set('readLegend'); return "THE FOG THAT WAS NEVER SEEN, a children's book, very old. You read the last page:\n\n'And every night for a thousand years the fog rolled in, and every night the people lit their lamps to see through it. Nobody ever lit a lamp to look at it. So the fog grew lonely, and then sullen, and then hungry. If ever it comes up out of the deep,' the book ends, 'don't fight it. Show it how it looks in the light.'\n\nThe book flaps off, shedding a little dust.";}}]},
     {id:'okafor', name:'Ms. Okafor', look:()=> F('librarian') ? "Reading glasses on a chain, cardigan of authority. Awake and very cross with the books." : "Ms. Okafor, sleepwalking, arms out, shushing. Even asleep she is the most organized person in Brindle Cove.",
@@ -600,7 +604,7 @@ ROOMS.lamp = {
           return "You pour the oil into the reservoir. It glugs, gurgles and settles, and the wick drinks it up." + checkReady(); },
         matches:lightLamp,
         wakelight:()=>"The stone stays quiet. This light has to be lit the honest way."}},
-    {id:'windows', name:'Windows', look:()=>"Grey on every side. Something out there is pressing against the glass. Something large."},
+    {id:'windows', name:'Windows', shot:'shot_fogface', look:()=>"Grey on every side. Something out there is pressing against the glass. Something large."},
   ],
   exits:()=>[{label:'Down the Stairs', to:'stairs', dir:'Down'}],
 };
@@ -633,6 +637,8 @@ function endBanish(){
 }
 
 // ---------- ENGINE API ----------
+const INSIDE = new Set(['shed','bakery','chandlery','library','arcade','clock','stairs','lamp']);
+const SHOPS = new Set(['bakery','chandlery','arcade']);
 function room(){ return ROOMS[S.room]; }
 function things(){ return room().things().filter(Boolean); }
 function exits(){ return room().exits(); }
@@ -662,7 +668,7 @@ function enterRoom(){
 }
 function flush(){ const o=OUT; OUT=[]; S.log.push(...o); if(S.log.length>80) S.log=S.log.slice(-80); return o; }
 function itemImg(i){ return i==='jar' && F('jarGlow') ? 'jarglow' : i; }
-function act(fn){ OUT=[]; GOT=[]; if(S.ended) return flush(); const r=fn(); if(typeof r==='string') say(r);
+function act(fn){ OUT=[]; GOT=[]; if(S.ended) return flush(); S.shot=null; const r=fn(); if(typeof r==='string') say(r);
   GOT.forEach(i=>OUT.push({t:'Added to your pockets: '+nm(i)+'.', cls:'gotitem', img:itemImg(i)})); GOT=[];
   S.moves++; S.ver++; return flush(); }
 
@@ -671,14 +677,19 @@ function doGo(i){
   return act(()=>{
     const e=exits()[i]; if(!e) return;
     const b = e.block && e.block(); if(b) return b;
-    S.room=e.to; S.ov=null; enterRoom(); sfx('step');
+    const from=S.room; S.room=e.to; S.ov=null;
+    const fi=INSIDE.has(from), ti=INSIDE.has(e.to);
+    if(!fi && ti) sfx(SHOPS.has(e.to)?'doorBellOpen':'doorOpen');
+    else if(fi && !ti) sfx(SHOPS.has(from)?'doorBellClose':'doorClose');
+    else sfx('step');
+    enterRoom();
   });
 }
 function findThing(id){ return things().find(t=>t.id===id); }
 function doVerb(id, verb){
   return act(()=>{
     const t=findThing(id); if(!t) return "That's not here any more.";
-    if(verb==='look') return t.look();
+    if(verb==='look'){ const sh = typeof t.shot==='function' ? t.shot() : t.shot; if(sh) S.shot=sh; return t.look(); }
     if(verb==='take') return t.take ? t.take() : "You can't take that.";
     if(verb==='talk') return t.talk ? t.talk() : "It isn't much of a talker.";
     const a=(t.acts||[]).find(a=>a.label===verb); if(a) return a.fn();
@@ -732,7 +743,9 @@ const W=1280, H=720;
 const IMG_NAMES = ['shed_dusk','shed_under','harbor_dusk','harbor_under_g','harbor_under_clear','bakery_dusk','bakery_under',
   'square_dusk','square_dusk_unlit','square_under','cliff_dusk','cliff_under','cliff_under_lit','lhbase_dusk','lhbase_under','lhbase_open',
   'pier_asleep','pier_awake','beach_high','beach_low','cave','grotto_lens','grotto_helmet','chandlery','library_asleep','library_awake',
-  'arcade_asleep','arcade_awake','clock','stairs','lamp_dark','lamp_fog','ending','claw','claw_gear','title'];
+  'arcade_asleep','arcade_awake','clock','stairs','lamp_dark','lamp_fog','ending','claw','claw_gear','title',
+  'shot_lighthouse_dusk','shot_lighthouse_under','shot_clocktower','shot_arcade_window','shot_library_front','shot_fogwall','shot_odessa_window',
+  'shot_gloamer','shot_bell','shot_cave_flooded','shot_helmet','shot_fogface','shot_fountain_dusk','shot_fountain_column','shot_tidepools','shot_books'];
 const IMGS = {};
 function preload(onProgress){
   let n=0; return Promise.all(IMG_NAMES.map(k=>new Promise(res=>{ const im=new Image(); im.onload=im.onerror=()=>{ n++; onProgress&&onProgress(n/IMG_NAMES.length); res(); }; im.src='img/'+k+'.jpg'; IMGS[k]=im; })));
@@ -742,6 +755,7 @@ function sceneImage(s, force){
   if(s.ended) return 'ending';
   const f=s.f||{}, u=s.world==='under';
   if(s.mini==='claw' || (s.lastDrop && Date.now()-s.lastDrop.t<1400)) return (s.inv.includes('gear') && !(s.lastDrop && Date.now()-s.lastDrop.t<1400)) ? 'claw' : (s.inv.includes('gear')||f.gearIn ? 'claw' : 'claw_gear');
+  if(s.shot && IMGS[s.shot]) return s.shot;
   switch(s.room){
     case 'shed': return u?'shed_under':'shed_dusk';
     case 'harbor': return u?(f.lured?'harbor_under_clear':'harbor_under_g'):'harbor_dusk';
@@ -826,7 +840,8 @@ function draw(ctx, s, t, force){
   if(prevName && fade<1) paint(prevName,1);
   paint(curName,fade);
   if(FX[curName]) FX[curName](ctx,t,s);
-  if(s.world==='under' && !s.ended && force!=='title' && !['cave','grotto_lens','grotto_helmet','claw','claw_gear'].includes(curName)) bubbles(ctx,t,16);
+  if(curName.startsWith('shot_')){ ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,H-54,W,54); ctx.fillStyle='#efe6d2'; ctx.font="30px 'Alegreya SC', Georgia, serif"; ctx.textAlign='center'; ctx.fillText('Tap the picture to look back', W/2, H-18); ctx.textAlign='left'; }
+  if(s.world==='under' && !s.ended && force!=='title' && !curName.startsWith('shot_') && !['cave','grotto_lens','grotto_helmet','claw','claw_gear'].includes(curName)) bubbles(ctx,t,16);
   if(curName==='claw'||curName==='claw_gear') drawClaw(ctx,s);
   vignette(ctx,0.35);
 }
@@ -841,7 +856,7 @@ function pref(k,v){ try{ localStorage.setItem('lamplight-'+k, v?'on':'off'); }ca
 
 // ---------- sound effects ----------
 let AC=null;
-function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} if(AC) setTimeout(loadSfx,0); } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
 function tone(f,d,type='sine',v=0.08,when=0,slide=0){ const a=ac(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=f;
   const t0=a.currentTime+when; if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t0+d);
   g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+d+0.05); }
@@ -861,6 +876,12 @@ const SOUNDS = {
   coin:()=>{ tone(988,0.08,'square',0.04); tone(1319,0.2,'square',0.04,0.08); },
   win:()=>{ [392,523,659,784,1047,1319].forEach((f,i)=>tone(f,0.6,'triangle',0.06,i*0.12)); },
 };
+const SFX_FILES = {doorOpen:'sfx/door_open.mp3', doorClose:'sfx/door_close.mp3', doorBellOpen:'sfx/door_bell_open.mp3', doorBellClose:'sfx/door_bell_close.mp3'};
+const SFX_BUF = {}; let sfxLoading=false;
+function loadSfx(){ const a=ac(); if(!a||sfxLoading) return; sfxLoading=true;
+  Object.entries(SFX_FILES).forEach(([k,u])=>{ fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).then(buf=>{ SFX_BUF[k]=buf; }).catch(()=>{}); }); }
+function playBuf(k,v=0.7){ const a=ac(); const b=SFX_BUF[k]; if(!a||!b) return false; const s=a.createBufferSource(); s.buffer=b; const g=a.createGain(); g.gain.value=v; s.connect(g); g.connect(a.destination); s.start(); return true; }
+Object.keys(SFX_FILES).forEach(k=>{ SOUNDS[k]=()=>{ if(!playBuf(k)) SOUNDS.door(); }; });
 function playQueued(){ while(SFX_Q.length){ const n=SFX_Q.shift(); if(ui.sound && SOUNDS[n]) try{ SOUNDS[n](); }catch(e){} } }
 
 // ---------- music ----------
@@ -897,8 +918,10 @@ function renderLog(){
     if(m.img) h+=`<div class="msg card ${m.cls||''} ${age}"><img src="items/${esc(m.img)}.jpg" alt=""><div>${m.name?'<div class="cardname">'+esc(m.name)+'</div>':''}${paras(m.t)}</div></div>`;
     else h+=`<div class="msg ${m.cls||''} ${age}">${paras(m.t)}</div>`; }
   el.innerHTML=h;
-  const first = el.querySelector('.new'); if(first){ el.scrollTop = first.offsetTop - el.offsetTop - 6; }
+  const first = el.querySelector('.new'); if(first){ el.scrollTop = first.offsetTop - 8; }
+  updateMore();
 }
+function updateMore(){ const el=$('#log'), m=$('#more'); if(!el||!m) return; const left = el.scrollHeight - el.scrollTop - el.clientHeight; m.classList.toggle('show', left > 24); }
 function glimDots(){ let h=''; for(let i=0;i<3;i++) h+=`<span class="dot ${i<S.glim?'on':''}"></span>`; return h; }
 function renderStatus(){
   $('#roomname').textContent = S.ended ? 'The End' : ROOMS[S.room].name;
@@ -982,7 +1005,9 @@ function renderPanel(){
       h+=btn('Close','cancel',()=>{ ui.open=null; }); h+='</div>'; P.innerHTML=h; return;
     } else ui.open=null;
   }
-  h+=`<div class="sec"><div class="hd">Here</div>`+btn('Look around','thing look',()=>run(()=>doLook()));
+  h+=`<div class="sec"><div class="hd">Here</div>`;
+  if(S.shot) h+=btn('◀ Back to the view','thing back',()=>{ S.shot=null; S.ver++; save(); });
+  h+=btn('Look around','thing look',()=>run(()=>doLook()));
   TH.forEach(t=>{ h+=btn(esc(t.name),'thing',()=>{ ui.open={type:'thing',id:t.id}; }); });
   h+='</div><div class="sec"><div class="hd">Go</div>';
   exits().forEach((e,i)=>{ h+=btn(`<span class="dir">${e.dir}</span>${esc(e.label)}`,'exit',()=>run(()=>doGo(i))); });
@@ -1025,6 +1050,10 @@ function showTitle(){
 
 window.addEventListener('DOMContentLoaded', ()=>{
   cv=$('#cv'); cx=cv.getContext('2d');
+  cv.addEventListener('click', ()=>{ if(!ui.title && S && S.shot){ S.shot=null; S.ver++; save(); render(); } });
+  $('#log').addEventListener('scroll', updateMore, {passive:true});
+  $('#more').addEventListener('click', ()=>{ const el=$('#log'); el.scrollBy({top: el.clientHeight*0.8, behavior:'smooth'}); });
+  window.addEventListener('resize', ()=>{ if(!ui.title) updateMore(); });
   S=newState();
   $('#panel').addEventListener('click', e=>{ const b=e.target.closest('button[data-b]'); if(!b) return; const f=btn.h[b.dataset.b]; if(ui.sound){ ac(); SOUNDS.tap(); } if(f){ f(); render(); } });
   $('#menuBtn').onclick=()=>{ if(ui.title) return; ui.menu = ui.menu ? null : 'main'; ui.confirm=null; render(); };

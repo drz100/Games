@@ -819,7 +819,10 @@ window.addEventListener('DOMContentLoaded',()=>{
   requestAnimationFrame(clawFrame);
   const all=[...new Set([...Object.keys(V).flatMap(k=>{ try{ return [V[k].img()]; }catch(e){ return []; } }),'title','map','ending'])];
   let n=0; const tot=all.length; all.forEach(k=>{ const im=new Image(); im.onload=im.onerror=()=>{ n++; const e=$('#lpct'); if(e) e.textContent=Math.round(n/tot*100)+'%'; if(n===tot) showTitle(); }; im.src=imgSrc(k); });
-  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    const had=!!navigator.serviceWorker.controller; let reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had && !reloaded && ui.title){ reloaded=true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}); }
 });
 </script>
 </body>

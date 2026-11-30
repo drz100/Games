@@ -19,7 +19,7 @@
 @font-face{font-family:'Alegreya';font-weight:700;src:url(fonts/alegreya-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Alegreya SC';font-weight:500;src:url(fonts/alegreya-sc-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Alegreya SC';font-weight:700;src:url(fonts/alegreya-sc-latin-700-normal.woff2) format('woff2')}
-:root{--strip:150px;--bag:78px;--gold:#e8c172;--ink:#efe6d2;--dim:#a8a08c;--acc:#7fe0c8;--wood:#5a4422;
+:root{--strip:168px;--bag:78px;--gold:#e8c172;--ink:#efe6d2;--dim:#a8a08c;--acc:#7fe0c8;--wood:#5a4422;
   --sc:'Alegreya SC',Georgia,serif;--body:'Alegreya',Georgia,serif;--deco:'Cinzel Decorative',Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#050d12;color:var(--ink);overscroll-behavior:none;overflow:hidden}
@@ -27,7 +27,7 @@ body{font-family:var(--body)}
 button{font-family:inherit;cursor:pointer}
 #app{height:100dvh;display:flex;flex-direction:column;background:#000}
 #stagewrap{flex:none;display:flex;justify-content:center;background:#000}
-#box{position:relative;aspect-ratio:16/9;width:min(100vw, calc((100dvh - var(--strip)) * 16 / 9));container-type:inline-size}
+#box{position:relative;aspect-ratio:16/9;width:min(100vw, calc((100dvh - var(--strip) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));container-type:inline-size}
 #stage{position:absolute;inset:0;overflow:hidden;container-type:inline-size}
 #hud{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;gap:1cqw;padding:calc(env(safe-area-inset-top) + .8cqw) calc(env(safe-area-inset-right) + 1cqw) 0 calc(env(safe-area-inset-left) + 1cqw);pointer-events:none}
 #hud>*{pointer-events:auto} #hud .sp{flex:1;pointer-events:none}
@@ -36,6 +36,10 @@ button{font-family:inherit;cursor:pointer}
 #hintBtn{border-color:var(--acc);box-shadow:0 0 12px rgba(127,224,200,.5)}
 #strip{flex:1;min-height:var(--strip);display:flex;flex-direction:column;background:linear-gradient(#0f2630,#0a1b22);border-top:2px solid var(--wood);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #rotate{display:none}
+.patch{position:absolute;background-repeat:no-repeat;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.toast{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;font-family:var(--sc);font-size:max(15px,1.6cqw);color:var(--gold);background:rgba(8,18,24,.88);border:2px solid var(--gold);border-radius:30px;padding:6px 18px 6px 6px;opacity:0;animation:toast 2.6s ease forwards;pointer-events:none}
+.toast img{width:max(36px,3.6cqw);height:max(36px,3.6cqw);border-radius:50%}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20%)}12%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10%)}}
 @media (orientation:portrait){ #rotate{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#050d12;color:var(--gold);font-family:var(--sc);font-size:24px;text-align:center;padding:30px}
   #rotate div{font-size:80px;animation:spin 2.4s ease-in-out infinite} }
 @keyframes spin{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
@@ -95,13 +99,15 @@ button{font-family:inherit;cursor:pointer}
 .pin::before{content:'';display:block;width:22px;height:22px;margin:0 auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--gold);border:2px solid #2a1a08;box-shadow:0 2px 6px #000}
 .pin.here::before{background:var(--acc)}
 .pin span{display:block;margin-top:4px;font-family:var(--sc);font-weight:700;font-size:max(12px,1.6cqw);color:#2a1a08;background:rgba(255,240,200,.92);padding:1px 7px;border-radius:7px;white-space:nowrap}
-#caption{flex:1;min-height:0;overflow-y:auto;padding:6px 14px;font-size:18px;line-height:1.38;-webkit-user-select:text;user-select:text}
-.cap{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;animation:fadein .35s}
-.cap img{width:58px;height:58px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--wood)}
+#caption{flex:1;min-height:0;overflow-y:auto;padding:8px 14px;font-size:17px;line-height:1.38;-webkit-user-select:text;user-select:text}
+.cap{display:flex;gap:12px;align-items:center;min-height:100%;animation:fadein .35s;position:relative}
+.cap .more{position:absolute;right:0;bottom:0;font-style:normal;font-family:var(--sc);font-size:15px;color:#1a1208;background:var(--gold);padding:3px 10px;border-radius:12px}
+.cap[data-h]{cursor:pointer;padding-right:70px}
+.cap img{width:54px;height:54px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--wood)}
 .cap.talk b{display:block;font-family:var(--sc);color:var(--gold);font-size:17px}
 .cap.got{font-family:var(--sc);color:var(--gold);align-items:center}
 .cap.got img{width:44px;height:44px}
-.cap.using{font-family:var(--sc);color:var(--acc);font-size:16px}
+.cap.using{color:var(--acc)}
 .cap.dim{color:var(--dim);font-style:italic}
 #bag{height:var(--bag);flex:none;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 10px;background:linear-gradient(#2a2212,#17120a);border-top:1px solid var(--wood)}
 .item{flex:none;width:66px;height:66px;position:relative;border-radius:12px;border:2px solid #6b5a2a;background:#221e0f;padding:0;overflow:hidden}
@@ -131,7 +137,7 @@ body.titlemode #title{display:flex}
 #tbtns button{font-family:var(--sc);font-size:21px;padding:13px 34px;margin:6px;border-radius:12px;border:2px solid #8a7440;background:rgba(14,32,40,.88);color:#f3ead2;min-width:190px}
 #tbtns button.primary{background:rgba(31,95,85,.95);border-color:var(--gold)}
 #lp{font-family:var(--sc);color:var(--gold);font-size:18px}
-@media (max-height:600px){ :root{--strip:120px;--bag:64px} .item{width:56px;height:56px} #caption{font-size:16px} }
+@media (max-height:600px){ :root{--strip:132px;--bag:64px} .item{width:56px;height:56px} #caption{font-size:16px} }
 </style>
 </head>
 <body class="titlemode">
@@ -191,10 +197,13 @@ const th = n => 'things/'+n+'.jpg', sh = n => 'img/shot_'+n+'.jpg';
 
 // ---------- views ----------
 const V = {};
+const CANU = {x:41,y:57,w:10,h:13};
 const room = () => V[S.view];
 
 V.shed = {
-  title:'Lamp Shed', img:()=>U()?'shed_under':'shed_dusk',
+  title:'Lamp Shed', img:()=>U()?'shed_under':'shed_dusk_empty',
+  patches:()=> U() ? [ !F('tookCan') && {src:'shed_under_can', ...CANU} ]
+    : [ !has('pole') && !F('pole') && {src:'shed_dusk', x:12,y:10,w:29,h:13}, !F('tookCan') && {src:'shed_dusk', x:15,y:35,w:11,h:17} ],
   spots:()=> U() ? [
     {id:'door', name:'Door', x:73,y:40,w:16,h:50, door:true, tap:()=>go('harbor')},
     {id:'note', name:'Note', x:76,y:39,w:6,h:10, tap:()=>zoom(th('note_blank'),{type:'note'})},
@@ -202,7 +211,7 @@ V.shed = {
     {id:'fish', name:'Fish', x:13,y:11,w:11,h:8, tap:()=>{ zoom(th('fish')); say("It looks at you as if YOU were the one out of place."); }},
     {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>say("Not now. Odessa would know.")},
     {id:'drawing', name:'Drawing', x:19,y:20,w:7,h:11, tap:()=>zoom(th('drawing'),{type:'drawing'})},
-    !F('tookCan') && {id:'can', name:'Oil can', x:46,y:56,w:9,h:10, tap:takeCan},
+    !F('tookCan') && {id:'can', name:'Oil can', x:42,y:58,w:8,h:11, tap:takeCan},
   ] : [
     !has('pole') && !F('pole') && {id:'rack', name:'Pole rack', x:13,y:11,w:26,h:11, tap:()=>{ set('pole'); give('pole'); say("Your lamplighter's pole. It's been with you longer than your boots."); }},
     {id:'drawing', name:'Drawing', x:1,y:12,w:8,h:17, tap:()=>zoom(th('drawing'),{type:'drawing'})},
@@ -253,7 +262,8 @@ V.harbor = {
 };
 
 V.bakery = {
-  title:"Tolliver's Bakery", img:()=>U()?'bakery_under':'bakery_dusk',
+  title:"Tolliver's Bakery", img:()=>U()?'bakery_under_empty':'bakery_dusk',
+  patches:()=> U() ? [ !F('lardTaken') && {src:'bakery_under', x:20,y:75,w:12,h:16}, !F('gotBun') && {src:'bakery_under', x:14,y:64,w:11,h:17} ] : [],
   spots:()=> U() ? [
     {id:'tolliver', name:'Tolliver', x:33,y:30,w:22,h:50, tap:()=>talk('Tolliver', th('tolliver_under'), "'...two cups of sea... a pinch of moon...' He's kneading in his sleep."),
       use:{bun:()=>say("He sniffs the bag, whispers 'Odessa's', and goes back to kneading.")}},
@@ -276,7 +286,8 @@ V.bakery = {
 function takeJar(){ set('jarTaken'); give('jar'); say(U() ? "You take an empty jar. Tolliver kneads on." : "'Take one, I've got a hundred,' says Tolliver."); }
 
 V.square = {
-  title:'Town Square', img:()=>U()?'square_under':(F('squarelamp')?'square_dusk':'square_dusk_unlit'),
+  title:'Town Square', img:()=>U()?'square_under_empty':(F('squarelamp')?'square_dusk':'square_dusk_unlit'),
+  patches:()=> U() ? [ !F('clapperGot') && {src:'square_under', x:36,y:4,w:12,h:31}, !F('tokenGot') && {src:'square_under', x:36,y:38,w:11,h:28} ] : [],
   spots:()=> U() ? [
     {id:'column', name:'Rising fountain', x:34,y:4,w:13,h:68, tap:()=>{ zoom(sh('fountain_column'),{forward:'column'}); say(columnText()); }, use:{pole:fishColumn}},
     {id:'library', name:'Library', x:3,y:33,w:19,h:38, door:true, tap:()=>go('library')},
@@ -425,7 +436,8 @@ function swapCrab(){
 }
 
 V.chandlery = {
-  title:"Gage's Chandlery", img:()=>'chandlery',
+  title:"Gage's Chandlery", img:()=>'chandlery_empty',
+  patches:()=>[ !has('helmet') && !F('crabSwap') && {src:'chandlery', x:23,y:8,w:16,h:21} ],
   spots:()=>[
     !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', x:24,y:9,w:14,h:19, tap:()=>{ if(has('pole')) return takeHelmet(); zoom(sh('helmet')); say("Up on the top shelf, out of reach."); }, use:{pole:takeHelmet}},
     {id:'albatross', name:'Albatross', x:27,y:40,w:10,h:16, tap:()=>{ zoom(th('albatross')); say("Stuffed in an expression of profound regret."); }},
@@ -451,7 +463,8 @@ V.library = {
 };
 
 V.arcade = {
-  title:'Cove Arcade', img:()=>F('dex')?'arcade_awake':'arcade_asleep',
+  title:'Cove Arcade', img:()=>F('dex')?'arcade_awake_empty':'arcade_asleep_empty',
+  patches:()=>[ !has('gear') && !F('gearIn') && {src:'arcade_asleep', x:8,y:50,w:11,h:18}, !has('book') && !F('librarian') && {src:F('dex')?'arcade_awake':'arcade_asleep', x:71,y:67,w:10,h:10} ],
   spots:()=>[
     {id:'claw', name:'Claw machine', x:0,y:34,w:22,h:60, tap:openClaw, use:{token:()=>{ lose('token'); set('clawPaid'); sfx('coin'); say("The machine swallows the token: FREE PLAY FOREVER."); openClaw(); }}},
     {id:'dex', name:'Dex', x:47,y:46,w:9,h:48, tap:()=> F('dex') ? talk('Dex', th('dex_awake'), "'The claw swings, man. Drop it a hair BEFORE it's over the prize.'") : talk('Dex', th('dex_asleep'), "'...extra ball... extra ball...' He's playing in his sleep."),
@@ -695,6 +708,9 @@ function renderStage(){
   }
   const r=V[S.view];
   h+=`<img class="scene" src="${imgSrc(r.img())}" alt="">`;
+  (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
+    h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${imgSrc(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; });
+  if(S.msgs && S.msgs!==ui.toastFor){ ui.toastFor=S.msgs; S.msgs.filter(m=>m.got).forEach((m,i)=>{ h+=`<div class="toast" style="animation-delay:${i*0.25}s"><img src="${icon(m.got)}" alt="">${esc(nm(m.got))}</div>`; }); }
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
   h+='</div>';
@@ -758,13 +774,14 @@ function travel(k){ act(()=>{ if(k==='lhbase' && S.world==='under' && !S.f.cliff
   if(k==='pier' && S.world!=='under') return say("The pier's roped off.");
   go(k); }); }
 function renderCaption(){
-  const m=S.msgs||[]; let h='';
-  m.forEach(x=>{ if(x.got) h+=`<div class="cap got"><img src="${icon(x.got)}" alt=""><span>${esc(x.t)}</span></div>`;
-    else if(x.who) h+=`<div class="cap talk"><img src="${x.pic}" alt=""><div><b>${esc(x.who)}</b><span>${esc(x.t)}</span></div></div>`;
-    else h+=`<div class="cap"><span>${esc(x.t)}</span></div>`; });
-  if(S.sel) h=`<div class="cap using">Using <b>${esc(nm(S.sel))}</b>: tap where to use it, or tap another item to combine. Tap it again to look at it.</div>`+h;
-  if(!h) h=`<div class="cap dim"><span>Tap anything in the picture.</span></div>`;
-  $('#caption').innerHTML=h; $('#caption').scrollTop=0;
+  const m=(S.msgs||[]).filter(x=>!x.got);
+  if(ui.capFor!==S.msgs){ ui.capFor=S.msgs; ui.page=0; }
+  let h='';
+  if(S.sel) h=`<div class="cap using"><img src="${icon(S.sel)}" alt=""><span>Using the <b>${esc(nm(S.sel))}</b>. Tap where to use it, or tap another item to combine. Tap it again to look at it.</span></div>`;
+  else if(m.length){ const x=m[Math.min(ui.page,m.length-1)], more=ui.page<m.length-1;
+    h=`<div class="cap${x.who?' talk':''}" ${more?B(()=>{ ui.page++; }):''}>${x.who?`<img src="${x.pic}" alt="">`:''}<div>${x.who?`<b>${esc(x.who)}</b>`:''}<span>${esc(x.t)}</span></div>${more?`<em class="more">${ui.page+1}/${m.length} ▸</em>`:''}</div>`; }
+  else h=`<div class="cap dim"><span>Tap anything in the picture. Sparkles mark things worth a look.</span></div>`;
+  $('#caption').innerHTML=h;
 }
 function renderBag(){
   let h=''; S.inv.forEach(i=>{ h+=`<button class="item${S.sel===i?' sel':''}${i==='wakelight'?' wl':''}" ${B(()=>{ selectItem(i); after(); })}><img src="${icon(i)}" alt=""><span>${esc(nm(i))}</span></button>`; });

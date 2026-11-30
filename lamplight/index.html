@@ -19,19 +19,26 @@
 @font-face{font-family:'Alegreya';font-weight:700;src:url(fonts/alegreya-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Alegreya SC';font-weight:500;src:url(fonts/alegreya-sc-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Alegreya SC';font-weight:700;src:url(fonts/alegreya-sc-latin-700-normal.woff2) format('woff2')}
-:root{--top:52px;--cap:124px;--bag:86px;--gold:#e8c172;--ink:#efe6d2;--dim:#a8a08c;--acc:#7fe0c8;--wood:#5a4422;
+:root{--strip:150px;--bag:78px;--gold:#e8c172;--ink:#efe6d2;--dim:#a8a08c;--acc:#7fe0c8;--wood:#5a4422;
   --sc:'Alegreya SC',Georgia,serif;--body:'Alegreya',Georgia,serif;--deco:'Cinzel Decorative',Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#050d12;color:var(--ink);overscroll-behavior:none;overflow:hidden}
 body{font-family:var(--body)}
 button{font-family:inherit;cursor:pointer}
-#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{height:var(--top);flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#1a2a30,#0c1a20);border-bottom:2px solid var(--wood)}
-#where{flex:1;font-family:var(--sc);font-weight:700;font-size:21px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
-.tb{height:38px;min-width:42px;padding:0 10px;border-radius:10px;border:1px solid var(--wood);background:#132a33;color:var(--gold);font-size:17px;font-family:var(--sc)}
-#hintBtn{color:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(127,224,200,.35)}
-#stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
-#stage{position:relative;aspect-ratio:16/9;width:min(100%, calc((100dvh - var(--top) - var(--cap) - var(--bag) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));overflow:hidden;container-type:inline-size}
+#app{height:100dvh;display:flex;flex-direction:column;background:#000}
+#stagewrap{flex:none;display:flex;justify-content:center;background:#000}
+#box{position:relative;aspect-ratio:16/9;width:min(100vw, calc((100dvh - var(--strip)) * 16 / 9));container-type:inline-size}
+#stage{position:absolute;inset:0;overflow:hidden;container-type:inline-size}
+#hud{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;gap:1cqw;padding:calc(env(safe-area-inset-top) + .8cqw) calc(env(safe-area-inset-right) + 1cqw) 0 calc(env(safe-area-inset-left) + 1cqw);pointer-events:none}
+#hud>*{pointer-events:auto} #hud .sp{flex:1;pointer-events:none}
+#where{font-family:var(--sc);font-weight:700;font-size:max(15px,1.7cqw);color:var(--gold);background:rgba(6,14,18,.62);padding:.35cqw 1.2cqw;border-radius:2cqw;border:1px solid rgba(232,193,114,.45);text-shadow:0 1px 0 #000;pointer-events:none}
+.tb{width:max(44px,4.6cqw);height:max(44px,4.6cqw);border-radius:50%;border:2px solid rgba(232,193,114,.8);background:rgba(10,24,30,.72);color:var(--gold);font-size:max(19px,2.1cqw);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#hintBtn{border-color:var(--acc);box-shadow:0 0 12px rgba(127,224,200,.5)}
+#strip{flex:1;min-height:var(--strip);display:flex;flex-direction:column;background:linear-gradient(#0f2630,#0a1b22);border-top:2px solid var(--wood);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#rotate{display:none}
+@media (orientation:portrait){ #rotate{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#050d12;color:var(--gold);font-family:var(--sc);font-size:24px;text-align:center;padding:30px}
+  #rotate div{font-size:80px;animation:spin 2.4s ease-in-out infinite} }
+@keyframes spin{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fadein .45s ease}
 @keyframes fadein{from{opacity:.25}to{opacity:1}}
 .spots{position:absolute;inset:0}
@@ -40,12 +47,20 @@ button{font-family:inherit;cursor:pointer}
 .spot:active{background:rgba(255,230,160,.18)}
 .spots.flash .spot{border:2px dashed rgba(255,226,150,.9);background:rgba(255,226,150,.12);animation:pulse .9s ease infinite alternate}
 .spots.flash .spot span{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--sc);font-size:max(12px,1.5cqw);color:#1a1208;background:var(--gold);padding:2px 8px;border-radius:8px}
+.glint{position:absolute;width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;pointer-events:none;opacity:0;animation:glint 2.8s ease-in-out infinite}
+.glint::before,.glint::after{content:'';position:absolute;left:50%;top:50%;background:#fff6d0;border-radius:1px;box-shadow:0 0 6px 2px rgba(255,230,160,.9)}
+.glint::before{width:100%;height:12%;transform:translate(-50%,-50%)} .glint::after{width:12%;height:100%;transform:translate(-50%,-50%)}
+@keyframes glint{0%,100%{opacity:.45;transform:scale(.45) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.doorhint{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:max(14px,1.6cqw);color:var(--gold);background:rgba(6,14,18,.55);border:1px solid rgba(232,193,114,.6);border-radius:50%;width:max(26px,2.8cqw);height:max(26px,2.8cqw);display:flex;align-items:center;justify-content:center;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+.tapring{position:absolute;width:5cqw;height:5cqw;margin:-2.5cqw 0 0 -2.5cqw;border:2px solid rgba(255,240,200,.85);border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards;z-index:7}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
 .spots.using .spot{box-shadow:inset 0 0 0 1px rgba(127,224,200,.28)}
 @keyframes pulse{to{background:rgba(255,226,150,.25)}}
-.exit{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;font-family:var(--sc);font-size:max(13px,1.45cqw);color:var(--ink);background:rgba(8,20,26,.72);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.exit{position:absolute;z-index:6;display:flex;align-items:center;gap:6px;font-family:var(--sc);font-size:max(13px,1.45cqw);color:var(--ink);background:rgba(8,20,26,.72);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .exit b{color:var(--gold);font-size:1.1em}
 .exit.left{left:1%;top:50%;transform:translateY(-50%)} .exit.right{right:1%;top:50%;transform:translateY(-50%);flex-direction:row-reverse}
-.exit.up{top:2%;left:50%;transform:translateX(-50%)} .exit.down{bottom:2.5%;left:50%;transform:translateX(-50%)}
+.exit.up{top:9%;left:50%;transform:translateX(-50%)} .exit.down{bottom:2.5%;left:50%;transform:translateX(-50%)}
 .fogfall{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(220,245,240,.95),rgba(160,220,210,.9));animation:fog 4.5s ease forwards}
 @keyframes fog{0%{opacity:1}60%{opacity:.85}100%{opacity:0}}
 .ov{position:absolute;inset:0;z-index:5;background:rgba(2,8,12,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;animation:fadein .3s}
@@ -80,7 +95,7 @@ button{font-family:inherit;cursor:pointer}
 .pin::before{content:'';display:block;width:22px;height:22px;margin:0 auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--gold);border:2px solid #2a1a08;box-shadow:0 2px 6px #000}
 .pin.here::before{background:var(--acc)}
 .pin span{display:block;margin-top:4px;font-family:var(--sc);font-weight:700;font-size:max(12px,1.6cqw);color:#2a1a08;background:rgba(255,240,200,.92);padding:1px 7px;border-radius:7px;white-space:nowrap}
-#caption{height:var(--cap);flex:none;overflow-y:auto;padding:8px 14px;background:linear-gradient(#0f2630,#0a1b22);border-top:2px solid var(--wood);font-size:18px;line-height:1.38;-webkit-user-select:text;user-select:text}
+#caption{flex:1;min-height:0;overflow-y:auto;padding:6px 14px;font-size:18px;line-height:1.38;-webkit-user-select:text;user-select:text}
 .cap{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;animation:fadein .35s}
 .cap img{width:58px;height:58px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--wood)}
 .cap.talk b{display:block;font-family:var(--sc);color:var(--gold);font-size:17px}
@@ -88,8 +103,8 @@ button{font-family:inherit;cursor:pointer}
 .cap.got img{width:44px;height:44px}
 .cap.using{font-family:var(--sc);color:var(--acc);font-size:16px}
 .cap.dim{color:var(--dim);font-style:italic}
-#bag{height:var(--bag);flex:none;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:6px 10px;background:linear-gradient(#2a2212,#17120a);border-top:2px solid var(--wood)}
-.item{flex:none;width:72px;height:72px;position:relative;border-radius:12px;border:2px solid #6b5a2a;background:#221e0f;padding:0;overflow:hidden}
+#bag{height:var(--bag);flex:none;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 10px;background:linear-gradient(#2a2212,#17120a);border-top:1px solid var(--wood)}
+.item{flex:none;width:66px;height:66px;position:relative;border-radius:12px;border:2px solid #6b5a2a;background:#221e0f;padding:0;overflow:hidden}
 .item img{width:100%;height:100%;object-fit:cover;display:block}
 .item span{position:absolute;left:0;right:0;bottom:0;font-size:10px;line-height:1.1;background:rgba(0,0,0,.66);color:var(--ink);padding:2px 2px;font-family:var(--sc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 0 16px var(--acc);transform:translateY(-3px)}
@@ -116,20 +131,19 @@ body.titlemode #title{display:flex}
 #tbtns button{font-family:var(--sc);font-size:21px;padding:13px 34px;margin:6px;border-radius:12px;border:2px solid #8a7440;background:rgba(14,32,40,.88);color:#f3ead2;min-width:190px}
 #tbtns button.primary{background:rgba(31,95,85,.95);border-color:var(--gold)}
 #lp{font-family:var(--sc);color:var(--gold);font-size:18px}
-@media (orientation:portrait){ :root{--cap:30dvh} }
-@media (max-height:600px){ :root{--cap:92px;--bag:74px} .item{width:60px;height:60px} }
+@media (max-height:600px){ :root{--strip:120px;--bag:64px} .item{width:56px;height:56px} #caption{font-size:16px} }
 </style>
 </head>
 <body class="titlemode">
 <div id="app">
-  <div id="top"><span id="where">Lamplight</span>
-    <button class="tb" id="eyeBtn" aria-label="Show what you can tap">👁</button>
-    <button class="tb" id="hintBtn" aria-label="Hint" style="display:none">✦ Hint</button>
-    <button class="tb" id="mapBtn" aria-label="Map">Map</button>
-    <button class="tb" id="menuBtn" aria-label="Menu">☰</button></div>
-  <div id="stagewrap"><div id="stage"></div></div>
-  <div id="caption"></div>
-  <div id="bag"></div>
+  <div id="stagewrap"><div id="box"><div id="stage"></div>
+    <div id="hud"><span id="where">Lamplight</span><span class="sp"></span>
+      <button class="tb" id="eyeBtn" aria-label="Show everything you can tap">👁</button>
+      <button class="tb" id="hintBtn" aria-label="Hint">🔍</button>
+      <button class="tb" id="mapBtn" aria-label="Map">🗺</button>
+      <button class="tb" id="menuBtn" aria-label="Menu">☰</button></div></div></div>
+  <div id="strip"><div id="caption"></div><div id="bag"></div></div>
+  <div id="rotate"><div>↻</div>Turn your iPad sideways to play</div>
 </div>
 <div id="menuLayer"></div>
 <div id="title"><h1>Lamplight</h1><div class="sub">The Undertide of Brindle Cove</div><div id="tbtns"><div id="lp">Loading the town… <span id="lpct">0%</span></div></div></div>
@@ -182,7 +196,7 @@ const room = () => V[S.view];
 V.shed = {
   title:'Lamp Shed', img:()=>U()?'shed_under':'shed_dusk',
   spots:()=> U() ? [
-    {id:'door', name:'Door', x:73,y:40,w:16,h:50, tap:()=>go('harbor')},
+    {id:'door', name:'Door', x:73,y:40,w:16,h:50, door:true, tap:()=>go('harbor')},
     {id:'note', name:'Note', x:76,y:39,w:6,h:10, tap:()=>zoom(th('note_blank'),{type:'note'})},
     {id:'window', name:'Window', x:33,y:10,w:29,h:45, tap:()=>{ zoom(th('window_under')); say("The sea hangs over the rooftops. Fish swim past at chimney height."); }},
     {id:'fish', name:'Fish', x:13,y:11,w:11,h:8, tap:()=>{ zoom(th('fish')); say("It looks at you as if YOU were the one out of place."); }},
@@ -198,7 +212,7 @@ V.shed = {
     {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, tap:()=> F('pried') ? say("Just a hole now, and an old button.") : (sfx('creak'), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
     {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>say("Strictly for emergencies. There have been a lot of emergencies.")},
     {id:'window', name:'Window', x:42,y:9,w:27,h:35, tap:()=>{ zoom(sh('fogwall')); say("Out past the point, a wall of fog is coming in. Against the wind."); }},
-    {id:'door', name:'Door', x:81,y:12,w:11,h:62, tap:()=>go('harbor')},
+    {id:'door', name:'Door', x:81,y:12,w:11,h:62, door:true, tap:()=>go('harbor')},
   ],
   exits:()=>[{dir:'right', to:'harbor', label:'Harbor Street'}],
 };
@@ -213,14 +227,14 @@ function pry(){
 V.harbor = {
   title:'Harbor Street', img:()=>U()?(F('lured')?'harbor_under_clear':'harbor_under_g'):'harbor_dusk',
   spots:()=> U() ? [
-    {id:'bakery', name:'Bakery', x:15,y:49,w:12,h:18, tap:()=>go('bakery')},
-    {id:'chandlery', name:'Chandlery', x:68,y:53,w:9,h:20, tap:()=>go('chandlery')},
+    {id:'bakery', name:'Bakery', x:15,y:49,w:12,h:18, door:true, tap:()=>go('bakery')},
+    {id:'chandlery', name:'Chandlery', x:68,y:53,w:9,h:20, door:true, tap:()=>go('chandlery')},
     !F('lured') && {id:'gloamer', name:'Gloamer', x:59,y:41,w:13,h:35, tap:()=>{ zoom(sh('gloamer')); say("A Gloamer: one of the fog's lanterns, parked in front of the chandlery door. They drift toward light like moths."); },
       use:{jar:()=> F('jarGlow') ? say("It leans toward the glowing jar... but you can't stand here holding it forever. Leave it somewhere open.") : say("It is not interested in an empty jar.")}},
     {id:'lighthouse', name:'Lighthouse', x:48,y:44,w:7,h:16, tap:()=>{ zoom(sh('lighthouse_under')); say("Dark, crusted with coral, wrapped in fog."); }},
   ] : [
-    {id:'shed', name:'Shed', x:8,y:40,w:12,h:45, tap:()=>go('shed')},
-    {id:'bakery', name:'Bakery', x:40,y:40,w:10,h:24, tap:()=>go('bakery')},
+    {id:'shed', name:'Shed', x:8,y:40,w:12,h:45, door:true, tap:()=>go('shed')},
+    {id:'bakery', name:'Bakery', x:40,y:40,w:10,h:24, door:true, tap:()=>go('bakery')},
     {id:'window', name:'Bakery window', x:28,y:39,w:12,h:21, tap:()=>say("Tolliver's loaves, glowing like coals.")},
     {id:'chandlery', name:'Chandlery', x:64,y:40,w:9,h:23, tap:()=>{ zoom(th('chandlery_door')); say("CLOSED. Mr. Gage keeps sailor's hours."); }},
     {id:'lamp', name:'Lamp', x:18,y:5,w:8,h:22, tap:()=>say("Lit already. Harbor Street is the easy one.")},
@@ -265,9 +279,9 @@ V.square = {
   title:'Town Square', img:()=>U()?'square_under':(F('squarelamp')?'square_dusk':'square_dusk_unlit'),
   spots:()=> U() ? [
     {id:'column', name:'Rising fountain', x:34,y:4,w:13,h:68, tap:()=>{ zoom(sh('fountain_column'),{forward:'column'}); say(columnText()); }, use:{pole:fishColumn}},
-    {id:'library', name:'Library', x:3,y:33,w:19,h:38, tap:()=>go('library')},
-    {id:'tower', name:'Clock tower', x:51,y:11,w:10,h:59, tap:()=>go('clock')},
-    {id:'arcade', name:'Arcade', x:64,y:38,w:22,h:37, tap:()=>go('arcade')},
+    {id:'library', name:'Library', x:3,y:33,w:19,h:38, door:true, tap:()=>go('library')},
+    {id:'tower', name:'Clock tower', x:51,y:11,w:10,h:59, door:true, tap:()=>go('clock')},
+    {id:'arcade', name:'Arcade', x:64,y:38,w:22,h:37, door:true, tap:()=>go('arcade')},
     {id:'lamp', name:'Lamp', x:85,y:19,w:10,h:22, tap:()=>say("The lamp you lit still burns, but blue and cold.")},
   ] : [
     {id:'lamp', name:'Lamp post', x:65,y:36,w:7,h:34, tap:lightSquare, use:{matches:lightSquare, pole:lightSquare}},
@@ -299,12 +313,12 @@ V.cliff = {
   title:'Cliff Path', img:()=>U()?(F('clifflamp')?'cliff_under_lit':'cliff_under'):'cliff_dusk',
   spots:()=> U() ? [
     {id:'lamp', name:'Old lamp', x:70,y:38,w:7,h:23, tap:()=>{ zoom(th(F('clifflamp')?'cliff_lamp_lit':'cliff_lamp'),{forward:'lamp'}); say(F('clifflamp')?"Warm and orange. The fog keeps its distance.":"An old iron lamp. Nobody's lit it in eighty years."); }, use:{matches:lightCliff, pole:lightCliff}},
-    {id:'path', name:'Path up', x:55,y:42,w:20,h:30, tap:()=>go('lhbase')},
+    {id:'path', name:'Path up', x:55,y:42,w:20,h:30, door:true, tap:()=>go('lhbase')},
     {id:'fog', name:'Fog', x:5,y:30,w:35,h:35, tap:()=>{ zoom(th('fog_under')); say("It moves when you're not looking."); }},
   ] : [
     {id:'lighthouse', name:'Lighthouse', x:63,y:4,w:11,h:31, tap:()=>{ zoom(sh('lighthouse_dusk')); say("Dark. Not a flicker in Odessa's window."); }},
     {id:'fog', name:'Fog', x:18,y:14,w:44,h:23, tap:()=>{ zoom(sh('fogwall')); say("A wall of fog, coming in faster than fog has any right to."); }},
-    {id:'path', name:'Path up', x:48,y:42,w:18,h:30, tap:()=>go('lhbase')},
+    {id:'path', name:'Path up', x:48,y:42,w:18,h:30, door:true, tap:()=>go('lhbase')},
   ],
   exits:()=>[
     {dir:'up', to:'lhbase', label:'The Lighthouse', block:()=> (U() && !F('clifflamp')) ? "You climb into the fog... and arrive back at the dark lamp post. The fog seems pleased with itself. You need light." : null},
@@ -322,7 +336,7 @@ function lightCliff(){
 V.lhbase = {
   title:'The Lighthouse', img:()=>U()?(F('unlocked')?'lhbase_open':'lhbase_under'):'lhbase_dusk',
   spots:()=> U() ? [
-    {id:'door', name:'Door', x:35,y:63,w:7,h:17, tap:()=> F('unlocked') ? go('stairs') : (zoom(th('door_coral'),{forward:'door'}), say("Sealed with pink coral. The lock has a keyhole shaped like a scallop shell.")),
+    {id:'door', name:'Door', x:35,y:63,w:7,h:17, door:()=>F('unlocked'), tap:()=> F('unlocked') ? go('stairs') : (zoom(th('door_coral'),{forward:'door'}), say("Sealed with pink coral. The lock has a keyhole shaped like a scallop shell.")),
       use:{key:()=>{ if(F('unlocked')) return go('stairs'); set('unlocked'); sfx('door'); S.overlay=null; say("The scallop key turns. The coral crumbles like sugar and the door swings open."); }}},
     {id:'window', name:'Porthole', x:36,y:37,w:5,h:7, tap:()=>say("Fish swim slow circles in Odessa's front room.")},
   ] : [
@@ -344,7 +358,7 @@ V.pier = {
     {id:'odessa', name:'Odessa', x:58,y:36,w:10,h:25, tap:odessaTalk, use:{bun:()=>F('odessa')?talk('Odessa',th('odessa_awake'),"'Hang on to it. You'll need it for something. I feel it in my knees.'"):say("She doesn't even smell it.")}},
     {id:'bell', name:'Bell', x:72,y:26,w:9,h:15, tap:()=>{ if(F('odessa')){ sfx('bell'); return say("BONNNG."); } zoom(sh('bell'),{forward:'bell'}); say("The old harbor bell. No clapper. Rumor says the Mayor's nephew threw it in the fountain."); }, use:{clapper:wakeOdessa}},
     {id:'post', name:'Post', x:84,y:56,w:6,h:13, tap:()=>say(F('jarPier')?"Your glowing jar sits here, with one besotted Gloamer above it.":"A sturdy mooring post. Good spot to set something down."), use:{jar:placeJar}},
-    {id:'stairs', name:'Steps', x:13,y:48,w:14,h:22, tap:()=>go('beach')},
+    {id:'stairs', name:'Steps', x:13,y:48,w:14,h:22, door:true, tap:()=>go('beach')},
   ],
   exits:()=>[{dir:'up', to:'harbor', label:'Harbor Street'}, {dir:'left', to:'beach', label:'The Beach'}],
 };
@@ -388,7 +402,7 @@ V.cave = {
   title:'Sea Cave', img:()=>'cave',
   spots:()=>[
     {id:'walls', name:'Carvings', x:21,y:51,w:17,h:24, tap:()=>{ zoom(th('cave_walls')); say("Initials in a heart: O.P. + H.T., 1969. Odessa?!"); }},
-    {id:'passage', name:'Passage', x:55,y:14,w:20,h:32, tap:()=>go('grotto')},
+    {id:'passage', name:'Passage', x:55,y:14,w:20,h:32, door:true, tap:()=>go('grotto')},
   ],
   exits:()=>[{dir:'down', to:'beach', label:'The Beach'}, {dir:'up', to:'grotto', label:'Deeper'}],
 };
@@ -486,7 +500,7 @@ function setHour(h){
 V.stairs = {
   title:'Lighthouse Stairs', img:()=>'stairs',
   spots:()=>[
-    {id:'up', name:'Stairs', x:30,y:0,w:28,h:40, tap:()=>go('lamp')},
+    {id:'up', name:'Stairs', x:30,y:0,w:28,h:40, door:true, tap:()=>go('lamp')},
     {id:'chair', name:"Odessa's chair", x:70,y:45,w:18,h:30, tap:()=>{ zoom(th('chair')); say("Cold tea and knitting that might be a sweater or a fishing net."); }},
     {id:'gloamers', name:'Little Gloamers', x:8,y:40,w:25,h:35, tap:()=>{ zoom(th('baby_gloamers')); say("Baby Gloamers, teacup-sized. One bumps your ear and apologizes."); }},
   ],
@@ -669,7 +683,6 @@ function render(){
   H={}; hn=0;
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
-  $('#hintBtn').style.display = S.inv.includes('wakelight') ? '' : 'none';
   renderStage(); renderCaption(); renderBag(); updateMusic();
 }
 function renderStage(){
@@ -685,6 +698,9 @@ function renderStage(){
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
   h+='</div>';
+  spots().forEach((sp,i)=>{ const cx=sp.x+sp.w/2, cy=sp.y+sp.h/2;
+    if(typeof sp.door==="function"?sp.door():sp.door) h+=`<span class="doorhint" style="left:${cx}%;top:${cy}%">➜</span>`;
+    else h+=`<i class="glint" style="left:${cx}%;top:${cy}%;animation-delay:-${((i*0.73)%2.8).toFixed(2)}s"></i>`; });
   r.exits().forEach((e,i)=>{ h+=`<button class="exit ${e.dir}" ${B(()=>{ exitTo(i); after(); })}><b>${{left:'◀',right:'▶',up:'▲',down:'▼'}[e.dir]}</b>${esc(e.label)}</button>`; });
   if(S.anim==='fogfall') h+='<div class="fogfall"></div>';
   if(S.overlay) h+=renderOverlay(S.overlay);
@@ -813,7 +829,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
   $('#menuBtn').onclick=()=>{ if(ui.title) return; ui.menu=ui.menu?null:'main'; ui.confirm=null; showMenu(); };
   $('#mapBtn').onclick=()=>{ if(ui.title||S.ended) return; ui.map=!ui.map; render(); };
-  $('#hintBtn').onclick=()=>{ if(ui.title) return; ac(); SOUNDS.glim(); S.msgs=[{t:hint(), who:'The Wakelight', pic:'items/wakelight.jpg'}]; renderCaption(); };
+  $('#hintBtn').onclick=()=>{ if(ui.title) return; ac(); SOUNDS.glim(); const w=S.inv.includes('wakelight'); S.msgs=[{t:hint(), who:w?'The Wakelight':'A little voice in your head', pic:w?'items/wakelight.jpg':'items/pole.jpg'}]; renderCaption(); };
+  $('#stage').addEventListener('pointerdown',e=>{ const r=$('#stage').getBoundingClientRect(); const d=document.createElement('div'); d.className='tapring'; d.style.left=((e.clientX-r.left)/r.width*100)+'%'; d.style.top=((e.clientY-r.top)/r.height*100)+'%'; $('#stage').appendChild(d); setTimeout(()=>d.remove(),520); });
   $('#eyeBtn').onclick=()=>{ if(ui.title) return; ui.flash=Date.now()+1800; render(); setTimeout(render,1850); };
   $('#title').addEventListener('pointerdown',()=>{ ac(); updateMusic(); },{once:true});
   requestAnimationFrame(clawFrame);

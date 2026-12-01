@@ -152,7 +152,7 @@ body.titlemode #title{display:flex}
   <div id="rotate"><div>↻</div>Turn your iPad sideways to play</div>
 </div>
 <div id="menuLayer"></div>
-<div id="title"><h1>Lamplight</h1><div class="sub">The Undertide of Brindle Cove</div><div id="tbtns"><div id="lp">Loading the town… <span id="lpct">0%</span></div></div></div>
+<div id="title"><h1>Lamplight</h1><div class="sub">The Fogfall of Brindle Cove</div><div id="tbtns"><div id="lp">Loading the town… <span id="lpct">0%</span></div></div></div>
 <script>// ===== LAMPLIGHT (point & click): game logic, no DOM =====
 let S;
 let MSG = [];
@@ -176,7 +176,7 @@ function zoom(img, extra={}){ S.overlay = Object.assign({type:'zoom', img}, extr
 // ---------- items ----------
 const ITEMS = {
   pole:{name:"Lamplighter's pole", desc:"Eight feet of ash with a brass hook. Lights lamps. Retrieves hats."},
-  matches:{name:()=>F('damp')?'Damp matches':'Matches', icon:'matches', desc:()=>F('damp')?"Soaked through. They won't strike like this.":"A Brindle Arms matchbook. Dry and ready."},
+  matches:{name:()=>F('damp')?'Damp matches':'Matches', icon:'matches', desc:()=>F('damp')?"Damp with fog through and through. They won't strike like this.":"A Brindle Arms matchbook. Dry and ready."},
   can:{name:()=>F('oilFull')?'Oil can (full)':'Oil can (empty)', icon:'can', desc:()=>F('oilFull')?"Full of good lamp oil.":"Empty. You meant to fill it yesterday."},
   wakelight:{name:'The Wakelight', desc:"Odessa's gift: sea glass with a small light turning inside. It hums when you need a nudge. Tap the ✦ button for a hint."},
   bun:{name:'Cinnamon bun', desc:"Tolliver's bun for Odessa, in a buttery paper bag. Somehow it's still warm."},
@@ -197,21 +197,20 @@ const th = n => 'things/'+n+'.jpg', sh = n => 'img/shot_'+n+'.jpg';
 
 // ---------- views ----------
 const V = {};
-const CANU = {x:41,y:57,w:10,h:13};
+const CANU = {x:44,y:82,w:9,h:13};
 const room = () => V[S.view];
 
 V.shed = {
-  title:'Lamp Shed', img:()=>U()?'shed_under':'shed_dusk_empty',
-  patches:()=> U() ? [ !F('tookCan') && {src:'shed_under_can', ...CANU} ]
-    : [ !has('pole') && !F('pole') && {src:'shed_dusk', x:12,y:10,w:29,h:13}, !F('tookCan') && {src:'shed_dusk', x:15,y:35,w:11,h:17} ],
+  title:'Lamp Shed', img:()=>U()?'fshed':'shed_dusk_empty',
+  patches:()=> U() ? [ !F('tookCan') && {src:'fshed_can', ...CANU} ]
+    : [ !has('pole') && !F('pole') && {src:'shed_dusk', x:12,y:10,w:29,h:13}, !F('tookCan') && {src:'shed_dusk', x:15,y:35,w:11,h:17}, F('pried') && {src:'shed_dusk_pried', x:16,y:79,w:29,h:20} ],
   spots:()=> U() ? [
     {id:'door', name:'Door', x:73,y:40,w:16,h:50, door:true, tap:()=>go('harbor')},
     {id:'note', name:'Note', x:76,y:39,w:6,h:10, tap:()=>zoom(th('note_blank'),{type:'note'})},
-    {id:'window', name:'Window', x:33,y:10,w:29,h:45, tap:()=>{ zoom(th('window_under')); say("The sea hangs over the rooftops. Fish swim past at chimney height."); }},
-    {id:'fish', name:'Fish', x:13,y:11,w:11,h:8, tap:()=>{ zoom(th('fish')); say("It looks at you as if YOU were the one out of place."); }},
+    {id:'window', name:'Window', x:33,y:10,w:29,h:45, tap:()=>{ zoom(th('window_fog')); say("The fog has swallowed the rooftops. Only the chimneys poke out, like fingers."); }},
     {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>say("Not now. Odessa would know.")},
     {id:'drawing', name:'Drawing', x:19,y:20,w:7,h:11, tap:()=>zoom(th('drawing'),{type:'drawing'})},
-    !F('tookCan') && {id:'can', name:'Oil can', x:42,y:58,w:8,h:11, tap:takeCan},
+    !F('tookCan') && {id:'can', name:'Oil can', x:44,y:82,w:8,h:12, tap:takeCan},
   ] : [
     !has('pole') && !F('pole') && {id:'rack', name:'Pole rack', x:13,y:11,w:26,h:11, tap:()=>{ set('pole'); give('pole'); say("Your lamplighter's pole. It's been with you longer than your boots."); }},
     {id:'drawing', name:'Drawing', x:1,y:12,w:8,h:17, tap:()=>zoom(th('drawing'),{type:'drawing'})},
@@ -234,13 +233,13 @@ function pry(){
 }
 
 V.harbor = {
-  title:'Harbor Street', img:()=>U()?(F('lured')?'harbor_under_clear':'harbor_under_g'):'harbor_dusk',
+  title:'Harbor Street', img:()=>U()?(F('lured')?'fharbor_clear':'fharbor_g'):'harbor_dusk',
   spots:()=> U() ? [
     {id:'bakery', name:'Bakery', x:15,y:49,w:12,h:18, door:true, tap:()=>go('bakery')},
     {id:'chandlery', name:'Chandlery', x:68,y:53,w:9,h:20, door:true, tap:()=>go('chandlery')},
     !F('lured') && {id:'gloamer', name:'Gloamer', x:59,y:41,w:13,h:35, tap:()=>{ zoom(sh('gloamer')); say("A Gloamer: one of the fog's lanterns, parked in front of the chandlery door. They drift toward light like moths."); },
       use:{jar:()=> F('jarGlow') ? say("It leans toward the glowing jar... but you can't stand here holding it forever. Leave it somewhere open.") : say("It is not interested in an empty jar.")}},
-    {id:'lighthouse', name:'Lighthouse', x:48,y:44,w:7,h:16, tap:()=>{ zoom(sh('lighthouse_under')); say("Dark, crusted with coral, wrapped in fog."); }},
+    {id:'lighthouse', name:'Lighthouse', x:48,y:44,w:7,h:16, tap:()=>{ zoom(sh('flighthouse')); say("Dark, and wrapped in fog like a scarf."); }},
   ] : [
     {id:'shed', name:'Shed', x:8,y:40,w:12,h:45, door:true, tap:()=>go('shed')},
     {id:'bakery', name:'Bakery', x:40,y:40,w:10,h:24, door:true, tap:()=>go('bakery')},
@@ -262,16 +261,16 @@ V.harbor = {
 };
 
 V.bakery = {
-  title:"Tolliver's Bakery", img:()=>U()?'bakery_under_empty':'bakery_dusk',
-  patches:()=> U() ? [ !F('lardTaken') && {src:'bakery_under', x:20,y:75,w:12,h:16}, !F('gotBun') && {src:'bakery_under', x:14,y:64,w:11,h:17} ] : [],
+  title:"Tolliver's Bakery", img:()=>U()?'fbakery_empty':'bakery_dusk',
+  patches:()=> U() ? [ !F('lardTaken') && {src:'fbakery', x:20,y:76,w:13,h:16}, !F('gotBun') && {src:'fbakery', x:14,y:64,w:11,h:19} ] : [],
   spots:()=> U() ? [
-    {id:'tolliver', name:'Tolliver', x:33,y:30,w:22,h:50, tap:()=>talk('Tolliver', th('tolliver_under'), "'...two cups of sea... a pinch of moon...' He's kneading in his sleep."),
+    {id:'tolliver', name:'Tolliver', x:33,y:30,w:22,h:50, tap:()=>talk('Tolliver', th('tolliver_fog'), "'...two cups of fog... a pinch of moon...' He's kneading in his sleep."),
       use:{bun:()=>say("He sniffs the bag, whispers 'Odessa's', and goes back to kneading.")}},
-    {id:'oven', name:'Oven', x:14,y:28,w:16,h:20, tap:()=>{ zoom(th('oven_under')); say("A cold blue flame. No heat at all. The Undertide eats warm things."); }, use:{matches:()=>say("You hold the matches to the blue flame. They get wetter.")}},
+    {id:'oven', name:'Oven', x:14,y:28,w:16,h:20, tap:()=>{ zoom(th('oven_fog')); say("A cold blue flame. No heat at all. The Fogfall eats warm things."); }, use:{matches:()=>say("You hold the matches to the blue flame. They just get damper.")}},
     !F('jarTaken') && !has('jar') && {id:'jars', name:'Jars', x:77,y:66,w:21,h:20, tap:takeJar},
     !F('lardTaken') && {id:'lard', name:'Lard', x:21,y:77,w:10,h:12, tap:()=>{ set('lardTaken'); give('lard'); say("Tolliver doesn't stop you. He doesn't do anything but knead."); }},
     !F('gotBun') && {id:'bunbag', name:'Paper bag', x:15,y:66,w:8,h:12, tap:()=>{ set('gotBun'); give('bun'); say("A bag marked ODESSA in flour. The bun inside is still warm."); }},
-    {id:'bread', name:'Bread', x:60,y:18,w:20,h:48, tap:()=>say("The loaves have gone pale and spongy, like coral.")},
+    {id:'bread', name:'Bread', x:60,y:18,w:20,h:48, tap:()=>say("The loaves have gone pale and spongy, like little clouds.")},
   ] : [
     {id:'tolliver', name:'Tolliver', x:46,y:29,w:18,h:40, tap:()=>{
       if(!F('gotBun')){ set('gotBun'); give('bun'); return talk('Tolliver', th('tolliver_dusk'), "'Wren! Take this up to Odessa: cinnamon, extra icing. And mind that fog. Smells like the bottom of a well.'"); }
@@ -286,8 +285,8 @@ V.bakery = {
 function takeJar(){ set('jarTaken'); give('jar'); say(U() ? "You take an empty jar. Tolliver kneads on." : "'Take one, I've got a hundred,' says Tolliver."); }
 
 V.square = {
-  title:'Town Square', img:()=>U()?'square_under_empty':(F('squarelamp')?'square_dusk':'square_dusk_unlit'),
-  patches:()=> U() ? [ !F('clapperGot') && {src:'square_under', x:36,y:4,w:12,h:31}, !F('tokenGot') && {src:'square_under', x:36,y:38,w:11,h:28} ] : [],
+  title:'Town Square', img:()=>U()?'fsquare_empty':(F('squarelamp')?'square_dusk':'square_dusk_unlit'),
+  patches:()=> U() ? [ !F('clapperGot') && {src:'fsquare', x:36,y:9,w:11,h:27}, !F('tokenGot') && {src:'fsquare', x:36,y:36,w:11,h:30} ] : [],
   spots:()=> U() ? [
     {id:'column', name:'Rising fountain', x:34,y:4,w:13,h:68, tap:()=>{ zoom(sh('fountain_column'),{forward:'column'}); say(columnText()); }, use:{pole:fishColumn}},
     {id:'library', name:'Library', x:3,y:33,w:19,h:38, door:true, tap:()=>go('library')},
@@ -321,7 +320,7 @@ function fishColumn(){
 }
 
 V.cliff = {
-  title:'Cliff Path', img:()=>U()?(F('clifflamp')?'cliff_under_lit':'cliff_under'):'cliff_dusk',
+  title:'Cliff Path', img:()=>U()?(F('clifflamp')?'fcliff_lit':'fcliff'):'cliff_dusk',
   spots:()=> U() ? [
     {id:'lamp', name:'Old lamp', x:70,y:38,w:7,h:23, tap:()=>{ zoom(th(F('clifflamp')?'cliff_lamp_lit':'cliff_lamp'),{forward:'lamp'}); say(F('clifflamp')?"Warm and orange. The fog keeps its distance.":"An old iron lamp. Nobody's lit it in eighty years."); }, use:{matches:lightCliff, pole:lightCliff}},
     {id:'path', name:'Path up', x:55,y:42,w:20,h:30, door:true, tap:()=>go('lhbase')},
@@ -345,11 +344,11 @@ function lightCliff(){
 }
 
 V.lhbase = {
-  title:'The Lighthouse', img:()=>U()?(F('unlocked')?'lhbase_open':'lhbase_under'):'lhbase_dusk',
+  title:'The Lighthouse', img:()=>U()?(F('unlocked')?'flhbase_open':'flhbase'):'lhbase_dusk',
   spots:()=> U() ? [
-    {id:'door', name:'Door', x:35,y:63,w:7,h:17, door:()=>F('unlocked'), tap:()=> F('unlocked') ? go('stairs') : (zoom(th('door_coral'),{forward:'door'}), say("Sealed with pink coral. The lock has a keyhole shaped like a scallop shell.")),
-      use:{key:()=>{ if(F('unlocked')) return go('stairs'); set('unlocked'); sfx('door'); S.overlay=null; say("The scallop key turns. The coral crumbles like sugar and the door swings open."); }}},
-    {id:'window', name:'Porthole', x:36,y:37,w:5,h:7, tap:()=>say("Fish swim slow circles in Odessa's front room.")},
+    {id:'door', name:'Door', x:35,y:63,w:7,h:17, door:()=>F('unlocked'), tap:()=> F('unlocked') ? go('stairs') : (zoom(th('door_fog'),{forward:'door'}), say("Grey fog has grown over it like ivy, hard as rope. The lock has a keyhole shaped like a scallop shell.")),
+      use:{key:()=>{ if(F('unlocked')) return go('stairs'); set('unlocked'); sfx('door'); S.overlay=null; say("The scallop key turns. The fog-ivy shrivels like a struck match and the door swings open."); }}},
+    {id:'window', name:'Porthole', x:36,y:37,w:5,h:7, tap:()=>say("Fog fills Odessa's front room like milk in a glass.")},
   ] : [
     {id:'door', name:'Door', x:64,y:55,w:8,h:21, tap:fogfall},
     {id:'window', name:'Window', x:73,y:55,w:7,h:13, tap:()=>{ zoom(sh('odessa_window')); say("Dark. Her geraniums are still on the sill. She'd never leave them out in a fog."); }},
@@ -359,14 +358,14 @@ V.lhbase = {
 function fogfall(){
   S.world='under'; set('damp'); S.anim='fogfall'; S.overlay=null; sfx('fog'); S.ver++;
   say("You knock. Nothing. You call her name, and the fog falls on the town like a dropped curtain.");
-  say("When you can see again, the sea is hanging overhead. Fish swim past the lighthouse. The door is sealed with coral.");
-  say("This is the Undertide, from Odessa's gran's stories. Your matches are soaked. Only the Wakelight is warm.");
+  say("When you can see again, the town is drowned in fog. Lanterns float through it on their own. Fog has grown over the door like ivy.");
+  say("This is the Fogfall, from Odessa's gran's stories. Everyone's asleep on their feet. Your matches are soaked. Only the Wakelight is warm.");
 }
 
 V.pier = {
-  title:'The Pier', img:()=>F('odessa')?'pier_awake':'pier_asleep',
+  title:'The Pier', img:()=>F('odessa')?'fpier_awake':'fpier_asleep',
   spots:()=>[
-    {id:'odessa', name:'Odessa', x:58,y:36,w:10,h:25, tap:odessaTalk, use:{bun:()=>F('odessa')?talk('Odessa',th('odessa_awake'),"'Hang on to it. You'll need it for something. I feel it in my knees.'"):say("She doesn't even smell it.")}},
+    {id:'odessa', name:'Odessa', x:58,y:36,w:10,h:25, tap:odessaTalk, use:{bun:()=>F('odessa')?talk('Odessa',th('odessa_awake_f'),"'Hang on to it. You'll need it for something. I feel it in my knees.'"):say("She doesn't even smell it.")}},
     {id:'bell', name:'Bell', x:72,y:26,w:9,h:15, tap:()=>{ if(F('odessa')){ sfx('bell'); return say("BONNNG."); } zoom(sh('bell'),{forward:'bell'}); say("The old harbor bell. No clapper. Rumor says the Mayor's nephew threw it in the fountain."); }, use:{clapper:wakeOdessa}},
     {id:'post', name:'Post', x:84,y:56,w:6,h:13, tap:()=>say(F('jarPier')?"Your glowing jar sits here, with one besotted Gloamer above it.":"A sturdy mooring post. Good spot to set something down."), use:{jar:placeJar}},
     {id:'stairs', name:'Steps', x:13,y:48,w:14,h:22, door:true, tap:()=>go('beach')},
@@ -374,19 +373,19 @@ V.pier = {
   exits:()=>[{dir:'up', to:'harbor', label:'Harbor Street'}, {dir:'left', to:'beach', label:'The Beach'}],
 };
 function odessaTalk(){
-  if(!F('odessa')) return talk('Odessa', th('odessa_asleep'), "'...light the light... light the light...' She's sleepwalking. The lighthouse key hangs round her neck, and her hand won't let go of it.");
+  if(!F('odessa')) return talk('Odessa', th('odessa_asleep_f'), "'...light the light... light the light...' She's sleepwalking. The lighthouse key hangs round her neck, and her hand won't let go of it.");
   const L=["'The lens'll be wherever the fog sleeps. Down, I'd guess. Fog always goes down.'",
     "'Oil's in Gage's barrel. He loosens that rusty spigot with something from a bakery. Disgusting.'",
     "'Can't light a lighthouse with a wet match. Find something warm.'",
     "'Gloamers are just lost lamps. They'll follow any light that sits still.'",
     "'Did you find the stone? Good. Happy birthday, love.'"];
-  talk('Odessa', th('odessa_awake'), L[S.odLine++ % L.length]);
+  talk('Odessa', th('odessa_awake_f'), L[S.odLine++ % L.length]);
 }
 function wakeOdessa(){
   if(F('odessa')) return say("It's already ringing true.");
   lose('clapper'); set('odessa'); sfx('bell'); S.overlay=null;
-  say("You hang the clapper and swing. BONNNNG. The sound rolls out under the hanging sea.");
-  talk('Odessa', th('odessa_awake'), "'Wren? Why am I on the pier in my nightgown?' ... 'The Fogwright. Gran's old story. It took my lens, love. The light needs the lens, oil, and a true flame. Take my key. I'll keep watch.'");
+  say("You hang the clapper and swing. BONNNNG. The sound rolls out through the fog and the fog shivers.");
+  talk('Odessa', th('odessa_awake_f'), "'Wren? Why am I on the pier in my nightgown?' ... 'The Fogwright. Gran's old story. It took my lens, love. The light needs the lens, oil, and a true flame. Take my key. I'll keep watch.'");
   give('key');
 }
 function placeJar(){
@@ -396,7 +395,7 @@ function placeJar(){
 }
 
 V.beach = {
-  title:'The Beach', img:()=>F('lowtide')?'beach_low':'beach_high',
+  title:'The Beach', img:()=>F('lowtide')?'fbeach_low':'fbeach_high',
   spots:()=>[
     {id:'cave', name:'Sea cave', x:37,y:42,w:25,h:28, tap:()=> F('lowtide') ? go('cave') : (zoom(sh('cave_flooded')), say("Flooded to the roof. The tide would have to go out a long way."))},
     {id:'pools', name:'Tide pools', x:55,y:73,w:40,h:17, tap:()=>{ zoom(sh('tidepools'),{forward:'pools'}); say("Pools of glowing green slime, bright as tiny moons."); }, use:{jar:fillJar}},
@@ -436,8 +435,8 @@ function swapCrab(){
 }
 
 V.chandlery = {
-  title:"Gage's Chandlery", img:()=>'chandlery_empty',
-  patches:()=>[ !has('helmet') && !F('crabSwap') && {src:'chandlery', x:23,y:8,w:16,h:21} ],
+  title:"Gage's Chandlery", img:()=>'fchandlery_empty',
+  patches:()=>[ !has('helmet') && !F('crabSwap') && {src:'fchandlery', x:24,y:8,w:15,h:22} ],
   spots:()=>[
     !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', x:24,y:9,w:14,h:19, tap:()=>{ if(has('pole')) return takeHelmet(); zoom(sh('helmet')); say("Up on the top shelf, out of reach."); }, use:{pole:takeHelmet}},
     {id:'albatross', name:'Albatross', x:27,y:40,w:10,h:16, tap:()=>{ zoom(th('albatross')); say("Stuffed in an expression of profound regret."); }},
@@ -451,10 +450,10 @@ V.chandlery = {
 function takeHelmet(){ give('helmet'); S.overlay=null; say("You hook the helmet down and catch it, staggering."); }
 
 V.library = {
-  title:'The Library', img:()=>F('librarian')?'library_awake':'library_asleep',
+  title:'The Library', img:()=>F('librarian')?'flibrary_awake':'flibrary_asleep',
   spots:()=>[
-    {id:'okafor', name:'Ms. Okafor', x:25,y:44,w:18,h:40, tap:()=> F('librarian') ? talk('Ms. Okafor', th('okafor_awake'), "'The old clock and the tide are tied together. It's in the blue book. Don't you dare dog-ear it.'") : talk('Ms. Okafor', th('okafor_asleep'), "'Shhh... so many overdue... so many...'"),
-      use:{book:()=>{ lose('book'); set('librarian'); talk('Ms. Okafor', th('okafor_awake'), "'Fourteen months. DEXTER FAIRWEATHER.' She blinks. 'Wren? Why are my books swimming?' She fetches a butterfly net."); }}},
+    {id:'okafor', name:'Ms. Okafor', ...(F('librarian')?{x:62,y:46,w:17,h:42}:{x:25,y:44,w:18,h:40}), tap:()=> F('librarian') ? talk('Ms. Okafor', th('okafor_awake_f'), "'The old clock and the tide are tied together. It's in the blue book. Don't you dare dog-ear it.'") : talk('Ms. Okafor', th('okafor_asleep_f'), "'Shhh... so many overdue... so many...'"),
+      use:{book:()=>{ lose('book'); set('librarian'); talk('Ms. Okafor', th('okafor_awake_f'), "'Fourteen months. DEXTER FAIRWEATHER.' She blinks. 'Wren? Why are my books flying?' She fetches a butterfly net."); }}},
     {id:'blue', name:'Blue book', x:38,y:9,w:10,h:11, tap:()=>{ set('readTide'); zoom(th('tide_page')); say("You catch a blue book: TIDES & TELLS. A dog-eared page shows the town clock and the sea pulled far back from the harbor wall."); }},
     {id:'grey', name:'Grey book', x:71,y:42,w:9,h:11, tap:()=>{ set('readLegend'); zoom(th('legend_page')); say("A children's book: the fog nobody ever looked at. Last line: 'Don't fight it. Show it how it looks in the light.'"); }},
     {id:'desk', name:'Desk', x:47,y:67,w:30,h:22, tap:()=>say("An open ledger of overdue books. One name is underlined three times: D. FAIRWEATHER.")},
@@ -463,8 +462,8 @@ V.library = {
 };
 
 V.arcade = {
-  title:'Cove Arcade', img:()=>F('dex')?'arcade_awake_empty':'arcade_asleep_empty',
-  patches:()=>[ !has('gear') && !F('gearIn') && {src:'arcade_asleep', x:8,y:50,w:11,h:18}, !has('book') && !F('librarian') && {src:F('dex')?'arcade_awake':'arcade_asleep', x:71,y:67,w:10,h:10} ],
+  title:'Cove Arcade', img:()=>F('dex')?'farcade_awake_empty':'farcade_asleep_empty',
+  patches:()=>[ !has('gear') && !F('gearIn') && {src:F('dex')?'farcade_awake':'farcade_asleep', x:8,y:52,w:10,h:15}, !has('book') && !F('librarian') && {src:F('dex')?'farcade_awake':'farcade_asleep', x:72,y:67,w:10,h:12} ],
   spots:()=>[
     {id:'claw', name:'Claw machine', x:0,y:34,w:22,h:60, tap:openClaw, use:{token:()=>{ lose('token'); set('clawPaid'); sfx('coin'); say("The machine swallows the token: FREE PLAY FOREVER."); openClaw(); }}},
     {id:'dex', name:'Dex', x:47,y:46,w:9,h:48, tap:()=> F('dex') ? talk('Dex', th('dex_awake'), "'The claw swings, man. Drop it a hair BEFORE it's over the prize.'") : talk('Dex', th('dex_asleep'), "'...extra ball... extra ball...' He's playing in his sleep."),
@@ -494,7 +493,7 @@ V.clock = {
   title:'Clock Tower', img:()=>'clock',
   spots:()=>[
     {id:'gears', name:'Gears', x:14,y:15,w:20,h:38, tap:()=>{ zoom(th('clock_mech'),{forward:'gears'}); say(F('gearIn')?"Ticking like a slow heart.":"The gear train has an empty spindle. Something's missing."); },
-      use:{gear:()=>{ lose('gear'); set('gearIn'); sfx('door'); S.overlay=null; say("The gear slides onto its spindle. The works shudder, sigh, and begin to tick. Far below, the sea turns over."); }}},
+      use:{gear:()=>{ lose('gear'); set('gearIn'); sfx('door'); S.overlay=null; say("The gear slides onto its spindle. The works shudder, sigh, and begin to tick. Far below, the sea turns over in its sleep."); }}},
     {id:'face', name:'Clock face', x:50,y:18,w:23,h:43, tap:openDial},
     {id:'crank', name:'Crank', x:81,y:47,w:9,h:16, tap:openDial},
   ],
@@ -511,7 +510,7 @@ function setHour(h){
 }
 
 V.stairs = {
-  title:'Lighthouse Stairs', img:()=>'stairs',
+  title:'Lighthouse Stairs', img:()=>'fstairs',
   spots:()=>[
     {id:'up', name:'Stairs', x:30,y:0,w:28,h:40, door:true, tap:()=>go('lamp')},
     {id:'chair', name:"Odessa's chair", x:70,y:45,w:18,h:30, tap:()=>{ zoom(th('chair')); say("Cold tea and knitting that might be a sweater or a fishing net."); }},
@@ -558,9 +557,9 @@ function finale(choice){
   if(choice==='beam'){ S.ended='best'; sfx('win');
     say("You swing the beam round and shine it full on the Fogwright. For a moment, nothing. Then every droplet catches the light, and the fog glows silver, pearl and green.");
     say("'Oh,' it says, very quietly. 'Is that what I look like?' 'Yes,' you say. 'You look like that.'");
-    say("It rises, luminous, and the hanging sea follows it home. Dawn comes up pink over Brindle Cove, and Odessa eats her bun. It's still warm.");
+    say("It rises, luminous, and the fog follows it home. Dawn comes up pink over Brindle Cove, and Odessa eats her bun. It's still warm.");
   } else { S.ended='banish'; sfx('win');
-    say("You hold up the Wakelight. It blazes green-white, and the Fogwright recoils and pours back into the deep, taking the hanging sea with it.");
+    say("You hold up the Wakelight. It blazes green-white, and the Fogwright recoils and pours back into the deep, taking the fog with it.");
     say("Dawn comes. The town wakes. A happy ending, mostly. Some nights you hear it out there, lonely, and wonder if there was another way.");
   }
 }

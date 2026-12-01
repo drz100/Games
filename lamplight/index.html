@@ -229,6 +229,14 @@ body.tiny #tip .bub{font-size:14px}
 #tip{animation:tipin .7s ease both}
 @keyframes tipin{from{opacity:0}}
 body.ovfull .bagbtn,body.ovfull #caption{visibility:hidden}
+body.ovfull .ov.zoomov .zoomwrap.wide{max-height:calc(100% - max(112px,15cqw))}
+.actpanel{width:min(88%,900px);margin-top:1.4%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.actpanel .desc{margin:0;color:#efe6d2;font-size:clamp(14px,1.7cqw,20px);line-height:1.3;text-shadow:0 1px 4px #000}
+.actpanel .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.act{display:flex;align-items:center;gap:8px;font-family:var(--sc);font-size:clamp(15px,1.8cqw,21px);padding:.35em 1.2em;border-radius:24px;border:2px solid var(--gold);background:linear-gradient(#3a6b5d,#24483f);color:#f6e7c4;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.act img{width:1.6em;height:1.6em;border-radius:6px;object-fit:cover}
+.act.off{background:rgba(30,26,18,.85);color:#9d8f72;border:2px dashed #7a6634;box-shadow:none}
+.actpanel .hint{margin:0;color:#d9c9a3;font-style:italic;font-size:clamp(14px,1.6cqw,18px);text-shadow:0 1px 4px #000}
 </style>
 </head>
 <body class="titlemode">
@@ -262,8 +270,43 @@ function give(i){ if(!has(i)){ S.inv.push(i); MSG.push({t:'Added to your bag: '+
 function lose(i){ S.inv=S.inv.filter(x=>x!==i); if(S.sel===i) S.sel=null; S.ver++; }
 function say(t){ MSG.push({t}); }
 function talk(who, pic, t){ MSG.push({t, who, pic}); }
+// Things you can pick up: tapping shows them up close with a Take button.
+const TAKE={
+  'shed:rack':"Your lamplighter's pole, on its rack.", 'shed:can':"Your oil can, on the floor.",
+  'bakery:jars':"Rows of empty jam jars.", 'bakery:lard':"A tub of lard.", 'bakery:bunbag':"A paper bag marked ODESSA in flour.",
+  'arcade:book':"A library book on the crate: 'Pinball Wizardry.'"};
+// Things that need an item: the close-up shows what you could do, greyed out until you have the right thing.
+const NEEDS={
+  'shed:board':[{items:['pole'], verb:'Pry it up', hint:"It's loose. Something long and sturdy could pry it up.", show:()=>!F('pried')}],
+  'square:lamp':[{items:['pole','matches'], verb:'Light the lamp', hint:"You'll need your pole to reach it, and something to light it with.", show:()=>!U()&&!F('squarelamp')}],
+  'square:column':[{items:['pole'], verb:'Fish in the water', hint:"Something long with a hook might reach in.", show:()=>U()&&(!F('clapperGot')||!F('tokenGot'))}],
+  'cliff:lamp':[{items:['matches'], verb:'Light it', hint:"You'll need matches that actually strike.", show:()=>U()&&!F('clifflamp')}],
+  'lhbase:door':[{items:['key'], verb:'Unlock the door', hint:"The lock is shaped like a scallop shell. You need its key.", show:()=>U()&&!F('unlocked')}],
+  'pier:bell':[{items:['clapper'], verb:'Fit the clapper', hint:"The bell is missing its clapper.", show:()=>!F('odessa')}],
+  'pier:post':[{items:['jar'], verb:'Set the jar here', hint:"Something bright left here might draw a Gloamer away.", show:()=>!F('jarPier')}],
+  'beach:pools':[{items:['jar'], verb:'Scoop up the glow', hint:"You'd need something to carry it in.", show:()=>!F('jarGlow')&&!F('jarPier')}],
+  'chandlery:helmet':[{items:['pole'], verb:'Hook it down', hint:"Out of reach. Something long with a hook?", show:()=>true}],
+  'chandlery:barrel':[{items:['lard'], verb:'Grease the spigot', hint:"The spigot has rusted solid. Something greasy might free it.", show:()=>!F('spigot')},
+                      {items:['can'], verb:'Fill your oil can', hint:"You need something to carry oil in.", show:()=>F('spigot')&&!F('oilFull')&&!F('oilIn')}],
+  'grotto:crab':[{items:['helmet'], verb:'Offer the helmet', hint:"The crab is guarding its shell. Maybe it wants a bigger one.", show:()=>!F('crabSwap')}],
+  'library:okafor':[{items:['book'], verb:'Return the book', hint:"She mutters about an overdue book.", show:()=>!F('librarian')}],
+  'arcade:dex':[{items:['bun'], verb:'Offer the bun', hint:"He sniffs the air in his sleep. Hungry?", show:()=>!F('dex')}],
+  'arcade:claw':[{items:['token'], verb:'Put in a token', hint:"It takes arcade tokens.", show:()=>!F('clawPaid')}],
+  'clock:gears':[{items:['gear'], verb:'Fit the gear', hint:"Something is missing from the gears.", show:()=>!F('gearIn')}],
+  'lamp:lamp':[{items:['lens'], verb:'Set the lens', hint:"The lens cradle is empty.", show:()=>!F('lensIn')},
+               {items:['can'], verb:'Pour in the oil', hint:"The reservoir is dry. You'll need oil.", show:()=>!F('oilIn')}],
+};
+function actionsFor(id){ const sp=spots().find(s=>s.id===id); if(!sp) return []; const k=S.view+':'+id, a=[];
+  if(TAKE[k]) a.push({kind:'take', verb:'Take it', enabled:true});
+  (NEEDS[k]||[]).forEach(n=>{ if(n.show && !n.show()) return; if(n.items[0]==='can' && k==='lamp:lamp' && !F('oilFull') && has('can')) return a.push({kind:'use', item:'can', verb:n.verb, hint:"Your oil can is empty.", enabled:false});
+    a.push({kind:'use', item:n.items[n.items.length-1], verb:n.verb, hint:n.hint, enabled:n.items.every(has)}); });
+  return a; }
+function doAction(id, kind, item){ return act(()=>{ const sp=spots().find(s=>s.id===id); if(!sp) return;
+  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h}; S.zspotId=id;
+  try{ if(kind==='take'){ S.overlay=null; sp.tap(); } else { if(!has(item)) return; const f=sp.use&&sp.use[item]; if(f) f(); } }
+  finally{ S.zspot=null; S.zspotId=null; } }); }
 const ZKEEP = ['things/tide_page.jpg','things/legend_page.jpg'];
-function zoom(img, extra={}){ const rect = (S.zspot && !ZKEEP.includes(img)) ? S.zspot : null; S.overlay = Object.assign({type:'zoom', img}, rect?{rect}:{}, extra); }
+function zoom(img, extra={}){ const rect = (S.zspot && !ZKEEP.includes(img)) ? S.zspot : null; S.overlay = Object.assign({type:'zoom', img}, rect?{rect, spot:S.zspotId}:{}, extra); }
 
 // ---------- items ----------
 const ITEMS = {
@@ -386,7 +429,7 @@ V.square = {
     {id:'arcade', name:'Arcade', x:64,y:38,w:22,h:37, door:true, tap:()=>go('arcade')},
     {id:'lamp', name:'Lamp', x:85,y:19,w:10,h:22, tap:()=>{ zoom(th('square_lamp_blue')); say("The lamp you lit still burns, but blue and cold."); }},
   ] : [
-    {id:'lamp', name:'Lamp post', x:65,y:36,w:7,h:34, tap:lightSquare, use:{matches:lightSquare, pole:lightSquare}},
+    {id:'lamp', name:'Lamp post', x:65,y:36,w:7,h:34, tap:()=> F('squarelamp') ? lightSquare() : (zoom(th('square_lamp_unlit'),{forward:'lamp'}), say("The lantern is eight feet up and unlit.")), use:{matches:lightSquare, pole:lightSquare}},
     {id:'fountain', name:'Fountain', x:31,y:58,w:26,h:22, tap:()=>{ zoom(sh('fountain_dusk')); say("Coins, wishes, and a brass bell clapper. Odd thing to wish with."); }},
     {id:'tower', name:'Clock tower', x:55,y:2,w:11,h:56, tap:()=>{ zoom(sh('clocktower')); say("Locked. The key's in Florida with the Mayor."); }},
     {id:'library', name:'Library', x:2,y:12,w:26,h:52, tap:()=>{ zoom(sh('library_front')); say("GONE HOME. READ SOMETHING. –M.O."); }},
@@ -530,7 +573,7 @@ V.chandlery = {
   title:"Gage's Chandlery", img:()=>'fchandlery_empty',
   patches:()=>[ !has('helmet') && !F('crabSwap') && {src:'fchandlery', x:24,y:8,w:15,h:22} ],
   spots:()=>[
-    !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', x:24,y:9,w:14,h:19, tap:()=>{ if(has('pole')) return takeHelmet(); zoom(sh('helmet')); say("Up on the top shelf, out of reach."); }, use:{pole:takeHelmet}},
+    !has('helmet') && !F('crabSwap') && {id:'helmet', name:'Diving helmet', x:24,y:9,w:14,h:19, tap:()=>{ zoom(sh('helmet'),{forward:'helmet'}); say("A brass diving helmet, up on the top shelf, out of reach."); }, use:{pole:takeHelmet}},
     {id:'albatross', name:'Albatross', x:27,y:40,w:10,h:16, tap:()=>{ zoom(th('albatross')); say("Stuffed in an expression of profound regret."); }},
     {id:'barrel', name:'Oil barrel', x:33,y:50,w:11,h:21, tap:()=>{ zoom(th('barrel'),{forward:'barrel'}); say(F('spigot')?"The spigot turns freely now.":"Lamp oil. The spigot has rusted solid."); },
       use:{lard:()=>{ if(F('spigot')) return say("It's turning fine."); lose('lard'); set('spigot'); say("You smear lard on the spigot and work it. It squeals, then turns smooth as a promise."); },
@@ -679,9 +722,12 @@ function act(fn){ MSG=[]; S.anim=null; fn(); S.moves++; S.ver++; if(MSG.length) 
 function spots(){ return room().spots().filter(Boolean); }
 function tapSpot(id){ return act(()=>{
   const sp=spots().find(s=>s.id===id); if(!sp) return;
-  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h};
-  try{ tapSpotInner(sp); } finally { S.zspot=null; } }); }
+  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h}; S.zspotId=sp.id;
+  try{ tapSpotInner(sp); } finally { S.zspot=null; S.zspotId=null; } }); }
 function tapSpotInner(sp){
+  const k=S.view+':'+sp.id;
+  if(!S.sel && TAKE[k]){ zoom(th(sp.id)); return say(TAKE[k]); }
+  if(!S.sel && NEEDS[k] && actionsFor(sp.id).length){ sp.tap(); if(!S.overlay || S.overlay.type!=='zoom') zoom(th(sp.id)); S.overlay.spot=sp.id; return; }
   if(S.sel){ const it=S.sel; S.sel=null;
     if(sp.use && sp.use[it]) return sp.use[it]();
     return say(["That doesn't do anything.","Nothing happens.","You try. It doesn't help."][S.moves%3]); }
@@ -728,7 +774,7 @@ function hint(){
   return "Light the lamp with your matches. And remember what the grey book in the library said.";
 }
 
-if(typeof module!=='undefined') module.exports={get S(){return S}, set S(v){S=v}, newState, V, tapSpot, tapOverlay, closeOverlay, exitTo, selectItem, doDrawer, doHour, doClaw, doRing, doFinale, spots, clawPos, CLAW_TARGET, hint, nm};
+if(typeof module!=='undefined') module.exports={get S(){return S}, set S(v){S=v}, newState, actionsFor, doAction, V, tapSpot, tapOverlay, closeOverlay, exitTo, selectItem, doDrawer, doHour, doClaw, doRing, doFinale, spots, clawPos, CLAW_TARGET, hint, nm};
 </script>
 <script>function fitLayout(){ document.body.classList.toggle('tiny', innerHeight<430); }
 addEventListener('resize',fitLayout); addEventListener('orientationchange',()=>setTimeout(fitLayout,200));
@@ -794,7 +840,7 @@ function render(){
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
-  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); document.body.classList.toggle('ovopen', !!(carding||S.overlay)); document.body.classList.toggle('ovfull', !!(carding || (S.overlay && S.overlay.type!=='zoom'))); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); document.body.classList.toggle('ovopen', !!(carding||S.overlay)); document.body.classList.toggle('ovfull', !!(carding || (S.overlay && (S.overlay.type!=='zoom' || (S.overlay.spot && actionsFor(S.overlay.spot).length))))); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
   renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
@@ -843,7 +889,13 @@ function closeBtn(){ return `<button class="xbtn" aria-label="Close" ${B(()=>{ c
 function renderOverlay(o){
   let h=`<div class="ov${o.type==='zoom'?' zoomov':''}">`;
   if(o.type==='zoom'){ const sq=!o.rect && o.img.startsWith('things/');
-    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${HDT.includes(o.img)?o.img.replace('things/','things_hd/'):o.img}" alt="">`}</div>`; }
+    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${HDT.includes(o.img)?o.img.replace('things/','things_hd/'):o.img}" alt="">`}</div>`;
+    const acts=o.spot?actionsFor(o.spot):[];
+    if(acts.length){ const msg=(S.msgs||[]).filter(m=>!m.got).map(m=>m.t).join(' ');
+      h+=`<div class="actpanel">${msg?`<p class="desc">${esc(msg)}</p>`:''}<div class="btns">`+acts.map(a=>a.enabled
+        ? `<button class="act" ${B(()=>{ doAction(o.spot,a.kind,a.item); after(); })}>${a.kind==='use'?`<img src="${icon(a.item)}" alt="">`:''}${esc(a.verb)}</button>`
+        : `<button class="act off" ${B(()=>{})}>${esc(a.verb)}</button>`).join('')+`</div>`+acts.filter(a=>!a.enabled).map(a=>`<p class="hint">${esc(a.hint)}</p>`).join('')+`</div>`; }
+  }
   else if(o.type==='note'){
     h+=`<div class="zoomwrap paper43" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/note_sheet.jpg" alt=""><div class="onpaper note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
   else if(o.type==='drawing'){

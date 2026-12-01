@@ -42,7 +42,8 @@ button{font-family:inherit;cursor:pointer}
 @media (orientation:portrait){ #rotate{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#050d12;color:var(--gold);font-family:var(--sc);font-size:24px;text-align:center;padding:30px}
   #rotate div{font-size:80px;animation:spin 2.4s ease-in-out infinite} }
 @keyframes spin{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fadein .45s ease}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene.fresh{animation:fadein .45s ease}
 @keyframes fadein{from{opacity:.25}to{opacity:1}}
 .spots{position:absolute;inset:0}
 .spot{position:absolute;background:transparent;border:0;padding:0;border-radius:12px}
@@ -101,7 +102,7 @@ button{font-family:inherit;cursor:pointer}
 .mapov .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0}
 .pin::before{content:'';display:block;width:22px;height:22px;margin:0 auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--gold);border:2px solid #2a1a08;box-shadow:0 2px 6px #000}
 .pin.here::before{background:var(--acc)}
-.pin span{display:block;margin-top:4px;font-family:var(--sc);font-weight:700;font-size:max(12px,1.6cqw);color:#2a1a08;background:rgba(255,240,200,.92);padding:1px 7px;border-radius:7px;white-space:nowrap}
+.pin span{display:block;margin-top:4px;font-family:var(--sc);font-weight:700;font-size:max(14px,1.6cqw);color:#2a1a08;background:rgba(255,240,200,.92);padding:1px 7px;border-radius:7px;white-space:nowrap}
 .cap.enter{animation:capin .32s cubic-bezier(.2,.8,.3,1)}
 .cap.enter span{animation:capglow 1.2s ease-out}
 @keyframes capin{from{transform:translateX(90px);opacity:0}to{transform:none;opacity:1}}
@@ -178,22 +179,24 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 .card .pic img{height:min(36vh,30cqw)}
 .tb{padding:0;overflow:hidden}
 .tb img,.bagbtn img.ic{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
-#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000;cursor:pointer}
-#intro .ipic{position:absolute;inset:0;transition:transform 1.6s cubic-bezier(.55,0,.75,.35),opacity 1.4s ease}
+#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000}
+#intro .ipic{position:absolute;inset:0;will-change:transform,opacity}
 #intro .ipic img{width:100%;height:100%;object-fit:cover;display:block}
-#intro .ipic.a{transform-origin:14% 72%;animation:drift 14s ease-out forwards}
-#intro .ipic.b{opacity:0;transform-origin:56% 68%;transform:scale(1.12)}
-#intro.ext .ipic.a{animation:none;transform:scale(3);opacity:0}
-#intro.ext .ipic.b{opacity:1;transform:scale(1);transition:opacity 1.4s ease .3s,transform 9s ease-out}
-#intro.ext.zoom .ipic.b{transform:scale(4.5);transition:transform 2.1s cubic-bezier(.55,0,.75,.35);filter:brightness(1.1)}
-#intro.out{opacity:0;transition:opacity .7s}
-@keyframes drift{from{transform:scale(1.08)}to{transform:scale(1)}}
-#intro .itext{position:absolute;left:8%;right:8%;bottom:12%;text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.8);opacity:0}
-#intro .itext.show{animation:itext .9s ease forwards}
-#intro.zoom .itext,#intro.zoom .iskip,#intro.zoom .itap{opacity:0!important;transition:opacity .4s}
-@keyframes itext{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#intro .iskip{position:absolute;top:calc(1.4cqw + env(safe-area-inset-top));right:calc(1.4cqw + env(safe-area-inset-right));font-family:var(--sc);font-size:15px;color:var(--ink);background:rgba(8,20,26,.7);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 14px}
-#intro .itap{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:var(--dim);font-size:13px;letter-spacing:.1em;animation:fadein 2s 3s both}
+/* town: slow continuous push toward the shed, then keeps moving while it dissolves away */
+#intro .ipic.a{transform-origin:14% 74%;animation:introA 15.6s linear forwards}
+@keyframes introA{0%{transform:scale(1)} 55%{transform:scale(1.55);opacity:1} 70%{transform:scale(2.1);opacity:0} 100%{transform:scale(2.1);opacity:0}}
+/* shed exterior: arrives already moving in the same direction, eases toward the door */
+#intro .ipic.b{transform-origin:56% 66%;opacity:0;animation:introB 15.6s linear forwards}
+@keyframes introB{0%,52%{opacity:0;transform:scale(1.0)} 70%{opacity:1;transform:scale(1.08)} 92%{opacity:1;transform:scale(1.35)} 100%{opacity:1;transform:scale(1.45)}}
+/* warm fade through dark at the door */
+#intro .ishade{position:absolute;inset:0;background:radial-gradient(circle at 56% 66%,rgba(60,35,10,.6),#000 70%);opacity:0;animation:introShade 15.6s linear forwards}
+@keyframes introShade{0%,88%{opacity:0} 100%{opacity:1}}
+#intro.leave{animation:introLeave 1.3s ease forwards}
+@keyframes introLeave{to{opacity:0}}
+#intro .itext{position:absolute;left:8%;right:8%;bottom:11%;text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.85);opacity:0;animation:itext var(--dur) ease var(--at) forwards}
+@keyframes itext{0%{opacity:0;transform:translateY(10px)} 15%{opacity:1;transform:none} 85%{opacity:1} 100%{opacity:0}}
+#intro .iskip{position:absolute;top:calc(1.4cqw + env(safe-area-inset-top));right:calc(1.4cqw + env(safe-area-inset-right));font-family:var(--sc);font-size:15px;color:var(--ink);background:rgba(8,20,26,.7);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 14px;opacity:.55;transition:opacity .3s}
+#intro.showskip .iskip{opacity:1}
 #tip{position:absolute;inset:0;z-index:30;pointer-events:none}
 #tip .ring{position:absolute;border:3px solid var(--gold);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 22px var(--gold);animation:tipring 1.4s ease-in-out infinite}
 @keyframes tipring{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 34px 6px var(--gold)}}
@@ -208,6 +211,24 @@ body.tiny #tip .bub{font-size:13px;width:260px;padding:8px 10px}
 .read .sheet .sig{text-align:right}
 .read .sheet.crayon{font-family:var(--body);font-style:italic;font-size:clamp(15px,3.2cqw,30px);color:#3d6b8a;text-align:center}
 .read .big112{font-family:var(--sc);font-weight:700;font-style:normal;color:#c0392b;font-size:clamp(30px,8cqw,84px);line-height:1;margin-bottom:.4em;transform:rotate(-3deg)}
+.zoomwrap.paper43{height:92%;aspect-ratio:4/3;max-width:96%}
+.zoomwrap.sq.paper{height:92%}
+.onpaper{position:absolute;color:#2b1d0e}
+.onpaper.note{left:9%;right:8%;top:9%;bottom:7%;font-family:var(--body);font-style:italic;font-size:3.6cqw;line-height:1.28;display:flex;flex-direction:column;justify-content:center}
+.onpaper.note p{margin:0 0 .55em} .onpaper.note .sig{text-align:right;margin:0}
+.onpaper.crayon{left:18%;right:18%;top:67%;height:21%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-3deg)}
+.onpaper.crayon b{font-family:var(--sc);font-weight:700;color:#c0392b;font-size:8cqw;line-height:1;text-shadow:0 0 1px #c0392b}
+.onpaper.crayon span{font-family:var(--body);font-style:italic;color:#2f5f86;font-size:4.3cqw;line-height:1.1}
+.onpaper.crayon b{margin-bottom:.12em}
+body.ovopen #hud .tb{opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.zoomov{justify-content:flex-start;padding-top:2.2%}
+.ov.zoomov .zoomwrap.wide{max-height:calc(100% - max(84px,10cqw))}
+body.tiny .cap{font-size:14px} body.tiny .card .ds{font-size:14px}
+.item span{font-size:12px}
+body.tiny #tip .bub{font-size:14px}
+#tip{animation:tipin .7s ease both}
+@keyframes tipin{from{opacity:0}}
+body.ovfull .bagbtn,body.ovfull #caption{visibility:hidden}
 </style>
 </head>
 <body class="titlemode">
@@ -773,7 +794,7 @@ function render(){
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
-  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); document.body.classList.toggle('ovopen', !!(carding||S.overlay)); document.body.classList.toggle('ovfull', !!(carding || (S.overlay && S.overlay.type!=='zoom'))); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
   renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
@@ -790,7 +811,7 @@ const HDT=['things/tide_page.jpg','things/legend_page.jpg'];
 const hdSrc=n=>n.includes('/')?n:'img_hd/'+n+'.jpg';
 function patchHtml(r,hd){ let h=''; (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
     h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${(hd?hdSrc:imgSrc)(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; }); return h; }
-function sceneZoom(rc){ const r=V[S.view]; const W=Math.min(80,Math.max(24,Math.max(rc.w,rc.h)*1.6));
+function sceneZoom(rc){ const r=V[S.view]; const bw=($('#box')||{}).clientWidth||1180; const Wmin=Math.max(24, Math.min(60, bw*0.88*100/(2560*1.15))); const W=Math.min(80,Math.max(Wmin,Math.max(rc.w,rc.h)*1.6));
   const cl=v=>Math.min(100-W,Math.max(0,v)); const x0=cl(rc.x+rc.w/2-W/2), y0=cl(rc.y+rc.h/2-W/2), k=100/W*100;
   return `<div class="zin" style="width:${k}%;height:${k}%;left:${-x0/W*100}%;top:${-y0/W*100}%"><img class="scene" src="${hdSrc(r.img())}" alt="">${patchHtml(r,true)}</div>`; }
 function renderStage(){
@@ -802,7 +823,8 @@ function renderStage(){
     st.innerHTML=h; return;
   }
   const r=V[S.view];
-  h+=`<img class="scene" src="${imgSrc(r.img())}" alt="">`;
+  const sc=imgSrc(r.img()), fresh=sc!==ui.lastScene; ui.lastScene=sc;
+  h+=`<img class="scene${fresh?' fresh':''}" src="${sc}" alt="">`;
   h+=patchHtml(r,false);
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
@@ -819,13 +841,13 @@ function renderStage(){
 }
 function closeBtn(){ return `<button class="xbtn" aria-label="Close" ${B(()=>{ closeOverlay(); after(); })}>✕</button>`; }
 function renderOverlay(o){
-  let h='<div class="ov">';
+  let h=`<div class="ov${o.type==='zoom'?' zoomov':''}">`;
   if(o.type==='zoom'){ const sq=!o.rect && o.img.startsWith('things/');
     h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${HDT.includes(o.img)?o.img.replace('things/','things_hd/'):o.img}" alt="">`}</div>`; }
   else if(o.type==='note'){
-    h+=`<div class="zoomwrap wide read" ${B(()=>{ closeOverlay(); after(); })}><img class="pic" src="things_hd/note_blank.jpg" alt=""><div class="sheet note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
+    h+=`<div class="zoomwrap paper43" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/note_sheet.jpg" alt=""><div class="onpaper note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
   else if(o.type==='drawing'){
-    h+=`<div class="zoomwrap wide read" ${B(()=>{ closeOverlay(); after(); })}><img class="pic" src="things_hd/drawing.jpg" alt=""><div class="sheet crayon"><div class="big112">112 STEPS!!!</div><p>I counted ALL of them.</p><p class="sig">— Wren, age 9</p></div></div>`; }
+    h+=`<div class="zoomwrap sq paper" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/drawing.jpg" alt=""><div class="onpaper crayon"><b>112 STEPS!!!</b><span>I counted ALL of them!</span><span>— Wren, age 9</span></div></div>`; }
   else if(o.type==='drawer'){
     h+=`<div class="zoomwrap sq"><img src="things_hd/drawer_lock.jpg" alt=""><div class="wheels">`;
     S.lock.forEach((d,i)=>{ h+=`<div class="wheel"><button ${B(()=>{ doDrawer(i,1); after(); })}>▲</button><div class="digit">${d}</div><button ${B(()=>{ doDrawer(i,-1); after(); })}>▼</button></div>`; });
@@ -833,7 +855,7 @@ function renderOverlay(o){
   else if(o.type==='dial'){
     h+=`<div class="zoomwrap sq dial"><img src="things_hd/clock_dial.jpg" alt="">${clockSvg()}</div><div class="dialctl"><button ${B(()=>{ doHour(((S.hour+10)%12)+1); after(); })}>◀ Back an hour</button><button ${B(()=>{ doHour((S.hour%12)+1); after(); })}>Forward an hour ▶</button></div>`; }
   else if(o.type==='claw'){
-    h+=`<div class="zoomwrap wide claw"><img src="img/${S.inv.includes('gear')?'claw':'claw_gear'}.jpg" alt=""><div id="clawArm"><i></i><em></em></div></div><div class="dialctl"><button class="drop" ${B(()=>{ doClaw(Date.now()); after(); })}>DROP</button></div>`; }
+    h+=`<div class="zoomwrap wide claw"><img src="img_hd/${S.inv.includes('gear')?'claw':'claw_gear'}.jpg" alt=""><div id="clawArm"><i></i><em></em></div></div><div class="dialctl"><button class="drop" ${B(()=>{ doClaw(Date.now()); after(); })}>DROP</button></div>`; }
   else if(o.type==='lens'){
     h+=`<div class="zoomwrap sq lens"><img src="things_hd/great_lamp.jpg" alt="">${lensSvg()}</div><div class="dialctl"><button ${B(()=>{ doRing(0); after(); })}>Turn inner</button><button ${B(()=>{ doRing(1); after(); })}>Turn middle</button><button ${B(()=>{ doRing(2); after(); })}>Turn outer</button></div>`; }
   else if(o.type==='finale'){
@@ -925,22 +947,26 @@ function clawFrame(){
 
 // ---------- title & flow ----------
 function enter(){ ui.title=false; document.body.classList.remove('titlemode'); }
-function newGame(){ S=newState(); S.tips={}; S.msgs=[]; enter(); save(); render(); playIntro(); }
+function newGame(){ S=newState(); S.tips={}; S.msgs=[]; ui.tipReadyAt=Infinity; enter(); save(); render(); playIntro(); }
 // ---------- opening: establishing shot of the town, then zoom down into the shed ----------
-const INTRO=["Brindle Cove. A little harbor town at the edge of the sea.","Every evening, someone has to light its lamps. Tonight that someone is you.","It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something."];
+// One continuous camera move, no cuts: town -> push toward the shed -> dissolve to the shed exterior
+// (still moving in) -> fade through warm dark -> the shed interior. Fixed timeline; tap only offers Skip.
+const INTRO=[
+  {t:"Brindle Cove. A little harbor town at the edge of the sea.", at:800, until:4600},
+  {t:"Every evening, someone has to light its lamps. Tonight that someone is you.", at:5000, until:8800},
+  {t:"It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something.", at:9600, until:14200}];
+const INTRO_LEN=15600;
 function playIntro(){
   const el=document.createElement('div'); el.id='intro';
-  el.innerHTML=`<div class="ipic a"><img src="img_hd/establish.jpg" alt=""></div><div class="ipic b"><img src="img_hd/shed_ext.jpg" alt=""></div><div class="itext"></div><button class="iskip">Skip ▸</button><div class="itap">Tap to continue</div>`;
-  $('#box').appendChild(el); let i=-1, done=false, timer;
-  const finish=()=>{ if(done) return; done=true; clearTimeout(timer); el.classList.add('ext','zoom');
-    setTimeout(()=>{ el.classList.add('out'); S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render(); }, 2100);
-    setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; render(); }, 2800); };
-  const next=()=>{ if(done) return; i++; clearTimeout(timer); if(i>=INTRO.length) return finish();
-    if(i===INTRO.length-1) el.classList.add('ext');
-    const t=el.querySelector('.itext'); t.classList.remove('show'); void t.offsetWidth; t.textContent=INTRO[i]; t.classList.add('show');
-    timer=setTimeout(next, 3400+INTRO[i].length*35); };
-  el.addEventListener('click',e=>{ e.stopPropagation(); if(e.target.closest('.iskip')){ i=INTRO.length; finish(); } else next(); });
-  setTimeout(next, 900);
+  el.innerHTML=`<div class="ipic a"><img src="img_hd/establish.jpg" alt=""></div><div class="ipic b"><img src="img_hd/shed_ext.jpg" alt=""></div><div class="ishade"></div>`+
+    INTRO.map(x=>`<div class="itext" style="--at:${x.at}ms;--dur:${x.until-x.at}ms">${esc(x.t)}</div>`).join('')+`<button class="iskip">Skip ▸</button>`;
+  $('#box').appendChild(el); let done=false; const R=window.INTRO_RATE||1;
+  if(R!==1) requestAnimationFrame(()=>el.getAnimations({subtree:true}).forEach(a=>a.playbackRate=R));
+  const finish=fast=>{ if(done) return; done=true; clearTimeout(ui.introT);
+    S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render();
+    el.classList.add('leave'); if(R!==1) requestAnimationFrame(()=>el.getAnimations().forEach(a=>a.playbackRate=R)); setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; ui.tipReadyAt=Date.now()+1600; render(); }, (fast?500:1300)/R); };
+  el.addEventListener('click',e=>{ e.stopPropagation(); el.classList.add('showskip'); if(e.target.closest('.iskip')) finish(true); });
+  ui.introT=setTimeout(()=>{ try{ if(ui.sound) (SOUNDS.doorOpen||SOUNDS.door)(); }catch(e){} finish(false); }, INTRO_LEN/R);
 }
 // ---------- tips for first-time players ----------
 const TIPS=[
@@ -951,14 +977,17 @@ const TIPS=[
   {id:'help', when:()=>S.moves>=(ui.tipStart||0)+10 && !ui.bagOpen, anchor:'#eyeBtn', text:"Stuck? The lantern shows everything you can tap. The magnifying glass gives you a hint.", doneWhen:()=>false},
 ];
 function renderTip(){
-  const old=$('#tip'); if(old) old.remove();
-  if(ui.title || !S.tips || ui.tipsOff || S.overlay || ui.map || ui.menu || (ui.reveal&&ui.reveal.length) || ui.card || document.querySelector('#intro')) return;
+  const old=$('#tip'); const drop=()=>{ if(old) old.remove(); };
+  if(ui.title || !S.tips || ui.tipsOff || S.overlay || ui.map || ui.menu || (ui.reveal&&ui.reveal.length) || ui.card || document.querySelector('#intro')) return drop();
+  if(Date.now()<(ui.tipReadyAt||0)){ drop(); clearTimeout(ui.tipT); ui.tipT=setTimeout(renderTip, ui.tipReadyAt-Date.now()+30); return; }
   TIPS.forEach(t=>{ if(!S.tips[t.id] && ui.tipShown===t.id && t.doneWhen()){ S.tips[t.id]=1; ui.tipShown=null; } });
-  const t=TIPS.find(t=>!S.tips[t.id] && t.when()); if(!t) return;
-  const a=document.querySelector(t.anchor); if(!a) return; ui.tipShown=t.id;
+  const t=TIPS.find(t=>!S.tips[t.id] && t.when()); if(!t) return drop();
+  const a=document.querySelector(t.anchor); if(!a) return drop(); ui.tipShown=t.id;
   const box=$('#box').getBoundingClientRect(), r=a.getBoundingClientRect();
   const cx=(r.left+r.right)/2-box.left, cy=(r.top+r.bottom)/2-box.top, below=cy<box.height*0.45;
-  const el=document.createElement('div'); el.id='tip';
+  const key=t.id+':'+Math.round(r.left)+':'+Math.round(r.top)+':'+Math.round(r.width);
+  if(old && old.dataset.key===key) return; drop();
+  const el=document.createElement('div'); el.id='tip'; el.dataset.key=key;
   el.innerHTML=`<div class="ring" style="left:${r.left-box.left-6}px;top:${r.top-box.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>
     <div class="bub ${below?'below':'above'}" style="left:${Math.max(12,Math.min(box.width-332,cx-160))}px;${below?`top:${r.bottom-box.top+14}px`:`bottom:${box.bottom-r.top+14}px`}"><span>${esc(t.text)}</span><button>Got it</button></div>`;
   el.querySelector('button').onclick=e=>{ e.stopPropagation(); S.tips[t.id]=1; ui.tipShown=null; save(); renderTip(); };

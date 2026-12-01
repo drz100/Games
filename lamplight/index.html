@@ -100,7 +100,23 @@ button{font-family:inherit;cursor:pointer}
 .pin.here::before{background:var(--acc)}
 .pin span{display:block;margin-top:4px;font-family:var(--sc);font-weight:700;font-size:max(12px,1.6cqw);color:#2a1a08;background:rgba(255,240,200,.92);padding:1px 7px;border-radius:7px;white-space:nowrap}
 #caption{flex:1;min-height:0;overflow-y:auto;padding:8px 14px;font-size:17px;line-height:1.38;-webkit-user-select:text;user-select:text}
-.cap{display:flex;gap:12px;align-items:center;min-height:100%;animation:fadein .35s;position:relative}
+.cap{display:flex;gap:12px;align-items:center;min-height:100%;position:relative}
+.cap.enter{animation:capin .32s cubic-bezier(.2,.8,.3,1)}
+.cap.enter span{animation:capglow 1.2s ease-out}
+@keyframes capin{from{transform:translateX(90px);opacity:0}to{transform:none;opacity:1}}
+@keyframes capglow{0%{color:var(--gold);text-shadow:0 0 12px rgba(255,200,90,.8)}100%{text-shadow:none}}
+.card{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(3,8,12,.72);animation:fadein .2s}
+.card .in{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:72%;text-align:center}
+.card .lbl{font-family:var(--sc);color:var(--dim);letter-spacing:.2em;text-transform:uppercase;font-size:15px}
+.card .pic{position:relative;border-radius:50%;padding:6px;background:radial-gradient(circle,rgba(255,210,120,.35),transparent 70%)}
+.card .pic img{display:block;height:min(44vh,38vw);aspect-ratio:1;border-radius:18px;border:3px solid var(--gold);box-shadow:0 10px 40px #000;object-fit:cover}
+.card.found .pic img{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.card.found .pic::after{content:"";position:absolute;inset:-8%;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,215,130,.45),transparent 30%,rgba(255,215,130,.35),transparent 60%);animation:spin 6s linear infinite;z-index:-1}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card .nm{font-family:var(--sc);color:var(--gold);font-size:28px;text-shadow:0 2px 6px #000}
+.card .ds{color:#e8e0cc;font-size:17px;line-height:1.35;max-width:560px;text-shadow:0 1px 4px #000}
+.card .btns{display:flex;gap:12px;margin-top:6px}
 .cap .more{position:absolute;right:0;bottom:0;font-style:normal;font-family:var(--sc);font-size:15px;color:#1a1208;background:var(--gold);padding:3px 10px;border-radius:12px}
 .cap[data-h]{cursor:pointer;padding-right:70px}
 .cap img{width:54px;height:54px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--wood)}
@@ -208,17 +224,17 @@ V.shed = {
     {id:'door', name:'Door', x:73,y:40,w:16,h:50, door:true, tap:()=>go('harbor')},
     {id:'note', name:'Note', x:76,y:39,w:6,h:10, tap:()=>zoom(th('note_blank'),{type:'note'})},
     {id:'window', name:'Window', x:33,y:10,w:29,h:45, tap:()=>{ zoom(th('window_fog')); say("The fog has swallowed the rooftops. Only the chimneys poke out, like fingers."); }},
-    {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>say("Not now. Odessa would know.")},
+    {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>{ zoom(th('cot_fog')); say("Not now. Odessa would know."); }},
     {id:'drawing', name:'Drawing', x:19,y:20,w:7,h:11, tap:()=>zoom(th('drawing'),{type:'drawing'})},
     !F('tookCan') && {id:'can', name:'Oil can', x:44,y:82,w:8,h:12, tap:takeCan},
   ] : [
     !has('pole') && !F('pole') && {id:'rack', name:'Pole rack', x:13,y:11,w:26,h:11, tap:()=>{ set('pole'); give('pole'); say("Your lamplighter's pole. It's been with you longer than your boots."); }},
     {id:'drawing', name:'Drawing', x:1,y:12,w:8,h:17, tap:()=>zoom(th('drawing'),{type:'drawing'})},
-    {id:'drawer', name:'Drawer', x:32,y:37,w:10,h:10, tap:()=> F('drawerOpen') ? say("The drawer's empty now.") : zoom(th('drawer_lock'),{type:'drawer'})},
+    {id:'drawer', name:'Drawer', x:32,y:37,w:10,h:10, tap:()=> F('drawerOpen') ? (zoom(th('drawer_empty')), say("The drawer's empty now.")) : zoom(th('drawer_lock'),{type:'drawer'})},
     !F('tookCan') && {id:'can', name:'Oil can', x:16,y:36,w:9,h:14, tap:takeCan},
     {id:'note', name:'Note', x:82,y:25,w:7,h:11, tap:()=>zoom(th('note_blank'),{type:'note'})},
-    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, tap:()=> F('pried') ? say("Just a hole now, and an old button.") : (sfx('creak'), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
-    {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>say("Strictly for emergencies. There have been a lot of emergencies.")},
+    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, tap:()=> F('pried') ? (zoom(th('board_open')), say("Just a hole now, and an old button.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
+    {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>{ zoom(th('cot')); say("Strictly for emergencies. There have been a lot of emergencies."); }},
     {id:'window', name:'Window', x:42,y:9,w:27,h:35, tap:()=>{ zoom(sh('fogwall')); say("Out past the point, a wall of fog is coming in. Against the wind."); }},
     {id:'door', name:'Door', x:81,y:12,w:11,h:62, door:true, tap:()=>go('harbor')},
   ],
@@ -243,9 +259,9 @@ V.harbor = {
   ] : [
     {id:'shed', name:'Shed', x:8,y:40,w:12,h:45, door:true, tap:()=>go('shed')},
     {id:'bakery', name:'Bakery', x:40,y:40,w:10,h:24, door:true, tap:()=>go('bakery')},
-    {id:'window', name:'Bakery window', x:28,y:39,w:12,h:21, tap:()=>say("Tolliver's loaves, glowing like coals.")},
+    {id:'window', name:'Bakery window', x:28,y:39,w:12,h:21, tap:()=>{ zoom(th('bakery_window')); say("Tolliver's loaves, glowing like coals."); }},
     {id:'chandlery', name:'Chandlery', x:64,y:40,w:9,h:23, tap:()=>{ zoom(th('chandlery_door')); say("CLOSED. Mr. Gage keeps sailor's hours."); }},
-    {id:'lamp', name:'Lamp', x:18,y:5,w:8,h:22, tap:()=>say("Lit already. Harbor Street is the easy one.")},
+    {id:'lamp', name:'Lamp', x:18,y:5,w:8,h:22, tap:()=>{ zoom(th('harbor_lamp')); say("Lit already. Harbor Street is the easy one."); }},
     {id:'lighthouse', name:'Lighthouse', x:85,y:16,w:12,h:24, tap:()=>{ zoom(sh('lighthouse_dusk')); say("The Brindle Light should be turning by now. It isn't. Odessa never misses a lighting."); }},
   ],
   exits:()=>[
@@ -270,7 +286,7 @@ V.bakery = {
     !F('jarTaken') && !has('jar') && {id:'jars', name:'Jars', x:77,y:66,w:21,h:20, tap:takeJar},
     !F('lardTaken') && {id:'lard', name:'Lard', x:21,y:77,w:10,h:12, tap:()=>{ set('lardTaken'); give('lard'); say("Tolliver doesn't stop you. He doesn't do anything but knead."); }},
     !F('gotBun') && {id:'bunbag', name:'Paper bag', x:15,y:66,w:8,h:12, tap:()=>{ set('gotBun'); give('bun'); say("A bag marked ODESSA in flour. The bun inside is still warm."); }},
-    {id:'bread', name:'Bread', x:60,y:18,w:20,h:48, tap:()=>say("The loaves have gone pale and spongy, like little clouds.")},
+    {id:'bread', name:'Bread', x:60,y:18,w:20,h:48, tap:()=>{ zoom(th('bread_fog')); say("The loaves have gone pale and spongy, like little clouds."); }},
   ] : [
     {id:'tolliver', name:'Tolliver', x:46,y:29,w:18,h:40, tap:()=>{
       if(!F('gotBun')){ set('gotBun'); give('bun'); return talk('Tolliver', th('tolliver_dusk'), "'Wren! Take this up to Odessa: cinnamon, extra icing. And mind that fog. Smells like the bottom of a well.'"); }
@@ -278,7 +294,7 @@ V.bakery = {
     !F('jarTaken') && !has('jar') && {id:'jars', name:'Jars', x:31,y:12,w:18,h:30, tap:takeJar},
     {id:'oven', name:'Oven', x:67,y:24,w:14,h:24, tap:()=>{ zoom(th('oven_dusk')); say("Warm as a sleeping dog."); }},
     {id:'lard', name:'Lard', x:50,y:69,w:8,h:15, tap:()=>talk('Tolliver', th('tolliver_dusk'), "'Hands off the lard, Wren.' Bakers have eyes in the backs of their aprons.")},
-    {id:'bread', name:'Bread', x:18,y:15,w:12,h:45, tap:()=>say("Crusty, golden, and none of your business.")},
+    {id:'bread', name:'Bread', x:18,y:15,w:12,h:45, tap:()=>{ zoom(th('bread')); say("Crusty, golden, and none of your business."); }},
   ],
   exits:()=>[{dir:'down', to:'harbor', label:'Harbor Street'}],
 };
@@ -292,7 +308,7 @@ V.square = {
     {id:'library', name:'Library', x:3,y:33,w:19,h:38, door:true, tap:()=>go('library')},
     {id:'tower', name:'Clock tower', x:51,y:11,w:10,h:59, door:true, tap:()=>go('clock')},
     {id:'arcade', name:'Arcade', x:64,y:38,w:22,h:37, door:true, tap:()=>go('arcade')},
-    {id:'lamp', name:'Lamp', x:85,y:19,w:10,h:22, tap:()=>say("The lamp you lit still burns, but blue and cold.")},
+    {id:'lamp', name:'Lamp', x:85,y:19,w:10,h:22, tap:()=>{ zoom(th('square_lamp_blue')); say("The lamp you lit still burns, but blue and cold."); }},
   ] : [
     {id:'lamp', name:'Lamp post', x:65,y:36,w:7,h:34, tap:lightSquare, use:{matches:lightSquare, pole:lightSquare}},
     {id:'fountain', name:'Fountain', x:31,y:58,w:26,h:22, tap:()=>{ zoom(sh('fountain_dusk')); say("Coins, wishes, and a brass bell clapper. Odd thing to wish with."); }},
@@ -303,10 +319,10 @@ V.square = {
   exits:()=>[{dir:'down', to:'harbor', label:'Harbor Street'}],
 };
 function lightSquare(){
-  if(F('squarelamp')) return say("It's burning nicely.");
-  if(!has('pole') || !has('matches')) return say("The lantern is eight feet up and unlit. You'll need your pole and something to light it with.");
+  if(F('squarelamp')) return (zoom(th('square_lamp_lit')), say("It's burning nicely."));
+  if(!has('pole') || !has('matches')) return (zoom(th('square_lamp_unlit'),{forward:'lamp'}), say("The lantern is eight feet up and unlit. You'll need your pole and something to light it with."));
   set('squarelamp'); sfx('flame');
-  say("You strike a match, raise it on the hook, and the square turns gold.");
+  S.overlay=null; zoom(th('square_lamp_lit')); say("You strike a match, raise it on the hook, and the square turns gold.");
   say("Then the flame leans east, toward the sea. There's no wind.");
 }
 function columnText(){
@@ -348,7 +364,7 @@ V.lhbase = {
   spots:()=> U() ? [
     {id:'door', name:'Door', x:35,y:63,w:7,h:17, door:()=>F('unlocked'), tap:()=> F('unlocked') ? go('stairs') : (zoom(th('door_fog'),{forward:'door'}), say("Grey fog has grown over it like ivy, hard as rope. The lock has a keyhole shaped like a scallop shell.")),
       use:{key:()=>{ if(F('unlocked')) return go('stairs'); set('unlocked'); sfx('door'); S.overlay=null; say("The scallop key turns. The fog-ivy shrivels like a struck match and the door swings open."); }}},
-    {id:'window', name:'Porthole', x:36,y:37,w:5,h:7, tap:()=>say("Fog fills Odessa's front room like milk in a glass.")},
+    {id:'window', name:'Porthole', x:36,y:37,w:5,h:7, tap:()=>{ zoom(th('porthole_fog')); say("Fog fills Odessa's front room like milk in a glass."); }},
   ] : [
     {id:'door', name:'Door', x:64,y:55,w:8,h:21, tap:fogfall},
     {id:'window', name:'Window', x:73,y:55,w:7,h:13, tap:()=>{ zoom(sh('odessa_window')); say("Dark. Her geraniums are still on the sill. She'd never leave them out in a fog."); }},
@@ -366,8 +382,8 @@ V.pier = {
   title:'The Pier', img:()=>F('odessa')?'fpier_awake':'fpier_asleep',
   spots:()=>[
     {id:'odessa', name:'Odessa', x:58,y:36,w:10,h:25, tap:odessaTalk, use:{bun:()=>F('odessa')?talk('Odessa',th('odessa_awake_f'),"'Hang on to it. You'll need it for something. I feel it in my knees.'"):say("She doesn't even smell it.")}},
-    {id:'bell', name:'Bell', x:72,y:26,w:9,h:15, tap:()=>{ if(F('odessa')){ sfx('bell'); return say("BONNNG."); } zoom(sh('bell'),{forward:'bell'}); say("The old harbor bell. No clapper. Rumor says the Mayor's nephew threw it in the fountain."); }, use:{clapper:wakeOdessa}},
-    {id:'post', name:'Post', x:84,y:56,w:6,h:13, tap:()=>say(F('jarPier')?"Your glowing jar sits here, with one besotted Gloamer above it.":"A sturdy mooring post. Good spot to set something down."), use:{jar:placeJar}},
+    {id:'bell', name:'Bell', x:72,y:26,w:9,h:15, tap:()=>{ if(F('odessa')){ sfx('bell'); zoom(sh('bell')); return say("BONNNG."); } zoom(sh('bell'),{forward:'bell'}); say("The old harbor bell. No clapper. Rumor says the Mayor's nephew threw it in the fountain."); }, use:{clapper:wakeOdessa}},
+    {id:'post', name:'Post', x:84,y:56,w:6,h:13, tap:()=>(zoom(th(F('jarPier')?'post_jar':'post'),{forward:'post'}), say(F('jarPier')?"Your glowing jar sits here, with one besotted Gloamer above it.":"A sturdy mooring post. Good spot to set something down.")), use:{jar:placeJar}},
     {id:'stairs', name:'Steps', x:13,y:48,w:14,h:22, door:true, tap:()=>go('beach')},
   ],
   exits:()=>[{dir:'up', to:'harbor', label:'Harbor Street'}, {dir:'left', to:'beach', label:'The Beach'}],
@@ -443,7 +459,7 @@ V.chandlery = {
     {id:'barrel', name:'Oil barrel', x:33,y:50,w:11,h:21, tap:()=>{ zoom(th('barrel'),{forward:'barrel'}); say(F('spigot')?"The spigot turns freely now.":"Lamp oil. The spigot has rusted solid."); },
       use:{lard:()=>{ if(F('spigot')) return say("It's turning fine."); lose('lard'); set('spigot'); say("You smear lard on the spigot and work it. It squeals, then turns smooth as a promise."); },
         can:()=>{ if(F('oilFull')) return say("Your can is full."); if(!F('spigot')) return say("You try the spigot. Rusted solid."); set('oilFull'); sfx('pour'); S.overlay=null; say("Golden oil glugs into your can."); }}},
-    {id:'ropes', name:'Ropes', x:0,y:74,w:30,h:20, tap:()=>say("Rope, tar, oars, and lanterns with no wicks. Very Gage.")},
+    {id:'ropes', name:'Ropes', x:0,y:74,w:30,h:20, tap:()=>{ zoom(th('ropes')); say("Rope, tar, oars, and lanterns with no wicks. Very Gage."); }},
   ],
   exits:()=>[{dir:'down', to:'harbor', label:'Harbor Street'}],
 };
@@ -456,7 +472,7 @@ V.library = {
       use:{book:()=>{ lose('book'); set('librarian'); talk('Ms. Okafor', th('okafor_awake_f'), "'Fourteen months. DEXTER FAIRWEATHER.' She blinks. 'Wren? Why are my books flying?' She fetches a butterfly net."); }}},
     {id:'blue', name:'Blue book', x:38,y:9,w:10,h:11, tap:()=>{ set('readTide'); zoom(th('tide_page')); say("You catch a blue book: TIDES & TELLS. A dog-eared page shows the town clock and the sea pulled far back from the harbor wall."); }},
     {id:'grey', name:'Grey book', x:71,y:42,w:9,h:11, tap:()=>{ set('readLegend'); zoom(th('legend_page')); say("A children's book: the fog nobody ever looked at. Last line: 'Don't fight it. Show it how it looks in the light.'"); }},
-    {id:'desk', name:'Desk', x:47,y:67,w:30,h:22, tap:()=>say("An open ledger of overdue books. One name is underlined three times: D. FAIRWEATHER.")},
+    {id:'desk', name:'Desk', x:47,y:67,w:30,h:22, tap:()=>{ zoom(th('ledger')); say("An open ledger of overdue books. One name is underlined three times: D. FAIRWEATHER."); }},
   ],
   exits:()=>[{dir:'down', to:'square', label:'Town Square'}],
 };
@@ -474,7 +490,7 @@ V.arcade = {
   exits:()=>[{dir:'down', to:'square', label:'Town Square'}],
 };
 function openClaw(){
-  if(has('gear') || F('gearIn')) return say("Plush crabs and octopuses. Nothing you need now.");
+  if(has('gear') || F('gearIn')) return (zoom('img/claw.jpg'), say("Plush crabs and octopuses. Nothing you need now."));
   if(!F('clawPaid')){ zoom(th('claw_machine'),{forward:'claw'}); return say("THE DEEP GRAB · 1 TOKEN. There's a brass gear inside among the plush."); }
   S.overlay={type:'claw'}; S.clawStart=Date.now(); S.lastDrop=null;
 }
@@ -500,7 +516,7 @@ V.clock = {
   exits:()=>[{dir:'down', to:'square', label:'Town Square'}],
 };
 function openDial(){
-  if(!F('gearIn')) return say("The hands won't budge. The works are jammed; something's missing from the gears.");
+  if(!F('gearIn')) return (zoom(th('clock_mech'),{forward:'gears'}), say("The hands won't budge. The works are jammed; something's missing from the gears."));
   S.overlay={type:'dial'};
 }
 function setHour(h){
@@ -697,6 +713,15 @@ function render(){
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
 }
+function renderCard(){
+  if(S.msgs && S.msgs!==ui.toastFor){ ui.toastFor=S.msgs; ui.reveal=(ui.reveal||[]).concat(S.msgs.filter(m=>m.got).map(m=>m.got)); }
+  const found=ui.reveal&&ui.reveal.length; const i=found?ui.reveal[0]:ui.card; if(!i||!ITEMS[i]) return '';
+  const close=()=>{ if(found) ui.reveal.shift(); else ui.card=null; };
+  return `<div class="card${found?' found':''}" ${B(close)}><div class="in" ${B(()=>{})}>
+    ${found?'<div class="lbl">You found</div>':''}<div class="pic"><img src="${icon(i)}" alt=""></div>
+    <div class="nm">${esc(nm(i))}</div><div class="ds">${esc(val(ITEMS[i].desc))}</div>
+    <div class="btns">${found?`<button class="big" ${B(close)}>Got it</button>`:`<button class="big" ${B(()=>{ ui.card=null; selectItem(i); after(); })}>Use it</button><button class="big ghost" ${B(close)}>Close</button>`}</div></div></div>`;
+}
 function renderStage(){
   const st=$('#stage'); let h='';
   if(S.ended){
@@ -709,7 +734,6 @@ function renderStage(){
   h+=`<img class="scene" src="${imgSrc(r.img())}" alt="">`;
   (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
     h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${imgSrc(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; });
-  if(S.msgs && S.msgs!==ui.toastFor){ ui.toastFor=S.msgs; S.msgs.filter(m=>m.got).forEach((m,i)=>{ h+=`<div class="toast" style="animation-delay:${i*0.25}s"><img src="${icon(m.got)}" alt="">${esc(nm(m.got))}</div>`; }); }
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
   h+='</div>';
@@ -720,6 +744,7 @@ function renderStage(){
   if(S.anim==='fogfall') h+='<div class="fogfall"></div>';
   if(S.overlay) h+=renderOverlay(S.overlay);
   if(ui.map) h+=renderMap();
+  h+=renderCard();
   st.innerHTML=h;
 }
 function closeBtn(){ return `<button class="xbtn" aria-label="Close" ${B(()=>{ closeOverlay(); after(); })}>✕</button>`; }
@@ -776,14 +801,16 @@ function renderCaption(){
   const m=(S.msgs||[]).filter(x=>!x.got);
   if(ui.capFor!==S.msgs){ ui.capFor=S.msgs; ui.page=0; }
   let h='';
-  if(S.sel) h=`<div class="cap using"><img src="${icon(S.sel)}" alt=""><span>Using the <b>${esc(nm(S.sel))}</b>. Tap where to use it, or tap another item to combine. Tap it again to look at it.</span></div>`;
+  if(S.sel) h=`<div class="cap using"><img src="${icon(S.sel)}" alt=""><span>Using the <b>${esc(nm(S.sel))}</b>. Tap where to use it, or tap another item to combine. Tap it again to put it away.</span></div>`;
   else if(m.length){ const x=m[Math.min(ui.page,m.length-1)], more=ui.page<m.length-1;
     h=`<div class="cap${x.who?' talk':''}" ${more?B(()=>{ ui.page++; }):''}>${x.who?`<img src="${x.pic}" alt="">`:''}<div>${x.who?`<b>${esc(x.who)}</b>`:''}<span>${esc(x.t)}</span></div>${more?`<em class="more">${ui.page+1}/${m.length} ▸</em>`:''}</div>`; }
   else h=`<div class="cap dim"><span>Tap anything in the picture. Sparkles mark things worth a look.</span></div>`;
+  const key=S.sel?'sel:'+S.sel:(m.length?(ui.page+':'+m[Math.min(ui.page,m.length-1)].t):'');
+  if(key!==ui.capKey){ ui.capKey=key; if(key) h=h.replace('<div class="cap','<div class="cap enter'); }
   $('#caption').innerHTML=h;
 }
 function renderBag(){
-  let h=''; S.inv.forEach(i=>{ h+=`<button class="item${S.sel===i?' sel':''}${i==='wakelight'?' wl':''}" ${B(()=>{ selectItem(i); after(); })}><img src="${icon(i)}" alt=""><span>${esc(nm(i))}</span></button>`; });
+  let h=''; S.inv.forEach(i=>{ h+=`<button class="item${S.sel===i?' sel':''}${i==='wakelight'?' wl':''}" ${B(()=>{ if(S.sel && S.sel!==i){ selectItem(i); after(); } else { if(S.sel===i) S.sel=null; ui.card=i; } })}><img src="${icon(i)}" alt=""><span>${esc(nm(i))}</span></button>`; });
   if(!S.inv.length) h='<div class="empty">Your bag is empty.</div>';
   $('#bag').innerHTML=h;
 }

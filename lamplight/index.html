@@ -178,6 +178,24 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 .card .pic img{height:min(36vh,30cqw)}
 .tb{padding:0;overflow:hidden}
 .tb img,.bagbtn img.ic{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
+#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000;cursor:pointer}
+#intro .ipic{position:absolute;inset:0;transform-origin:14% 72%;animation:drift 14s ease-out forwards}
+#intro .ipic img{width:100%;height:100%;object-fit:cover;display:block}
+#intro.zoom .ipic{animation:none;transform:scale(7);transition:transform 2.3s cubic-bezier(.55,0,.75,.35),filter 2.3s;filter:brightness(1.15)}
+#intro.out{opacity:0;transition:opacity .7s}
+@keyframes drift{from{transform:scale(1.08)}to{transform:scale(1)}}
+#intro .itext{position:absolute;left:8%;right:8%;bottom:12%;text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.8);opacity:0}
+#intro .itext.show{animation:itext .9s ease forwards}
+#intro.zoom .itext,#intro.zoom .iskip,#intro.zoom .itap{opacity:0!important;transition:opacity .4s}
+@keyframes itext{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#intro .iskip{position:absolute;top:calc(1.4cqw + env(safe-area-inset-top));right:calc(1.4cqw + env(safe-area-inset-right));font-family:var(--sc);font-size:15px;color:var(--ink);background:rgba(8,20,26,.7);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 14px}
+#intro .itap{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:var(--dim);font-size:13px;letter-spacing:.1em;animation:fadein 2s 3s both}
+#tip{position:absolute;inset:0;z-index:30;pointer-events:none}
+#tip .ring{position:absolute;border:3px solid var(--gold);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 22px var(--gold);animation:tipring 1.4s ease-in-out infinite}
+@keyframes tipring{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 34px 6px var(--gold)}}
+#tip .bub{position:absolute;width:320px;max-width:calc(100% - 24px);pointer-events:auto;background:linear-gradient(#f3e4c0,#e2cc98);color:#2a1d0c;border:2px solid #8a6a2c;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:fadein .3s}
+#tip .bub button{align-self:flex-end;font-family:var(--sc);background:#2f5b4f;color:#f3e4c0;border:1px solid #8a6a2c;border-radius:16px;padding:4px 14px;font-size:14px}
+body.tiny #tip .bub{font-size:13px;width:260px;padding:8px 10px}
 </style>
 </head>
 <body class="titlemode">
@@ -744,6 +762,7 @@ function render(){
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
   const carding=(ui.reveal&&ui.reveal.length)||ui.card; $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
 function renderCard(){
@@ -869,7 +888,7 @@ function renderMenu(){
     h+=`<button ${B(()=>ui.menu='save')}>Save game</button><button ${B(()=>ui.menu='load')}>Load game</button>`;
     h+=`<button ${B(()=>{ ui.music=!ui.music; pref('music',ui.music); })}>Music: ${ui.music?'on':'off'}</button>`;
     h+=`<button ${B(()=>{ ui.sound=!ui.sound; pref('sound',ui.sound); })}>Sound effects: ${ui.sound?'on':'off'}</button>`;
-    h+=`<button ${B(()=>{ ui.menu=null; S.msgs=[{t:"Tap things in the picture to look, take or open them. Arrows at the edges walk you around; the map jumps between places you've been. To use an item, tap it in your bag, then tap where to use it, or tap another item to combine them. The lantern shows everything you can tap. The magnifying glass gives hints. Your satchel holds what you find."}]; })}>How to play</button>`;
+    h+=`<button ${B(()=>{ ui.menu=null; S.msgs=[{t:"Tap things in the picture to look, take or open them. Arrows at the edges walk you around; the map jumps between places you've been. To use an item, tap it in your bag, then tap where to use it, or tap another item to combine them. The lantern shows everything you can tap. The magnifying glass gives hints. Your satchel holds what you find. To replay the opening tips, start a new game."}]; })}>How to play</button>`;
     h+= ui.confirm ? `<div class="warn">Start over? Your autosave will be replaced.</div><button class="danger" ${B(()=>{ ui.menu=null; ui.confirm=null; newGame(); })}>Yes, start over</button><button ${B(()=>ui.confirm=null)}>No</button>`
       : `<button ${B(()=>ui.confirm=true)}>Start over</button>`;
     h+=`<button ${B(()=>{ ui.menu=null; quitToTitle(); })}>Quit to title screen</button><button class="primary" ${B(()=>{ ui.menu=null; })}>Back to the game</button>`;
@@ -893,7 +912,44 @@ function clawFrame(){
 
 // ---------- title & flow ----------
 function enter(){ ui.title=false; document.body.classList.remove('titlemode'); }
-function newGame(){ S=newState(); S.msgs=[{t:"It's your birthday. You're the town lamplighter, so naturally you're working."},{t:"Tap around your shed. Odessa left you a note."}]; enter(); save(); render(); }
+function newGame(){ S=newState(); S.tips={}; S.msgs=[]; enter(); save(); render(); playIntro(); }
+// ---------- opening: establishing shot of the town, then zoom down into the shed ----------
+const INTRO=["Brindle Cove. A little harbor town at the edge of the sea.","Every evening, someone has to light its lamps. Tonight that someone is you.","It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something."];
+function playIntro(){
+  const el=document.createElement('div'); el.id='intro';
+  el.innerHTML=`<div class="ipic"><img src="img_hd/establish.jpg" alt=""></div><div class="itext"></div><button class="iskip">Skip ▸</button><div class="itap">Tap to continue</div>`;
+  $('#box').appendChild(el); let i=-1, done=false, timer;
+  const finish=()=>{ if(done) return; done=true; clearTimeout(timer); el.classList.add('zoom');
+    setTimeout(()=>{ el.classList.add('out'); S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render(); }, 2300);
+    setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; render(); }, 3000); };
+  const next=()=>{ if(done) return; i++; clearTimeout(timer); if(i>=INTRO.length) return finish();
+    const t=el.querySelector('.itext'); t.classList.remove('show'); void t.offsetWidth; t.textContent=INTRO[i]; t.classList.add('show');
+    timer=setTimeout(next, 3400+INTRO[i].length*35); };
+  el.addEventListener('click',e=>{ e.stopPropagation(); if(e.target.closest('.iskip')){ i=INTRO.length; finish(); } else next(); });
+  setTimeout(next, 900);
+}
+// ---------- tips for first-time players ----------
+const TIPS=[
+  {id:'look', when:()=>S.view==='shed' && !document.querySelector('#intro'), anchor:'.spot[aria-label="Note"]', text:"Tap things in the picture to look at them. Start with Odessa's note on the door.", doneWhen:()=>S.moves>(ui.tipStart||0)},
+  {id:'bag', when:()=>S.inv.length>0, anchor:'.bagbtn', text:"Things you pick up go in your satchel. Tap it any time to see them.", doneWhen:()=>ui.bagOpen},
+  {id:'use', when:()=>ui.bagOpen && S.inv.length>0, anchor:'.drawer', text:"Tap an item, then \u201cUse it\u201d, then tap the spot in the picture where you want to use it.", doneWhen:()=>!!S.sel},
+  {id:'walk', when:()=>S.moves>=(ui.tipStart||0)+4 && !ui.bagOpen, anchor:'.exit', text:"Signs at the edges of the picture lead to other places. Tap one to walk there.", doneWhen:()=>S.view!=='shed'},
+  {id:'help', when:()=>S.moves>=(ui.tipStart||0)+10 && !ui.bagOpen, anchor:'#eyeBtn', text:"Stuck? The lantern shows everything you can tap. The magnifying glass gives you a hint.", doneWhen:()=>false},
+];
+function renderTip(){
+  const old=$('#tip'); if(old) old.remove();
+  if(ui.title || !S.tips || ui.tipsOff || S.overlay || ui.map || ui.menu || (ui.reveal&&ui.reveal.length) || ui.card || document.querySelector('#intro')) return;
+  TIPS.forEach(t=>{ if(!S.tips[t.id] && ui.tipShown===t.id && t.doneWhen()){ S.tips[t.id]=1; ui.tipShown=null; } });
+  const t=TIPS.find(t=>!S.tips[t.id] && t.when()); if(!t) return;
+  const a=document.querySelector(t.anchor); if(!a) return; ui.tipShown=t.id;
+  const box=$('#box').getBoundingClientRect(), r=a.getBoundingClientRect();
+  const cx=(r.left+r.right)/2-box.left, cy=(r.top+r.bottom)/2-box.top, below=cy<box.height*0.45;
+  const el=document.createElement('div'); el.id='tip';
+  el.innerHTML=`<div class="ring" style="left:${r.left-box.left-6}px;top:${r.top-box.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>
+    <div class="bub ${below?'below':'above'}" style="left:${Math.max(12,Math.min(box.width-332,cx-160))}px;${below?`top:${r.bottom-box.top+14}px`:`bottom:${box.bottom-r.top+14}px`}"><span>${esc(t.text)}</span><button>Got it</button></div>`;
+  el.querySelector('button').onclick=e=>{ e.stopPropagation(); S.tips[t.id]=1; ui.tipShown=null; save(); renderTip(); };
+  $('#box').appendChild(el);
+}
 function quitToTitle(){ save(); ui.title=true; document.body.classList.add('titlemode'); showTitle(); updateMusic(); }
 function showTitle(){
   const c=hasSave(); let h='';
@@ -917,16 +973,17 @@ window.addEventListener('DOMContentLoaded',()=>{ fitLayout();
   });
   $('#menuBtn').onclick=()=>{ if(ui.title) return; ui.menu=ui.menu?null:'main'; ui.confirm=null; showMenu(); };
   $('#mapBtn').onclick=()=>{ if(ui.title||S.ended) return; ui.map=!ui.map; render(); };
-  $('#hintBtn').onclick=()=>{ if(ui.title) return; ac(); SOUNDS.glim(); const w=S.inv.includes('wakelight'); S.msgs=[{t:hint(), who:w?'The Wakelight':'A little voice in your head', pic:w?'items/wakelight.jpg':'items/pole.jpg'}]; renderCaption(); };
+  $('#hintBtn').onclick=()=>{ if(ui.title) return; if(S.tips) S.tips.help=1; ac(); SOUNDS.glim(); const w=S.inv.includes('wakelight'); S.msgs=[{t:hint(), who:w?'The Wakelight':'A little voice in your head', pic:w?'items/wakelight.jpg':'items/pole.jpg'}]; renderCaption(); };
   $('#stage').addEventListener('pointerdown',e=>{ const r=$('#stage').getBoundingClientRect(); const d=document.createElement('div'); d.className='tapring'; d.style.left=((e.clientX-r.left)/r.width*100)+'%'; d.style.top=((e.clientY-r.top)/r.height*100)+'%'; $('#stage').appendChild(d); setTimeout(()=>d.remove(),520); });
-  $('#eyeBtn').onclick=()=>{ if(ui.title) return; ui.flash=Date.now()+1800; render(); setTimeout(render,1850); };
+  $('#eyeBtn').onclick=()=>{ if(ui.title) return; if(S.tips) S.tips.help=1; ui.flash=Date.now()+1800; render(); setTimeout(render,1850); };
   $('#title').addEventListener('pointerdown',()=>{ ac(); updateMusic(); },{once:true});
   requestAnimationFrame(clawFrame);
   const all=[...new Set([...Object.keys(V).flatMap(k=>{ try{ return [V[k].img()]; }catch(e){ return []; } }),'title','map','ending'])];
   let n=0; const tot=all.length; all.forEach(k=>{ const im=new Image(); im.onload=im.onerror=()=>{ n++; const e=$('#lpct'); if(e) e.textContent=Math.round(n/tot*100)+'%'; if(n===tot) showTitle(); }; im.src=imgSrc(k); });
   if('serviceWorker' in navigator && location.protocol==='https:'){
     const had=!!navigator.serviceWorker.controller; let reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had && !reloaded && ui.title){ reloaded=true; location.reload(); } });
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had && !reloaded){ reloaded=true; try{ if(!ui.title) save(); }catch(e){} location.reload(); } });
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); });
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}); }
 });
 </script>

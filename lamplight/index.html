@@ -773,7 +773,7 @@ function render(){
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
-  const carding=(ui.reveal&&ui.reveal.length)||ui.card||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
   renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
@@ -856,9 +856,9 @@ function lensSvg(){
   return `<svg class="lenssvg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(160,240,224,.18)"/>${ring(38,8,S.rings[2],'#b7fff0')}${ring(27,8,S.rings[1],'#8fe8d4')}${ring(16,8,S.rings[0],'#6fd8c4')}
     <line x1="50" y1="3" x2="50" y2="10" stroke="#ffd27a" stroke-width="1.5"/>${done?'<line x1="50" y1="10" x2="50" y2="50" stroke="#fff" stroke-width="2"/>':''}<circle cx="50" cy="50" r="6" fill="#fff8d8" opacity=".7"/></svg>`;
 }
-const PINS={shed:[13,24], harbor:[16,62], square:[35,40], pier:[53,73], beach:[57,61], cliff:[62,36], lhbase:[69,16]};
+const PINS={shed:[12,67], harbor:[53,65], square:[28.5,50], pier:[79,57], beach:[90,42], cliff:[75,29], lhbase:[79,18]};
 function renderMap(){
-  let h='<div class="ov mapov"><div class="zoomwrap wide"><img src="img/map.jpg" alt="">';
+  let h='<div class="ov mapov"><div class="zoomwrap wide"><img src="img_hd/map.jpg" alt="">';
   Object.entries(PINS).forEach(([k,[x,y]])=>{ if(!S.visited[k]) return; const here=S.view===k;
     h+=`<button class="pin${here?' here':''}" style="left:${x}%;top:${y}%" ${B(()=>{ ui.map=false; travel(k); after(); })}><span>${esc(V[k].title)}</span></button>`; });
   h+=`</div><button class="xbtn" ${B(()=>{ ui.map=false; })}>✕</button></div>`;

@@ -256,18 +256,18 @@ function pry(){
 V.harbor = {
   title:'Harbor Street', img:()=>U()?(F('lured')?'fharbor_clear':'fharbor_g'):'harbor_dusk',
   spots:()=> U() ? [
-    {id:'bakery', name:'Bakery', x:15,y:49,w:12,h:18, door:true, tap:()=>go('bakery')},
-    {id:'chandlery', name:'Chandlery', x:68,y:53,w:9,h:20, door:true, tap:()=>go('chandlery')},
-    !F('lured') && {id:'gloamer', name:'Gloamer', x:59,y:41,w:13,h:35, tap:()=>{ zoom(sh('gloamer')); say("A Gloamer: one of the fog's lanterns, parked in front of the chandlery door. They drift toward light like moths."); },
+    {id:'bakery', name:'Bakery', x:36,y:45,w:7,h:25, door:true, tap:()=>go('bakery')},
+    {id:'chandlery', name:'Chandlery', x:84,y:41,w:8,h:32, door:true, tap:()=>go('chandlery')},
+    !F('lured') && {id:'gloamer', name:'Gloamer', x:80,y:38,w:14,h:37, tap:()=>{ zoom(sh('gloamer')); say("A Gloamer: one of the fog's lanterns, parked in front of the chandlery door. They drift toward light like moths."); },
       use:{jar:()=> F('jarGlow') ? say("It leans toward the glowing jar... but you can't stand here holding it forever. Leave it somewhere open.") : say("It is not interested in an empty jar.")}},
-    {id:'lighthouse', name:'Lighthouse', x:48,y:44,w:7,h:16, tap:()=>{ zoom(sh('flighthouse')); say("Dark, and wrapped in fog like a scarf."); }},
+    {id:'lighthouse', name:'Lighthouse', x:64,y:28,w:8,h:18, tap:()=>{ zoom(sh('flighthouse')); say("Dark, and wrapped in fog like a scarf."); }},
   ] : [
-    {id:'shed', name:'Shed', x:8,y:40,w:12,h:45, door:true, tap:()=>go('shed')},
-    {id:'bakery', name:'Bakery', x:40,y:40,w:10,h:24, door:true, tap:()=>go('bakery')},
-    {id:'window', name:'Bakery window', x:28,y:39,w:12,h:21, tap:()=>{ zoom(th('bakery_window')); say("Tolliver's loaves, glowing like coals."); }},
-    {id:'chandlery', name:'Chandlery', x:64,y:40,w:9,h:23, tap:()=>{ zoom(th('chandlery_door')); say("CLOSED. Mr. Gage keeps sailor's hours."); }},
-    {id:'lamp', name:'Lamp', x:18,y:5,w:8,h:22, tap:()=>{ zoom(th('harbor_lamp')); say("Lit already. Harbor Street is the easy one."); }},
-    {id:'lighthouse', name:'Lighthouse', x:85,y:16,w:12,h:24, tap:()=>{ zoom(sh('lighthouse_dusk')); say("The Brindle Light should be turning by now. It isn't. Odessa never misses a lighting."); }},
+    {id:'shed', name:'Shed', x:9,y:46,w:6,h:34, door:true, tap:()=>go('shed')},
+    {id:'bakery', name:'Bakery', x:36,y:45,w:7,h:25, door:true, tap:()=>go('bakery')},
+    {id:'window', name:'Bakery window', x:25,y:42,w:11,h:21, tap:()=>{ zoom(th('bakery_window')); say("Tolliver's loaves, glowing like coals."); }},
+    {id:'chandlery', name:'Chandlery', x:84,y:41,w:8,h:32, tap:()=>{ zoom(th('chandlery_door')); say("CLOSED. Mr. Gage keeps sailor's hours."); }},
+    {id:'lamp', name:'Lamp', x:17,y:19,w:7,h:24, tap:()=>{ zoom(th('harbor_lamp')); say("Lit already. Harbor Street is the easy one."); }},
+    {id:'lighthouse', name:'Lighthouse', x:64,y:28,w:8,h:18, tap:()=>{ zoom(sh('lighthouse_dusk')); say("The Brindle Light should be turning by now. It isn't. Odessa never misses a lighting."); }},
   ],
   exits:()=>[
     {dir:'left', to:'shed', label:'Your Shed'},

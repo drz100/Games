@@ -67,12 +67,16 @@ button{font-family:inherit;cursor:pointer}
 .exit.up{top:9%;left:50%;transform:translateX(-50%)} .exit.down{bottom:2.5%;left:50%;transform:translateX(-50%)}
 .fogfall{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(220,245,240,.95),rgba(160,220,210,.9));animation:fog 4.5s ease forwards}
 @keyframes fog{0%{opacity:1}60%{opacity:.85}100%{opacity:0}}
-.ov{position:absolute;inset:0;z-index:5;background:rgba(2,8,12,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;animation:fadein .3s}
+.ov{position:absolute;inset:0;z-index:8;background:rgba(2,8,12,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;animation:fadein .3s}
 .zoomwrap{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #000;border:2px solid var(--wood)}
 .zoomwrap img{display:block;width:100%;height:100%;object-fit:cover}
 .zoomwrap.sq{height:84%;aspect-ratio:1}
 .zoomwrap.wide{width:88%;aspect-ratio:16/9;max-height:84%}
 .zoomwrap.using{outline:3px solid var(--acc)}
+.zoomwrap.scenez{animation:zoomin .28s cubic-bezier(.2,.8,.3,1)}
+.zin{position:absolute}
+.zin .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes zoomin{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
 .xbtn{position:absolute;top:2.5%;right:2%;z-index:6;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:#132a33;color:var(--gold);font-size:22px}
 .writing{position:absolute;color:#2b1d0e;line-height:1.25}
 .writing.note{left:25%;top:22%;width:40%;font-family:var(--body);font-style:italic;font-size:3.9cqw}
@@ -187,7 +191,8 @@ function give(i){ if(!has(i)){ S.inv.push(i); MSG.push({t:'Added to your bag: '+
 function lose(i){ S.inv=S.inv.filter(x=>x!==i); if(S.sel===i) S.sel=null; S.ver++; }
 function say(t){ MSG.push({t}); }
 function talk(who, pic, t){ MSG.push({t, who, pic}); }
-function zoom(img, extra={}){ S.overlay = Object.assign({type:'zoom', img}, extra); }
+const ZKEEP = ['things/tide_page.jpg','things/legend_page.jpg'];
+function zoom(img, extra={}){ const rect = (S.zspot && !ZKEEP.includes(img)) ? S.zspot : null; S.overlay = Object.assign({type:'zoom', img}, rect?{rect}:{}, extra); }
 
 // ---------- items ----------
 const ITEMS = {
@@ -603,12 +608,15 @@ function act(fn){ MSG=[]; S.anim=null; fn(); S.moves++; S.ver++; if(MSG.length) 
 function spots(){ return room().spots().filter(Boolean); }
 function tapSpot(id){ return act(()=>{
   const sp=spots().find(s=>s.id===id); if(!sp) return;
+  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h};
+  try{ tapSpotInner(sp); } finally { S.zspot=null; } }); }
+function tapSpotInner(sp){
   if(S.sel){ const it=S.sel; S.sel=null;
     if(sp.use && sp.use[it]) return sp.use[it]();
     return say(["That doesn't do anything.","Nothing happens.","You try. It doesn't help."][S.moves%3]); }
-  sp.tap(); }); }
+  sp.tap(); }
 function tapOverlay(){ return act(()=>{ const o=S.overlay; if(!o) return;
-  if(S.sel && o.forward){ const sp=spots().find(s=>s.id===o.forward); const it=S.sel; S.sel=null; if(sp && sp.use && sp.use[it]) return sp.use[it](); return say("That doesn't help."); }
+  if(S.sel && o.forward){ const sp=spots().find(s=>s.id===o.forward); const it=S.sel; S.sel=null; if(sp && sp.use && sp.use[it]){ S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h}; try{ return sp.use[it](); } finally { S.zspot=null; } } return say("That doesn't help."); }
   S.overlay=null; }); }
 function closeOverlay(){ return act(()=>{ S.overlay=null; }); }
 function exitTo(i){ return act(()=>{ const e=room().exits()[i]; if(!e) return; const b=e.block&&e.block(); if(b) return say(b); go(e.to); }); }
@@ -722,6 +730,12 @@ function renderCard(){
     <div class="nm">${esc(nm(i))}</div><div class="ds">${esc(val(ITEMS[i].desc))}</div>
     <div class="btns">${found?`<button class="big" ${B(close)}>Got it</button>`:`<button class="big" ${B(()=>{ ui.card=null; selectItem(i); after(); })}>Use it</button><button class="big ghost" ${B(close)}>Close</button>`}</div></div></div>`;
 }
+const hdSrc=n=>n.includes('/')?n:'img_hd/'+n+'.jpg';
+function patchHtml(r,hd){ let h=''; (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
+    h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${(hd?hdSrc:imgSrc)(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; }); return h; }
+function sceneZoom(rc){ const r=V[S.view]; const W=Math.min(80,Math.max(24,Math.max(rc.w,rc.h)*1.6));
+  const cl=v=>Math.min(100-W,Math.max(0,v)); const x0=cl(rc.x+rc.w/2-W/2), y0=cl(rc.y+rc.h/2-W/2), k=100/W*100;
+  return `<div class="zin" style="width:${k}%;height:${k}%;left:${-x0/W*100}%;top:${-y0/W*100}%"><img class="scene" src="${hdSrc(r.img())}" alt="">${patchHtml(r,true)}</div>`; }
 function renderStage(){
   const st=$('#stage'); let h='';
   if(S.ended){
@@ -732,8 +746,7 @@ function renderStage(){
   }
   const r=V[S.view];
   h+=`<img class="scene" src="${imgSrc(r.img())}" alt="">`;
-  (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
-    h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${imgSrc(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; });
+  h+=patchHtml(r,false);
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
   h+='</div>';
@@ -750,8 +763,8 @@ function renderStage(){
 function closeBtn(){ return `<button class="xbtn" aria-label="Close" ${B(()=>{ closeOverlay(); after(); })}>✕</button>`; }
 function renderOverlay(o){
   let h='<div class="ov">';
-  if(o.type==='zoom'){ const sq=o.img.startsWith('things/');
-    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}><img src="${o.img}" alt=""></div>`; }
+  if(o.type==='zoom'){ const sq=!o.rect && o.img.startsWith('things/');
+    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${o.img}" alt="">`}</div>`; }
   else if(o.type==='note'){
     h+=`<div class="zoomwrap sq paper" ${B(()=>{ closeOverlay(); after(); })}><img src="things/note_blank.jpg" alt=""><div class="writing note">WREN —<br>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.<br>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.<br>Your present's under the board that squeaks.<br><span>— O.</span></div></div>`; }
   else if(o.type==='drawing'){

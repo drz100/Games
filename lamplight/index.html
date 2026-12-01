@@ -179,9 +179,13 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 .tb{padding:0;overflow:hidden}
 .tb img,.bagbtn img.ic{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
 #intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000;cursor:pointer}
-#intro .ipic{position:absolute;inset:0;transform-origin:14% 72%;animation:drift 14s ease-out forwards}
+#intro .ipic{position:absolute;inset:0;transition:transform 1.6s cubic-bezier(.55,0,.75,.35),opacity 1.4s ease}
 #intro .ipic img{width:100%;height:100%;object-fit:cover;display:block}
-#intro.zoom .ipic{animation:none;transform:scale(7);transition:transform 2.3s cubic-bezier(.55,0,.75,.35),filter 2.3s;filter:brightness(1.15)}
+#intro .ipic.a{transform-origin:14% 72%;animation:drift 14s ease-out forwards}
+#intro .ipic.b{opacity:0;transform-origin:56% 68%;transform:scale(1.12)}
+#intro.ext .ipic.a{animation:none;transform:scale(3);opacity:0}
+#intro.ext .ipic.b{opacity:1;transform:scale(1);transition:opacity 1.4s ease .3s,transform 9s ease-out}
+#intro.ext.zoom .ipic.b{transform:scale(4.5);transition:transform 2.1s cubic-bezier(.55,0,.75,.35);filter:brightness(1.1)}
 #intro.out{opacity:0;transition:opacity .7s}
 @keyframes drift{from{transform:scale(1.08)}to{transform:scale(1)}}
 #intro .itext{position:absolute;left:8%;right:8%;bottom:12%;text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.8);opacity:0}
@@ -196,6 +200,14 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 #tip .bub{position:absolute;width:320px;max-width:calc(100% - 24px);pointer-events:auto;background:linear-gradient(#f3e4c0,#e2cc98);color:#2a1d0c;border:2px solid #8a6a2c;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:fadein .3s}
 #tip .bub button{align-self:flex-end;font-family:var(--sc);background:#2f5b4f;color:#f3e4c0;border:1px solid #8a6a2c;border-radius:16px;padding:4px 14px;font-size:14px}
 body.tiny #tip .bub{font-size:13px;width:260px;padding:8px 10px}
+.zoomwrap.read{display:flex;background:linear-gradient(135deg,#f4e6c3,#dcc394);cursor:pointer}
+.zoomwrap.read .pic{width:auto;height:100%;aspect-ratio:1;flex:none;border-right:2px solid var(--wood)}
+.read .sheet{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:3cqw 4cqw;color:#2b1d0e;overflow-y:auto}
+.read .sheet p{margin:0 0 .7em}
+.read .sheet.note{font-family:var(--body);font-style:italic;font-size:clamp(15px,3.1cqw,30px);line-height:1.3}
+.read .sheet .sig{text-align:right}
+.read .sheet.crayon{font-family:var(--body);font-style:italic;font-size:clamp(15px,3.2cqw,30px);color:#3d6b8a;text-align:center}
+.read .big112{font-family:var(--sc);font-weight:700;font-style:normal;color:#c0392b;font-size:clamp(30px,8cqw,84px);line-height:1;margin-bottom:.4em;transform:rotate(-3deg)}
 </style>
 </head>
 <body class="titlemode">
@@ -761,7 +773,7 @@ function render(){
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
-  const carding=(ui.reveal&&ui.reveal.length)||ui.card; $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  const carding=(ui.reveal&&ui.reveal.length)||ui.card||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
   renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
@@ -774,6 +786,7 @@ function renderCard(){
     <div class="nm">${esc(nm(i))}</div><div class="ds">${esc(val(ITEMS[i].desc))}</div>
     <div class="btns">${found?`<button class="big" ${B(close)}>Got it</button>`:`<button class="big" ${B(()=>{ ui.card=null; ui.bagOpen=false; selectItem(i); after(); })}>Use it</button><button class="big ghost" ${B(close)}>Close</button>`}</div></div></div>`;
 }
+const HDT=['things/tide_page.jpg','things/legend_page.jpg'];
 const hdSrc=n=>n.includes('/')?n:'img_hd/'+n+'.jpg';
 function patchHtml(r,hd){ let h=''; (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
     h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${(hd?hdSrc:imgSrc)(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; }); return h; }
@@ -808,21 +821,21 @@ function closeBtn(){ return `<button class="xbtn" aria-label="Close" ${B(()=>{ c
 function renderOverlay(o){
   let h='<div class="ov">';
   if(o.type==='zoom'){ const sq=!o.rect && o.img.startsWith('things/');
-    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${o.img}" alt="">`}</div>`; }
+    h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${HDT.includes(o.img)?o.img.replace('things/','things_hd/'):o.img}" alt="">`}</div>`; }
   else if(o.type==='note'){
-    h+=`<div class="zoomwrap sq paper" ${B(()=>{ closeOverlay(); after(); })}><img src="things/note_blank.jpg" alt=""><div class="writing note">WREN —<br>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.<br>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.<br>Your present's under the board that squeaks.<br><span>— O.</span></div></div>`; }
+    h+=`<div class="zoomwrap wide read" ${B(()=>{ closeOverlay(); after(); })}><img class="pic" src="things_hd/note_blank.jpg" alt=""><div class="sheet note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
   else if(o.type==='drawing'){
-    h+=`<div class="zoomwrap sq paper" ${B(()=>{ closeOverlay(); after(); })}><img src="things/drawing.jpg" alt=""><div class="writing crayon">112 STEPS!!!<br><small>I counted ALL of them — Wren, age 9</small></div></div>`; }
+    h+=`<div class="zoomwrap wide read" ${B(()=>{ closeOverlay(); after(); })}><img class="pic" src="things_hd/drawing.jpg" alt=""><div class="sheet crayon"><div class="big112">112 STEPS!!!</div><p>I counted ALL of them.</p><p class="sig">— Wren, age 9</p></div></div>`; }
   else if(o.type==='drawer'){
-    h+=`<div class="zoomwrap sq"><img src="things/drawer_lock.jpg" alt=""><div class="wheels">`;
+    h+=`<div class="zoomwrap sq"><img src="things_hd/drawer_lock.jpg" alt=""><div class="wheels">`;
     S.lock.forEach((d,i)=>{ h+=`<div class="wheel"><button ${B(()=>{ doDrawer(i,1); after(); })}>▲</button><div class="digit">${d}</div><button ${B(()=>{ doDrawer(i,-1); after(); })}>▼</button></div>`; });
     h+=`</div></div>`; }
   else if(o.type==='dial'){
-    h+=`<div class="zoomwrap sq dial"><img src="things/clock_dial.jpg" alt="">${clockSvg()}</div><div class="dialctl"><button ${B(()=>{ doHour(((S.hour+10)%12)+1); after(); })}>◀ Back an hour</button><button ${B(()=>{ doHour((S.hour%12)+1); after(); })}>Forward an hour ▶</button></div>`; }
+    h+=`<div class="zoomwrap sq dial"><img src="things_hd/clock_dial.jpg" alt="">${clockSvg()}</div><div class="dialctl"><button ${B(()=>{ doHour(((S.hour+10)%12)+1); after(); })}>◀ Back an hour</button><button ${B(()=>{ doHour((S.hour%12)+1); after(); })}>Forward an hour ▶</button></div>`; }
   else if(o.type==='claw'){
     h+=`<div class="zoomwrap wide claw"><img src="img/${S.inv.includes('gear')?'claw':'claw_gear'}.jpg" alt=""><div id="clawArm"><i></i><em></em></div></div><div class="dialctl"><button class="drop" ${B(()=>{ doClaw(Date.now()); after(); })}>DROP</button></div>`; }
   else if(o.type==='lens'){
-    h+=`<div class="zoomwrap sq lens"><img src="things/great_lamp.jpg" alt="">${lensSvg()}</div><div class="dialctl"><button ${B(()=>{ doRing(0); after(); })}>Turn inner</button><button ${B(()=>{ doRing(1); after(); })}>Turn middle</button><button ${B(()=>{ doRing(2); after(); })}>Turn outer</button></div>`; }
+    h+=`<div class="zoomwrap sq lens"><img src="things_hd/great_lamp.jpg" alt="">${lensSvg()}</div><div class="dialctl"><button ${B(()=>{ doRing(0); after(); })}>Turn inner</button><button ${B(()=>{ doRing(1); after(); })}>Turn middle</button><button ${B(()=>{ doRing(2); after(); })}>Turn outer</button></div>`; }
   else if(o.type==='finale'){
     h+=`<div class="choices"><button class="big" ${B(()=>{ doFinale('beam'); after(); })}>Swing the beam onto the Fogwright</button>${S.inv.includes('wakelight')?`<button class="big ghost" ${B(()=>{ doFinale('stone'); after(); })}>Hold up the Wakelight and banish it</button>`:''}</div>`;
     return h+'</div>'; }
@@ -917,12 +930,13 @@ function newGame(){ S=newState(); S.tips={}; S.msgs=[]; enter(); save(); render(
 const INTRO=["Brindle Cove. A little harbor town at the edge of the sea.","Every evening, someone has to light its lamps. Tonight that someone is you.","It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something."];
 function playIntro(){
   const el=document.createElement('div'); el.id='intro';
-  el.innerHTML=`<div class="ipic"><img src="img_hd/establish.jpg" alt=""></div><div class="itext"></div><button class="iskip">Skip ▸</button><div class="itap">Tap to continue</div>`;
+  el.innerHTML=`<div class="ipic a"><img src="img_hd/establish.jpg" alt=""></div><div class="ipic b"><img src="img_hd/shed_ext.jpg" alt=""></div><div class="itext"></div><button class="iskip">Skip ▸</button><div class="itap">Tap to continue</div>`;
   $('#box').appendChild(el); let i=-1, done=false, timer;
-  const finish=()=>{ if(done) return; done=true; clearTimeout(timer); el.classList.add('zoom');
-    setTimeout(()=>{ el.classList.add('out'); S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render(); }, 2300);
-    setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; render(); }, 3000); };
+  const finish=()=>{ if(done) return; done=true; clearTimeout(timer); el.classList.add('ext','zoom');
+    setTimeout(()=>{ el.classList.add('out'); S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render(); }, 2100);
+    setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; render(); }, 2800); };
   const next=()=>{ if(done) return; i++; clearTimeout(timer); if(i>=INTRO.length) return finish();
+    if(i===INTRO.length-1) el.classList.add('ext');
     const t=el.querySelector('.itext'); t.classList.remove('show'); void t.offsetWidth; t.textContent=INTRO[i]; t.classList.add('show');
     timer=setTimeout(next, 3400+INTRO[i].length*35); };
   el.addEventListener('click',e=>{ e.stopPropagation(); if(e.target.closest('.iskip')){ i=INTRO.length; finish(); } else next(); });

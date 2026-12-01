@@ -176,16 +176,18 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 #backdrop{position:absolute;inset:-60px;background:#000 center/cover no-repeat;filter:blur(28px) brightness(.42) saturate(1.1);transition:background-image .4s}
 #box{z-index:1}
 .card .pic img{height:min(36vh,30cqw)}
+.tb{padding:0;overflow:hidden}
+.tb img,.bagbtn img.ic{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
 </style>
 </head>
 <body class="titlemode">
 <div id="app">
   <div id="stagewrap"><div id="backdrop"></div><div id="box"><div id="stage"></div>
     <div id="hud"><span id="where">Lamplight</span><span class="sp"></span>
-      <button class="tb" id="eyeBtn" aria-label="Show everything you can tap">👁</button>
-      <button class="tb" id="hintBtn" aria-label="Hint">🔍</button>
-      <button class="tb" id="mapBtn" aria-label="Map">🗺</button>
-      <button class="tb" id="menuBtn" aria-label="Menu">☰</button></div>
+      <button class="tb" id="eyeBtn" aria-label="Show everything you can tap"><img src="ui/lantern.jpg" alt=""></button>
+      <button class="tb" id="hintBtn" aria-label="Hint"><img src="ui/magnifier.jpg" alt=""></button>
+      <button class="tb" id="mapBtn" aria-label="Map"><img src="ui/mapicon.jpg" alt=""></button>
+      <button class="tb" id="menuBtn" aria-label="Menu"><img src="ui/journal.jpg" alt=""></button></div>
     <div id="caption"></div><div id="bag"></div></div></div>
   <div id="rotate"><div>↻</div>Turn your device sideways to play</div>
 </div>
@@ -217,7 +219,7 @@ const ITEMS = {
   pole:{name:"Lamplighter's pole", desc:"Eight feet of ash with a brass hook. Lights lamps. Retrieves hats."},
   matches:{name:()=>F('damp')?'Damp matches':'Matches', icon:'matches', desc:()=>F('damp')?"Damp with fog through and through. They won't strike like this.":"A Brindle Arms matchbook. Dry and ready."},
   can:{name:()=>F('oilFull')?'Oil can (full)':'Oil can (empty)', icon:'can', desc:()=>F('oilFull')?"Full of good lamp oil.":"Empty. You meant to fill it yesterday."},
-  wakelight:{name:'The Wakelight', desc:"Odessa's gift: sea glass with a small light turning inside. It hums when you need a nudge. Tap the 🔍 button for a hint."},
+  wakelight:{name:'The Wakelight', desc:"Odessa's gift: sea glass with a small light turning inside. It hums when you need a nudge. Tap the magnifying glass for a hint."},
   bun:{name:'Cinnamon bun', desc:"Tolliver's bun for Odessa, in a buttery paper bag. Somehow it's still warm."},
   jar:{name:()=>F('jarGlow')?'Glowing jar':'Jam jar', icon:()=>F('jarGlow')?'jarglow':'jar', desc:()=>F('jarGlow')?"A jar of glowing green tide-pool slime. A tiny moon.":"An empty jam jar with a gingham lid."},
   lard:{name:'Tub of lard', desc:"Greasy. Slippery. Upsetting."},
@@ -849,7 +851,7 @@ function renderCaption(){
 }
 function renderBag(){
   const n=S.inv.length; if(n!==ui.bagN){ if(ui.bagN!==undefined && n>ui.bagN) ui.bump=1; ui.bagN=n; }
-  let h=`<button class="bagbtn${S.sel?' using':''}${ui.bump?' bump':''}" aria-label="Bag" ${B(()=>{ ui.bagOpen=!ui.bagOpen; })}>${S.sel?`<img src="${icon(S.sel)}" alt="">`:'🎒'}${n?`<span class="n">${n}</span>`:''}</button>`; ui.bump=0;
+  let h=`<button class="bagbtn${S.sel?' using':''}${ui.bump?' bump':''}" aria-label="Bag" ${B(()=>{ ui.bagOpen=!ui.bagOpen; })}>${S.sel?`<img src="${icon(S.sel)}" alt="">`:'<img class="ic" src="ui/satchel.jpg" alt="">'}${n?`<span class="n">${n}</span>`:''}</button>`; ui.bump=0;
   if(ui.bagOpen){ h+='<div class="drawer">';
     S.inv.forEach(i=>{ h+=`<button class="item${S.sel===i?' sel':''}${i==='wakelight'?' wl':''}" ${B(()=>{ if(S.sel && S.sel!==i){ ui.bagOpen=false; selectItem(i); after(); } else { if(S.sel===i) S.sel=null; ui.card=i; } })}><img src="${icon(i)}" alt=""><span>${esc(nm(i))}</span></button>`; });
     if(!n) h+='<div class="empty">Your bag is empty.</div>';
@@ -867,7 +869,7 @@ function renderMenu(){
     h+=`<button ${B(()=>ui.menu='save')}>Save game</button><button ${B(()=>ui.menu='load')}>Load game</button>`;
     h+=`<button ${B(()=>{ ui.music=!ui.music; pref('music',ui.music); })}>Music: ${ui.music?'on':'off'}</button>`;
     h+=`<button ${B(()=>{ ui.sound=!ui.sound; pref('sound',ui.sound); })}>Sound effects: ${ui.sound?'on':'off'}</button>`;
-    h+=`<button ${B(()=>{ ui.menu=null; S.msgs=[{t:"Tap things in the picture to look, take or open them. Arrows at the edges walk you around; the map jumps between places you've been. To use an item, tap it in your bag, then tap where to use it, or tap another item to combine them. The eye button shows everything you can tap. The ✦ Wakelight gives hints."}]; })}>How to play</button>`;
+    h+=`<button ${B(()=>{ ui.menu=null; S.msgs=[{t:"Tap things in the picture to look, take or open them. Arrows at the edges walk you around; the map jumps between places you've been. To use an item, tap it in your bag, then tap where to use it, or tap another item to combine them. The lantern shows everything you can tap. The magnifying glass gives hints. Your satchel holds what you find."}]; })}>How to play</button>`;
     h+= ui.confirm ? `<div class="warn">Start over? Your autosave will be replaced.</div><button class="danger" ${B(()=>{ ui.menu=null; ui.confirm=null; newGame(); })}>Yes, start over</button><button ${B(()=>ui.confirm=null)}>No</button>`
       : `<button ${B(()=>ui.confirm=true)}>Start over</button>`;
     h+=`<button ${B(()=>{ ui.menu=null; quitToTitle(); })}>Quit to title screen</button><button class="primary" ${B(()=>{ ui.menu=null; })}>Back to the game</button>`;

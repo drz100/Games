@@ -158,23 +158,22 @@ body.titlemode #title{display:flex}
 #tbtns button.primary{background:rgba(31,95,85,.95);border-color:var(--gold)}
 #lp{font-family:var(--sc);color:var(--gold);font-size:18px}
 @media (max-height:600px){ :root{--strip:132px;--bag:64px} .item{width:56px;height:56px} #caption{font-size:16px} }
-/* phones in landscape: scene on the left, text + bag in a side panel */
-@media (orientation:landscape) and (max-height:520px){
-  #app{flex-direction:row}
-  #stagewrap{height:100dvh;align-items:center;padding-left:env(safe-area-inset-left)}
-  #box{width:min(calc(100vw - 176px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9))}
-  #strip{min-height:0;min-width:176px;border-top:none;border-left:2px solid var(--wood);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
-  #caption{font-size:14px;line-height:1.32;padding:8px 10px}
-  #bag{height:auto;max-height:48%;display:grid;grid-template-columns:repeat(auto-fill,54px);grid-auto-rows:54px;justify-content:center;gap:6px;overflow-y:auto;overflow-x:hidden;padding:6px 8px;border-top:1px solid var(--wood)}
-  #bag .empty{grid-column:1/-1;align-self:center}
-  .item{width:54px;height:54px}
-  .item span{font-size:8px}
-  .card .pic img{height:min(30vh,26vw)}
-  .card .btns{margin-top:2px} .card .big{padding:6px 18px;font-size:15px}
-  .card .nm{font-size:20px} .card .ds{font-size:14px} .card .in{gap:4px;max-width:86%} .card .lbl{font-size:12px}
-  .toast{font-size:13px}
-}
-@media (orientation:landscape) and (max-height:400px){ .card .lbl{display:none} .card .pic img{height:24vh} .card .ds{font-size:13px;line-height:1.25} }
+/* short or wide screens (phones, browser windows with toolbars): scene on the left, text + bag in a side panel.
+   ui.js adds body.side when that gives a bigger scene than stacking. */
+body.side #app{flex-direction:row}
+body.side #stagewrap{height:100dvh;align-items:center;padding-left:env(safe-area-inset-left)}
+body.side #box{width:min(calc(100vw - var(--panel) - env(safe-area-inset-left) - env(safe-area-inset-right)), calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9))}
+body.side #strip{min-height:0;width:var(--panel);flex:1 0 var(--panel);border-top:none;border-left:2px solid var(--wood);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+body.side #caption{font-size:clamp(14px,calc(var(--panel) / 15),17px);line-height:1.34;padding:8px 10px}
+body.side #bag{height:auto;max-height:48%;display:grid;grid-template-columns:repeat(auto-fill,54px);grid-auto-rows:54px;justify-content:center;gap:6px;overflow-y:auto;overflow-x:hidden;padding:6px 8px;border-top:1px solid var(--wood)}
+body.side #bag .empty{grid-column:1/-1;align-self:center}
+body.side .item{width:54px;height:54px}
+body.side .item span{font-size:8px}
+body.side .tb{width:max(38px,4.6cqw);height:max(38px,4.6cqw);font-size:max(17px,2.1cqw)}
+body.side .card .pic img{height:min(30vh,26vw)}
+body.side .card .btns{margin-top:2px} body.side .card .big{padding:6px 18px;font-size:15px}
+body.side .card .nm{font-size:20px} body.side .card .ds{font-size:14px} body.side .card .in{gap:4px;max-width:86%} body.side .card .lbl{font-size:12px}
+body.side.tiny .card .lbl{display:none} body.side.tiny .card .pic img{height:24vh} body.side.tiny .card .ds{font-size:13px;line-height:1.25}
 </style>
 </head>
 <body class="titlemode">
@@ -676,7 +675,14 @@ function hint(){
 
 if(typeof module!=='undefined') module.exports={get S(){return S}, set S(v){S=v}, newState, V, tapSpot, tapOverlay, closeOverlay, exitTo, selectItem, doDrawer, doHour, doClaw, doRing, doFinale, spots, clawPos, CLAW_TARGET, hint, nm};
 </script>
-<script>// ===== LAMPLIGHT (point & click): interface =====
+<script>// pick stacked (text under the scene) or side-panel layout, whichever gives the bigger scene
+function fitLayout(){ const vw=innerWidth, vh=innerHeight, strip=vh<600?132:168;
+  const stack=Math.min(vw,(vh-strip)*16/9), panel=Math.round(Math.max(176,Math.min(300,vw*0.24))), side=Math.min(vw-panel,vh*16/9);
+  document.documentElement.style.setProperty('--panel',panel+'px');
+  document.body.classList.toggle('side', vw>vh && side>stack*1.04); document.body.classList.toggle('tiny', vh<400); }
+addEventListener('resize',fitLayout); addEventListener('orientationchange',()=>setTimeout(fitLayout,200));
+if(window.visualViewport) visualViewport.addEventListener('resize',fitLayout);
+// ===== LAMPLIGHT (point & click): interface =====
 const $ = q => document.querySelector(q);
 const SAVE_KEY='lamplight-pc-save', SLOT=n=>'lamplight-pc-slot-'+n;
 const ui = {title:true, menu:null, confirm:null, map:false, sound:true, music:true, flash:0};
@@ -893,7 +899,7 @@ function showTitle(){
 }
 function showMenu(){ const m=$("#menuLayer"); if(ui.menu){ m.innerHTML=renderMenu(); m.classList.add('on'); } else { m.classList.remove('on'); m.innerHTML=''; } }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',()=>{ fitLayout();
   S=newState();
   document.body.addEventListener('click',e=>{
     const b=e.target.closest('[data-h]'); if(!b) return; const f=H[b.dataset.h]; if(!f) return;

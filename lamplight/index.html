@@ -158,6 +158,23 @@ body.titlemode #title{display:flex}
 #tbtns button.primary{background:rgba(31,95,85,.95);border-color:var(--gold)}
 #lp{font-family:var(--sc);color:var(--gold);font-size:18px}
 @media (max-height:600px){ :root{--strip:132px;--bag:64px} .item{width:56px;height:56px} #caption{font-size:16px} }
+/* phones in landscape: scene on the left, text + bag in a side panel */
+@media (orientation:landscape) and (max-height:520px){
+  #app{flex-direction:row}
+  #stagewrap{height:100dvh;align-items:center;padding-left:env(safe-area-inset-left)}
+  #box{width:min(calc(100vw - 176px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9))}
+  #strip{min-height:0;min-width:176px;border-top:none;border-left:2px solid var(--wood);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+  #caption{font-size:14px;line-height:1.32;padding:8px 10px}
+  #bag{height:auto;max-height:48%;display:grid;grid-template-columns:repeat(auto-fill,54px);grid-auto-rows:54px;justify-content:center;gap:6px;overflow-y:auto;overflow-x:hidden;padding:6px 8px;border-top:1px solid var(--wood)}
+  #bag .empty{grid-column:1/-1;align-self:center}
+  .item{width:54px;height:54px}
+  .item span{font-size:8px}
+  .card .pic img{height:min(30vh,26vw)}
+  .card .btns{margin-top:2px} .card .big{padding:6px 18px;font-size:15px}
+  .card .nm{font-size:20px} .card .ds{font-size:14px} .card .in{gap:4px;max-width:86%} .card .lbl{font-size:12px}
+  .toast{font-size:13px}
+}
+@media (orientation:landscape) and (max-height:400px){ .card .lbl{display:none} .card .pic img{height:24vh} .card .ds{font-size:13px;line-height:1.25} }
 </style>
 </head>
 <body class="titlemode">
@@ -169,7 +186,7 @@ body.titlemode #title{display:flex}
       <button class="tb" id="mapBtn" aria-label="Map">🗺</button>
       <button class="tb" id="menuBtn" aria-label="Menu">☰</button></div></div></div>
   <div id="strip"><div id="caption"></div><div id="bag"></div></div>
-  <div id="rotate"><div>↻</div>Turn your iPad sideways to play</div>
+  <div id="rotate"><div>↻</div>Turn your device sideways to play</div>
 </div>
 <div id="menuLayer"></div>
 <div id="title"><h1>Lamplight</h1><div class="sub">The Fogfall of Brindle Cove</div><div id="tbtns"><div id="lp">Loading the town… <span id="lpct">0%</span></div></div></div>
@@ -199,7 +216,7 @@ const ITEMS = {
   pole:{name:"Lamplighter's pole", desc:"Eight feet of ash with a brass hook. Lights lamps. Retrieves hats."},
   matches:{name:()=>F('damp')?'Damp matches':'Matches', icon:'matches', desc:()=>F('damp')?"Damp with fog through and through. They won't strike like this.":"A Brindle Arms matchbook. Dry and ready."},
   can:{name:()=>F('oilFull')?'Oil can (full)':'Oil can (empty)', icon:'can', desc:()=>F('oilFull')?"Full of good lamp oil.":"Empty. You meant to fill it yesterday."},
-  wakelight:{name:'The Wakelight', desc:"Odessa's gift: sea glass with a small light turning inside. It hums when you need a nudge. Tap the ✦ button for a hint."},
+  wakelight:{name:'The Wakelight', desc:"Odessa's gift: sea glass with a small light turning inside. It hums when you need a nudge. Tap the 🔍 button for a hint."},
   bun:{name:'Cinnamon bun', desc:"Tolliver's bun for Odessa, in a buttery paper bag. Somehow it's still warm."},
   jar:{name:()=>F('jarGlow')?'Glowing jar':'Jam jar', icon:()=>F('jarGlow')?'jarglow':'jar', desc:()=>F('jarGlow')?"A jar of glowing green tide-pool slime. A tiny moon.":"An empty jam jar with a gingham lid."},
   lard:{name:'Tub of lard', desc:"Greasy. Slippery. Upsetting."},

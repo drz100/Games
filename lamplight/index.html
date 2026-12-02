@@ -340,7 +340,7 @@ V.shed = {
     {id:'door', name:'Door', x:73,y:40,w:16,h:50, door:true, tap:()=>go('harbor')},
     {id:'note', name:'Note', x:76,y:39,w:6,h:10, tap:()=>zoom(th('note_blank'),{type:'note'})},
     {id:'window', name:'Window', x:33,y:10,w:29,h:45, tap:()=>{ zoom(th('window_fog')); say("The fog has swallowed the rooftops. Only the chimneys poke out, like fingers."); }},
-    {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>{ zoom(th('cot_fog')); say("Not now. Odessa would know."); }},
+    {id:'cot', name:'Cot', x:62,y:80,w:28,h:20, tap:()=>{ zoom(th('cot_fog')); say("No time for a nap. The lamps won't light themselves tonight."); }},
     {id:'drawing', name:'Drawing', x:19,y:20,w:7,h:11, tap:()=>zoom(th('drawing'),{type:'drawing'})},
     !F('tookCan') && {id:'can', name:'Oil can', x:44,y:82,w:8,h:12, tap:takeCan},
   ] : [
@@ -350,7 +350,7 @@ V.shed = {
     !F('tookCan') && {id:'can', name:'Oil can', x:16,y:36,w:9,h:14, tap:takeCan},
     {id:'note', name:'Note', x:82,y:25,w:7,h:11, tap:()=>zoom(th('note_blank'),{type:'note'})},
     {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, zw:24, zc:[36,86], tap:()=> F('pried') ? (zoom(th('board_open')), say("Just an empty hollow now.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
-    {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>{ zoom(th('cot')); say("Strictly for emergencies. There have been a lot of emergencies."); }},
+    {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>{ zoom(th('cot')); say("No time for a nap. The lamps won't light themselves tonight."); }},
     {id:'window', name:'Window', x:42,y:9,w:27,h:35, tap:()=>{ zoom(sh('fogwall')); say("Out past the point, a wall of fog is coming in. Against the wind."); }},
     {id:'door', name:'Door', x:81,y:12,w:11,h:62, door:true, tap:()=>go('harbor')},
   ],
@@ -911,7 +911,7 @@ function renderOverlay(o){
         : `<button class="act off" ${B(()=>{})}>${esc(a.verb)}</button>`).join('')+`</div>`+acts.filter(a=>!a.enabled).map(a=>`<p class="hint">${esc(a.hint)}</p>`).join('')+`</div>`; }
   }
   else if(o.type==='note'){
-    h+=`<div class="zoomwrap paper43" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/note_sheet.jpg" alt=""><div class="onpaper note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the light.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
+    h+=`<div class="zoomwrap paper43" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/note_sheet.jpg" alt=""><div class="onpaper note"><p>Wren —</p><p>Big fog tonight, the odd kind. Light the square before dark, then come up to the lighthouse.</p><p>Matches are in the drawer. Same code as always: the thing you were proudest of when you were nine.</p><p>Your present's under the board that squeaks.</p><p class="sig">— O.</p></div></div>`; }
   else if(o.type==='drawing'){
     h+=`<div class="zoomwrap sq paper" ${B(()=>{ closeOverlay(); after(); })}><img src="things_hd/drawing.jpg" alt=""><div class="onpaper crayon"><b>112 STEPS!!!</b><span>I counted ALL of them!</span><span>— Wren, age 9</span></div></div>`; }
   else if(o.type==='drawer'){

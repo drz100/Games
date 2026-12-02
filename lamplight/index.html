@@ -349,7 +349,7 @@ V.shed = {
     {id:'drawer', name:'Drawer', x:32,y:37,w:10,h:10, more:()=>!F('drawerOpen'), tap:()=> F('drawerOpen') ? (zoom(th('drawer_empty')), say("The drawer's empty now.")) : zoom(th('drawer_lock'),{type:'drawer'})},
     !F('tookCan') && {id:'can', name:'Oil can', x:16,y:36,w:9,h:14, tap:takeCan},
     {id:'note', name:'Note', x:82,y:25,w:7,h:11, tap:()=>zoom(th('note_blank'),{type:'note'})},
-    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, zw:24, zc:[36,86], tap:()=> F('pried') ? (zoom(th('board_open')), say("Just a hole now, and an old button.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
+    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, zw:24, zc:[36,86], tap:()=> F('pried') ? (zoom(th('board_open')), say("Just an empty hollow now.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
     {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>{ zoom(th('cot')); say("Strictly for emergencies. There have been a lot of emergencies."); }},
     {id:'window', name:'Window', x:42,y:9,w:27,h:35, tap:()=>{ zoom(sh('fogwall')); say("Out past the point, a wall of fog is coming in. Against the wind."); }},
     {id:'door', name:'Door', x:81,y:12,w:11,h:62, door:true, tap:()=>go('harbor')},

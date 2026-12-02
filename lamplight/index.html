@@ -51,7 +51,7 @@ button{font-family:inherit;cursor:pointer}
 .spot:active{background:rgba(255,230,160,.18)}
 .spots.flash .spot{border:2px dashed rgba(255,226,150,.9);background:rgba(255,226,150,.12);animation:pulse .9s ease infinite alternate}
 .spots.flash .spot span{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--sc);font-size:max(12px,1.5cqw);color:#1a1208;background:var(--gold);padding:2px 8px;border-radius:8px}
-.glint{position:absolute;width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;pointer-events:none;opacity:0;animation:glint 2.8s ease-in-out infinite}
+.glint{position:absolute;width:3.4cqw;height:3.4cqw;margin:-1.7cqw 0 0 -1.7cqw;pointer-events:none;opacity:0;animation:glint 2.8s ease-in-out infinite}
 .glint::before,.glint::after{content:'';position:absolute;left:50%;top:50%;background:#fff6d0;border-radius:1px;box-shadow:0 0 6px 2px rgba(255,230,160,.9)}
 .glint::before{width:100%;height:12%;transform:translate(-50%,-50%)} .glint::after{width:12%;height:100%;transform:translate(-50%,-50%)}
 @keyframes glint{0%,100%{opacity:.45;transform:scale(.45) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
@@ -179,24 +179,22 @@ body.tiny .card .nm{font-size:20px} body.tiny .card .big{padding:6px 18px;font-s
 .card .pic img{height:min(36vh,30cqw)}
 .tb{padding:0;overflow:hidden}
 .tb img,.bagbtn img.ic{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
-#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000}
-#intro .ipic{position:absolute;inset:0;will-change:transform,opacity}
+#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#000;animation:fadein .8s ease}
+#intro .ipic{position:absolute;inset:0}
 #intro .ipic img{width:100%;height:100%;object-fit:cover;display:block}
-/* town: slow continuous push toward the shed, then keeps moving while it dissolves away */
-#intro .ipic.a{transform-origin:14% 74%;animation:introA 15.6s linear forwards}
-@keyframes introA{0%{transform:scale(1)} 55%{transform:scale(1.55);opacity:1} 70%{transform:scale(2.1);opacity:0} 100%{transform:scale(2.1);opacity:0}}
-/* shed exterior: arrives already moving in the same direction, eases toward the door */
-#intro .ipic.b{transform-origin:56% 66%;opacity:0;animation:introB 15.6s linear forwards}
-@keyframes introB{0%,52%{opacity:0;transform:scale(1.0)} 70%{opacity:1;transform:scale(1.08)} 92%{opacity:1;transform:scale(1.35)} 100%{opacity:1;transform:scale(1.45)}}
-/* warm fade through dark at the door */
-#intro .ishade{position:absolute;inset:0;background:radial-gradient(circle at 56% 66%,rgba(60,35,10,.6),#000 70%);opacity:0;animation:introShade 15.6s linear forwards}
-@keyframes introShade{0%,88%{opacity:0} 100%{opacity:1}}
-#intro.leave{animation:introLeave 1.3s ease forwards}
-@keyframes introLeave{to{opacity:0}}
-#intro .itext{position:absolute;left:8%;right:8%;bottom:11%;text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.85);opacity:0;animation:itext var(--dur) ease var(--at) forwards}
-@keyframes itext{0%{opacity:0;transform:translateY(10px)} 15%{opacity:1;transform:none} 85%{opacity:1} 100%{opacity:0}}
-#intro .iskip{position:absolute;top:calc(1.4cqw + env(safe-area-inset-top));right:calc(1.4cqw + env(safe-area-inset-right));font-family:var(--sc);font-size:15px;color:var(--ink);background:rgba(8,20,26,.7);border:1px solid rgba(232,193,114,.7);border-radius:20px;padding:6px 14px;opacity:.55;transition:opacity .3s}
-#intro.showskip .iskip{opacity:1}
+#intro .ipic.b{opacity:0;transition:opacity .9s ease}
+#intro .ipic.b.on{opacity:1}
+#intro::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+#intro .itext{position:absolute;z-index:2;left:8%;right:8%;bottom:calc(17% + env(safe-area-inset-bottom));text-align:center;font-family:var(--sc);color:#f6e7c4;font-size:clamp(18px,2.6cqw,34px);line-height:1.3;text-shadow:0 2px 10px #000,0 0 30px rgba(0,0,0,.85);opacity:0}
+#intro .itext.show{animation:itext .9s ease forwards}
+@keyframes itext{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#intro .inav{position:absolute;z-index:3;left:0;right:0;bottom:calc(4% + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:clamp(14px,3cqw,40px)}
+#intro .inav button{font-family:var(--sc);font-size:clamp(16px,1.9cqw,22px);color:#f6e7c4;background:linear-gradient(#3a6b5d,#24483f);border:2px solid var(--gold);border-radius:26px;padding:.4em 1.3em;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#intro .inav .iback{background:rgba(20,26,24,.75)}
+#intro .idots{display:flex;gap:8px} #intro .idots i{width:9px;height:9px;border-radius:50%;background:rgba(246,231,196,.35)} #intro .idots i.on{background:var(--gold)}
+#intro .iskip{position:absolute;z-index:3;top:calc(1.4cqw + env(safe-area-inset-top));right:calc(1.4cqw + env(safe-area-inset-right));font-family:var(--sc);font-size:14px;color:var(--dim);background:rgba(8,20,26,.6);border:1px solid rgba(232,193,114,.5);border-radius:20px;padding:5px 12px}
+#intro.leave{animation:introLeave 2.4s ease-in-out forwards}
+@keyframes introLeave{0%{opacity:1;filter:brightness(1)}40%{opacity:1;filter:brightness(0)}55%{opacity:1;filter:brightness(0)}100%{opacity:0;filter:brightness(0)}}
 #tip{position:absolute;inset:0;z-index:30;pointer-events:none}
 #tip .ring{position:absolute;border:3px solid var(--gold);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 22px var(--gold);animation:tipring 1.4s ease-in-out infinite}
 @keyframes tipring{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 34px 6px var(--gold)}}
@@ -237,6 +235,8 @@ body.ovfull .ov.zoomov .zoomwrap.wide{max-height:calc(100% - max(112px,15cqw))}
 .act img{width:1.6em;height:1.6em;border-radius:6px;object-fit:cover}
 .act.off{background:rgba(30,26,18,.85);color:#9d8f72;border:2px dashed #7a6634;box-shadow:none}
 .actpanel .hint{margin:0;color:#d9c9a3;font-style:italic;font-size:clamp(14px,1.6cqw,18px);text-shadow:0 1px 4px #000}
+.patch.vanish{animation:vanish .75s ease-in forwards;pointer-events:none}
+@keyframes vanish{0%{opacity:1;filter:brightness(1)}30%{opacity:1;filter:brightness(1.8) drop-shadow(0 0 12px #ffd98a)}100%{opacity:0;transform:scale(.85) translateY(-6%);filter:brightness(2)}}
 </style>
 </head>
 <body class="titlemode">
@@ -271,10 +271,7 @@ function lose(i){ S.inv=S.inv.filter(x=>x!==i); if(S.sel===i) S.sel=null; S.ver+
 function say(t){ MSG.push({t}); }
 function talk(who, pic, t){ MSG.push({t, who, pic}); }
 // Things you can pick up: tapping shows them up close with a Take button.
-const TAKE={
-  'shed:rack':"Your lamplighter's pole, on its rack.", 'shed:can':"Your oil can, on the floor.",
-  'bakery:jars':"Rows of empty jam jars.", 'bakery:lard':"A tub of lard.", 'bakery:bunbag':"A paper bag marked ODESSA in flour.",
-  'arcade:book':"A library book on the crate: 'Pinball Wizardry.'"};
+const TAKE={};  // pickups are taken straight away now
 // Things that need an item: the close-up shows what you could do, greyed out until you have the right thing.
 const NEEDS={
   'shed:board':[{items:['pole'], verb:'Pry it up', hint:"It's loose. Something long and sturdy could pry it up.", show:()=>!F('pried')}],
@@ -306,7 +303,7 @@ function doAction(id, kind, item){ return act(()=>{ const sp=spots().find(s=>s.i
   try{ if(kind==='take'){ S.overlay=null; sp.tap(); } else { if(!has(item)) return; const f=sp.use&&sp.use[item]; if(f) f(); } }
   finally{ S.zspot=null; S.zspotId=null; } }); }
 const ZKEEP = ['things/tide_page.jpg','things/legend_page.jpg'];
-function zoom(img, extra={}){ const rect = (S.zspot && !ZKEEP.includes(img)) ? S.zspot : null; S.overlay = Object.assign({type:'zoom', img}, rect?{rect, spot:S.zspotId}:{}, extra); }
+function zoom(img, extra={}){ const rect = (S.zspot && !ZKEEP.includes(img)) ? Object.assign({}, S.zspot) : null; S.overlay = Object.assign({type:'zoom', img}, rect?{rect, spot:S.zspotId}:{}, extra); }
 
 // ---------- items ----------
 const ITEMS = {
@@ -349,10 +346,10 @@ V.shed = {
   ] : [
     !has('pole') && !F('pole') && {id:'rack', name:'Pole rack', x:13,y:11,w:26,h:11, tap:()=>{ set('pole'); give('pole'); say("Your lamplighter's pole. It's been with you longer than your boots."); }},
     {id:'drawing', name:'Drawing', x:1,y:12,w:8,h:17, tap:()=>zoom(th('drawing'),{type:'drawing'})},
-    {id:'drawer', name:'Drawer', x:32,y:37,w:10,h:10, tap:()=> F('drawerOpen') ? (zoom(th('drawer_empty')), say("The drawer's empty now.")) : zoom(th('drawer_lock'),{type:'drawer'})},
+    {id:'drawer', name:'Drawer', x:32,y:37,w:10,h:10, more:()=>!F('drawerOpen'), tap:()=> F('drawerOpen') ? (zoom(th('drawer_empty')), say("The drawer's empty now.")) : zoom(th('drawer_lock'),{type:'drawer'})},
     !F('tookCan') && {id:'can', name:'Oil can', x:16,y:36,w:9,h:14, tap:takeCan},
     {id:'note', name:'Note', x:82,y:25,w:7,h:11, tap:()=>zoom(th('note_blank'),{type:'note'})},
-    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, tap:()=> F('pried') ? (zoom(th('board_open')), say("Just a hole now, and an old button.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
+    {id:'board', name:'Floorboard', x:25,y:83,w:22,h:11, zw:24, zc:[36,86], tap:()=> F('pried') ? (zoom(th('board_open')), say("Just a hole now, and an old button.")) : (sfx('creak'), zoom(th('board'),{forward:'board'}), say("SQUEEEAK. It sounds hollow underneath.")), use:{pole:pry}},
     {id:'cot', name:'Cot', x:55,y:52,w:24,h:30, tap:()=>{ zoom(th('cot')); say("Strictly for emergencies. There have been a lot of emergencies."); }},
     {id:'window', name:'Window', x:42,y:9,w:27,h:35, tap:()=>{ zoom(sh('fogwall')); say("Out past the point, a wall of fog is coming in. Against the wind."); }},
     {id:'door', name:'Door', x:81,y:12,w:11,h:62, door:true, tap:()=>go('harbor')},
@@ -362,7 +359,7 @@ V.shed = {
 function takeCan(){ set('tookCan'); give('can'); say("Your oil can. Empty, echoing reproachfully."); }
 function pry(){
   if(F('pried')) return say("It's already up.");
-  set('pried'); give('wakelight'); sfx('creak');
+  set('pried'); give('wakelight'); sfx('creak'); zoom(th('board_open'));
   say("You lever the board up with the hook. Underneath, wrapped in a handkerchief: a stone of green sea glass with a light turning inside it.");
   say("Odessa's card: 'Found it on the beach the night your mother was born. It hums when the dark won't listen. Happy birthday, Wren.'");
 }
@@ -720,14 +717,19 @@ function go(to){
 }
 function act(fn){ MSG=[]; S.anim=null; fn(); S.moves++; S.ver++; if(MSG.length) S.msgs=MSG; return MSG; }
 function spots(){ return room().spots().filter(Boolean); }
+const LIVE=['odessa','okafor','tolliver','dex','gloamer','gloamers','claw','crank','face','fountain','column','bell','pinball','fog','albatross','crab'];
+function spotDone(sp){ if(sp.door || LIVE.includes(sp.id)) return false; if(!(S.seen||{})[S.view+':'+sp.id]) return false;
+  if(sp.more && sp.more()) return false; return !actionsFor(sp.id).some(a=>a.kind==='use'); }
 function tapSpot(id){ return act(()=>{
   const sp=spots().find(s=>s.id===id); if(!sp) return;
-  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h}; S.zspotId=sp.id;
-  try{ tapSpotInner(sp); } finally { S.zspot=null; S.zspotId=null; } }); }
+  S.zspot={x:sp.x,y:sp.y,w:sp.w,h:sp.h,zw:sp.zw,zc:sp.zc}; S.zspotId=sp.id; const v0=S.view, sk=S.view+':'+sp.id;
+  try{ tapSpotInner(sp); if(S.view===v0 && (!S.overlay || ['zoom','note','drawing'].includes(S.overlay.type))) (S.seen=S.seen||{})[sk]=1; } finally { S.zspot=null; S.zspotId=null; } }); }
 function tapSpotInner(sp){
   const k=S.view+':'+sp.id;
-  if(!S.sel && TAKE[k]){ zoom(th(sp.id)); return say(TAKE[k]); }
-  if(!S.sel && NEEDS[k] && actionsFor(sp.id).length){ sp.tap(); if(!S.overlay || S.overlay.type!=='zoom') zoom(th(sp.id)); S.overlay.spot=sp.id; return; }
+  if(!S.sel && NEEDS[k]){ const acts=actionsFor(sp.id).filter(a=>a.kind==='use');
+    if(acts.length){ const ok=acts.find(a=>a.enabled), f=ok&&sp.use&&sp.use[ok.item];
+      if(f) return f();   // you have what it needs: just do it
+      sp.tap(); if(!S.overlay || S.overlay.type!=='zoom') zoom(th(sp.id)); return say(acts[0].hint); } }
   if(S.sel){ const it=S.sel; S.sel=null;
     if(sp.use && sp.use[it]) return sp.use[it]();
     return say(["That doesn't do anything.","Nothing happens.","You try. It doesn't help."][S.moves%3]); }
@@ -840,12 +842,13 @@ function render(){
   if(ui.title){ updateMusic(); return; }
   $('#where').textContent = S.ended ? 'The End' : V[S.view].title;
   renderStage(); renderCaption(); renderBag(); updateMusic();
-  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); document.body.classList.toggle('ovopen', !!(carding||S.overlay)); document.body.classList.toggle('ovfull', !!(carding || (S.overlay && (S.overlay.type!=='zoom' || (S.overlay.spot && actionsFor(S.overlay.spot).length))))); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
+  const carding=(ui.reveal&&ui.reveal.length)||ui.card||ui.map||(S.overlay&&['note','drawing','drawer'].includes(S.overlay.type)); document.body.classList.toggle('ovopen', !!(carding||S.overlay)); document.body.classList.toggle('ovfull', !!(carding || (S.overlay && (S.overlay.type!=='zoom' || false)))); $('#caption').style.visibility=carding?'hidden':''; $('#bag').style.visibility=carding?'hidden':'';
   renderTip();
   const bd=imgSrc(V[S.view].img()); if(ui.bd!==bd){ ui.bd=bd; $('#backdrop').style.backgroundImage=`url(${bd})`; }
 }
 function renderCard(){
   if(S.msgs && S.msgs!==ui.toastFor){ ui.toastFor=S.msgs; ui.reveal=(ui.reveal||[]).concat(S.msgs.filter(m=>m.got).map(m=>m.got)); }
+  if(ui.vanish && Date.now()<ui.vanish.until && ui.reveal&&ui.reveal.length) return '';
   const found=ui.reveal&&ui.reveal.length; const i=found?ui.reveal[0]:ui.card; if(!i||!ITEMS[i]) return '';
   const close=()=>{ if(found) ui.reveal.shift(); else ui.card=null; };
   return `<div class="card${found?' found':''}" ${B(close)}><div class="in" ${B(()=>{})}>
@@ -855,11 +858,18 @@ function renderCard(){
 }
 const HDT=['things/tide_page.jpg','things/legend_page.jpg'];
 const hdSrc=n=>n.includes('/')?n:'img_hd/'+n+'.jpg';
-function patchHtml(r,hd){ let h=''; (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
-    h+=`<div class="patch" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${(hd?hdSrc:imgSrc)(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; }); return h; }
-function sceneZoom(rc){ const r=V[S.view]; const bw=($('#box')||{}).clientWidth||1180; const Wmin=Math.max(24, Math.min(60, bw*0.88*100/(2560*1.15))); const W=Math.min(80,Math.max(Wmin,Math.max(rc.w,rc.h)*1.6));
-  const cl=v=>Math.min(100-W,Math.max(0,v)); const x0=cl(rc.x+rc.w/2-W/2), y0=cl(rc.y+rc.h/2-W/2), k=100/W*100;
-  return `<div class="zin" style="width:${k}%;height:${k}%;left:${-x0/W*100}%;top:${-y0/W*100}%"><img class="scene" src="${hdSrc(r.img())}" alt="">${patchHtml(r,true)}</div>`; }
+function patchHtml(r,hd,cls=''){ let h=''; (r.patches?r.patches():[]).filter(Boolean).forEach(p=>{ const bx=p.w>=100?0:p.x/(100-p.w)*100, by=p.h>=100?0:p.y/(100-p.h)*100;
+    h+=`<div class="patch${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;background-image:url(${(hd?hdSrc:imgSrc)(p.src)});background-size:${10000/p.w}% ${10000/p.h}%;background-position:${bx}% ${by}%"></div>`; }); return h; }
+const TILES={ shed_dusk_empty:[{src:'img_hd/tiles/shed_dusk_empty_board.jpg',x:12,y:58,w:50,h:42}], shed_dusk_pried:[{src:'img_hd/tiles/shed_dusk_pried_board.jpg',x:12,y:58,w:50,h:42}] };
+function tileFor(name,x0,y0,W){ return (TILES[name]||[]).find(t=>x0>=t.x-0.01&&y0>=t.y-0.01&&x0+W<=t.x+t.w+0.01&&y0+W<=t.y+t.h+0.01); }
+function sceneZoom(rc){ const r=V[S.view]; const bw=($('#box')||{}).clientWidth||1180; const Wmin=Math.max(24, Math.min(60, bw*0.88*100/(2560*1.15)));
+  let W=rc.zw||Math.min(80,Math.max(Wmin,Math.max(rc.w,rc.h)*1.6)); const cx=rc.zc?rc.zc[0]:rc.x+rc.w/2, cy=rc.zc?rc.zc[1]:rc.y+rc.h/2;
+  const cl=v=>Math.min(100-W,Math.max(0,v)); const x0=cl(cx-W/2), y0=cl(cy-W/2), k=100/W*100;
+  const base=r.img(), t=tileFor(base,x0,y0,W);
+  if(t){ // draw the tile (and any patches, from their own tiles) at the tile's place in the scene
+    const pats=(r.patches?r.patches():[]).filter(Boolean).map(p=>{ const pt=tileFor(p.src,x0,y0,W); return pt?`<div class="patch" style="left:${(p.x-t.x)/t.w*100}%;top:${(p.y-t.y)/t.h*100}%;width:${p.w/t.w*100}%;height:${p.h/t.h*100}%;background-image:url(${pt.src});background-size:${t.w/p.w*100}% ${t.h/p.h*100}%;background-position:${(p.x-t.x)/(t.w-p.w)*100}% ${(p.y-t.y)/(t.h-p.h)*100}%"></div>`:''; }).join('');
+    return `<div class="zin" style="width:${k}%;height:${k}%;left:${-x0/W*100}%;top:${-y0/W*100}%"><div style="position:absolute;left:${t.x}%;top:${t.y}%;width:${t.w}%;height:${t.h}%"><img class="scene" src="${t.src}" alt="">${pats}</div></div>`; }
+  return `<div class="zin" style="width:${k}%;height:${k}%;left:${-x0/W*100}%;top:${-y0/W*100}%"><img class="scene" src="${hdSrc(base)}" alt="">${patchHtml(r,true)}</div>`; }
 function renderStage(){
   const st=$('#stage'); let h='';
   if(S.ended){
@@ -871,13 +881,17 @@ function renderStage(){
   const r=V[S.view];
   const sc=imgSrc(r.img()), fresh=sc!==ui.lastScene; ui.lastScene=sc;
   h+=`<img class="scene${fresh?' fresh':''}" src="${sc}" alt="">`;
-  h+=patchHtml(r,false);
+  const ph=patchHtml(r,false), pk=S.view+'|'+S.world;
+  if(ui.patchKey===pk && ui.patchHtml){ const now=new Set(ph.split('</div>')); const gone=ui.patchHtml.split('</div>').filter(x=>x.trim() && !now.has(x));
+    if(gone.length){ ui.vanish={html:gone.map(x=>x.replace('class="patch"','class="patch vanish"')+'</div>').join(''), until:Date.now()+750}; setTimeout(render,780); } }
+  ui.patchKey=pk; ui.patchHtml=ph; h+=ph;
+  if(ui.vanish && Date.now()<ui.vanish.until) h+=ui.vanish.html;
   h+=`<div class="spots${ui.flash>Date.now()?' flash':''}${S.sel?' using':''}">`;
   spots().slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(sp=>{ h+=`<button class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.name)}" ${B(()=>{ tapSpot(sp.id); after(); })}><span>${esc(sp.name)}</span></button>`; });
   h+='</div>';
   spots().forEach((sp,i)=>{ const cx=sp.x+sp.w/2, cy=sp.y+sp.h/2;
     if(typeof sp.door==="function"?sp.door():sp.door) h+=`<span class="doorhint" style="left:${cx}%;top:${cy}%">➜</span>`;
-    else h+=`<i class="glint" style="left:${cx}%;top:${cy}%;animation-delay:-${((i*0.73)%2.8).toFixed(2)}s"></i>`; });
+    else if(!spotDone(sp)) h+=`<i class="glint" style="left:${cx}%;top:${cy}%;animation-delay:-${((i*0.73)%2.8).toFixed(2)}s"></i>`; });
   r.exits().forEach((e,i)=>{ h+=`<button class="exit ${e.dir}" ${B(()=>{ exitTo(i); after(); })}><b>${{left:'◀',right:'▶',up:'▲',down:'▼'}[e.dir]}</b>${esc(e.label)}</button>`; });
   if(S.anim==='fogfall') h+='<div class="fogfall"></div>';
   if(S.overlay) h+=renderOverlay(S.overlay);
@@ -890,7 +904,7 @@ function renderOverlay(o){
   let h=`<div class="ov${o.type==='zoom'?' zoomov':''}">`;
   if(o.type==='zoom'){ const sq=!o.rect && o.img.startsWith('things/');
     h+=`<div class="zoomwrap ${sq?'sq':'wide'}${o.rect?' scenez':''}${S.sel?' using':''}" ${B(()=>{ tapOverlay(); after(); })}>${o.rect?sceneZoom(o.rect):`<img src="${HDT.includes(o.img)?o.img.replace('things/','things_hd/'):o.img}" alt="">`}</div>`;
-    const acts=o.spot?actionsFor(o.spot):[];
+    const acts=[];  // no action buttons: tapping does it, or the caption says what's needed
     if(acts.length){ const msg=(S.msgs||[]).filter(m=>!m.got).map(m=>m.t).join(' ');
       h+=`<div class="actpanel">${msg?`<p class="desc">${esc(msg)}</p>`:''}<div class="btns">`+acts.map(a=>a.enabled
         ? `<button class="act" ${B(()=>{ doAction(o.spot,a.kind,a.item); after(); })}>${a.kind==='use'?`<img src="${icon(a.item)}" alt="">`:''}${esc(a.verb)}</button>`
@@ -1001,24 +1015,30 @@ function clawFrame(){
 function enter(){ ui.title=false; document.body.classList.remove('titlemode'); }
 function newGame(){ S=newState(); S.tips={}; S.msgs=[]; ui.tipReadyAt=Infinity; enter(); save(); render(); playIntro(); }
 // ---------- opening: establishing shot of the town, then zoom down into the shed ----------
-// One continuous camera move, no cuts: town -> push toward the shed -> dissolve to the shed exterior
-// (still moving in) -> fade through warm dark -> the shed interior. Fixed timeline; tap only offers Skip.
+// Opening: still frames you step through with Back / Next. No camera moves. After the last line, fade into the shed.
 const INTRO=[
-  {t:"Brindle Cove. A little harbor town at the edge of the sea.", at:800, until:4600},
-  {t:"Every evening, someone has to light its lamps. Tonight that someone is you.", at:5000, until:8800},
-  {t:"It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something.", at:9600, until:14200}];
-const INTRO_LEN=15600;
+  {img:'img_hd/establish.jpg', t:"Brindle Cove. A little harbor town at the edge of the sea."},
+  {img:'img_hd/establish.jpg', t:"Every evening, someone has to light its lamps. Tonight that someone is you."},
+  {img:'img_hd/shed_ext.jpg',  t:"It's also your birthday. Odessa, who keeps the lighthouse, said she'd leave you something."}];
 function playIntro(){
-  const el=document.createElement('div'); el.id='intro';
-  el.innerHTML=`<div class="ipic a"><img src="img_hd/establish.jpg" alt=""></div><div class="ipic b"><img src="img_hd/shed_ext.jpg" alt=""></div><div class="ishade"></div>`+
-    INTRO.map(x=>`<div class="itext" style="--at:${x.at}ms;--dur:${x.until-x.at}ms">${esc(x.t)}</div>`).join('')+`<button class="iskip">Skip ▸</button>`;
-  $('#box').appendChild(el); let done=false; const R=window.INTRO_RATE||1;
-  if(R!==1) requestAnimationFrame(()=>el.getAnimations({subtree:true}).forEach(a=>a.playbackRate=R));
-  const finish=fast=>{ if(done) return; done=true; clearTimeout(ui.introT);
-    S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render();
-    el.classList.add('leave'); if(R!==1) requestAnimationFrame(()=>el.getAnimations().forEach(a=>a.playbackRate=R)); setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; ui.tipReadyAt=Date.now()+1600; render(); }, (fast?500:1300)/R); };
-  el.addEventListener('click',e=>{ e.stopPropagation(); el.classList.add('showskip'); if(e.target.closest('.iskip')) finish(true); });
-  ui.introT=setTimeout(()=>{ try{ if(ui.sound) (SOUNDS.doorOpen||SOUNDS.door)(); }catch(e){} finish(false); }, INTRO_LEN/R);
+  const el=document.createElement('div'); el.id='intro'; let i=0, done=false;
+  el.innerHTML=`<div class="ipic a"><img src="${INTRO[0].img}" alt=""></div><div class="ipic b"><img alt=""></div>
+    <div class="itext"></div><div class="inav"><button class="iback">◂ Back</button><span class="idots"></span><button class="inext">Next ▸</button></div><button class="iskip">Skip</button>`;
+  $('#box').appendChild(el);
+  const show=()=>{ const s=INTRO[i], a=el.querySelector('.ipic.a img'), b=el.querySelector('.ipic.b');
+    if(!a.src.endsWith(s.img)){ b.querySelector('img').src=s.img; b.classList.add('on'); setTimeout(()=>{ a.src=s.img; b.classList.remove('on'); },900); }
+    const t=el.querySelector('.itext'); t.classList.remove('show'); void t.offsetWidth; t.textContent=s.t; t.classList.add('show');
+    el.querySelector('.iback').style.visibility=i?'visible':'hidden';
+    el.querySelector('.inext').textContent=i<INTRO.length-1?'Next ▸':'Enter the shed ▸';
+    el.querySelector('.idots').innerHTML=INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''); };
+  const finish=()=>{ if(done) return; done=true; el.classList.add('leave');
+    setTimeout(()=>{ S.msgs=[{t:"Your shed. Odessa's note should be around here somewhere."}]; render(); }, 1100);
+    setTimeout(()=>{ el.remove(); ui.tipStart=S.moves; ui.tipReadyAt=Date.now()+1200; render(); }, 2400); };
+  el.addEventListener('click',e=>{ e.stopPropagation();
+    if(e.target.closest('.iskip')) return finish();
+    if(e.target.closest('.iback')){ if(i>0){ i--; show(); } return; }
+    if(e.target.closest('.inext')){ if(i<INTRO.length-1){ i++; show(); } else finish(); } });
+  show();
 }
 // ---------- tips for first-time players ----------
 const TIPS=[

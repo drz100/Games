@@ -259,7 +259,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <image href="sprites/bg_wide.jpg" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/>
       <mask id="seaM" maskUnits="userSpaceOnUse" x="-560.4" y="-259.7" width="2189.5" height="1186.4"><image href="sprites/sea_mask.png" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/></mask>
       <g id="sea" mask="url(#seaM)" pointer-events="none"></g>
-      <clipPath id="skyClip" clip-rule="evenodd"><path clip-rule="evenodd" d="M-600 -280 H1700 V200 H-600 Z M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z M60.5 -100 H67 L70 -40 L71 300 H53 L57 -40 Z M59 -104 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z M66.5 -99.5 L92 -100 L101 -93 L125 -85 L104 -76 L80 -77 L66.5 -80 Z M-48 68 H172 V92 H-48 Z M196 80 H284 V152 H196 Z"/></clipPath>
+      <clipPath id="skyClip" clip-rule="evenodd"><path clip-rule="evenodd" d="M-600 -280 H1240 V200 H-600 Z M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z M60.5 -100 H67 L70 -40 L71 300 H53 L57 -40 Z M59 -104 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z M66.5 -99.5 L92 -100 L101 -93 L125 -85 L104 -76 L80 -77 L66.5 -80 Z M-48 68 H172 V92 H-48 Z M196 80 H284 V152 H196 Z"/></clipPath>
       <g id="scenHits">
       <g class="hs scen" data-spot="sky"><path class="hit" d="M-600 -280 H1680 V180 H-600 Z"/><text class="lbl" x="700" y="-150" text-anchor="middle">Sky</text></g>
       <g class="hs scen" data-spot="sea"><path class="hit" d="M-600 180 H1240 V260 H-600 Z"/><text class="lbl" x="620" y="215" text-anchor="middle">Sea</text></g>
@@ -299,7 +299,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       </g>
       <g class="hs" data-spot="bell"><path class="hit" d="M-100 268 H-22 V354 H-100 Z"/><text class="lbl" x="-60" y="262" text-anchor="middle">Fog bell</text></g>
       <g class="hs scen" data-spot="boats"><path class="hit" d="M795 167 H936 V207 H795 Z"/></g>
-      <g class="hs scen" data-spot="cottage"><path class="hit" d="M1350 140 H1605 V190 H1350 Z"/></g>
+      <g class="hs scen" data-spot="cottage"><path class="hit" d="M1134 139 H1240 V230 H1134 Z"/></g>
       <g class="hs scen" data-spot="sign"><path class="hit" d="M1072 218 H1162 V264 H1072 Z"/></g>
       <g class="hs scen" data-spot="boat"><path class="hit" d="M784 280 H940 V337 H784 Z"/></g>
       <g class="hs scen" data-spot="pots"><path class="hit" d="M942 258 H1072 V348 H942 Z"/></g><g class="hs scen" data-spot="fgpot"><path class="hit" d="M976 650 L984 620 L1000 590 L1012 572 L1060 558 L1070 520 L1088 494 L1124 484 L1290 484 L1330 492 L1346 520 L1342 590 L1300 596 L1262 602 L1262 660 L1236 690 L1180 692 L1132 688 L1040 670 L990 664 Z"/></g>
@@ -696,7 +696,8 @@ function overTop(P0){const dx=P0.x-PC.x,dy=P0.y-PC.y,d=Math.max(PC.r+1,Math.hypo
 function drawRope(){
   const P=[...$('rope').querySelectorAll('path.o,path.i')],K=$('knot'),tip=$('ropeTip'),t=performance.now()/1000;let d='';K.style.display='none';tip.style.display='none';
   if(S&&(S.up||S.ropeFlight)){
-    const beak=()=>{const q=tp();return {x:q.x+2,y:q.y-26}};
+    // perched with the peg (sardine eaten, Eric Dec 10): the rope hangs from the peg at the tip of his beak
+    const beak=()=>{const q=tp();if(S.up&&!S.down&&!S.flying&&!S.tween&&S.gulp!=='hold')return S.gulp==='eat'?{x:q.x-18,y:q.y-47}:{x:q.x-33,y:q.y-40};return {x:q.x+2,y:q.y-26}};
     if(S.ropeFlight==='up'&&!S.wrapped){const b=beak(),g={x:606,y:452};d=`M${g.x} ${g.y} Q${(g.x+b.x)/2} ${Math.max(g.y,b.y)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
     else{
       let left;
@@ -753,7 +754,7 @@ function renderScene(){
   if(!S.tween)$('terry').style.transform=S.terryGone&&S.awayT?S.awayT:onPerch?T_PERCH:S.down?T_ROCKL:T_ROCK;
   const ti=$('terryImg');
   if(!S.flying&&!S.flapping){
-    let [n,w,h]=onPerch?['t_sardine',80,69]:S.down?['t_tin',110,81]:['t_stand',88,77];w*=TS;h*=TS;
+    let [n,w,h]=onPerch?(S.gulp==='hold'?['t_sardine',80,69]:S.gulp==='eat'?['t_gulp',69.3,79.2]:['t_peg',95.3,70]):S.down?['t_tin',110,81]:['t_stand',88,77];w*=TS;h*=TS;
     ti.setAttribute('href',SP(n));ti.setAttribute('width',w);ti.setAttribute('height',h);ti.setAttribute('x',-w/2+(S.down&&!onPerch?24:0));ti.setAttribute('y',-h+(S.down&&!onPerch?3:0));ti.removeAttribute('transform');
   }
   $('h_haul').style.display='none';$('tinRock').style.display=S.tinOn&&!S.down?'':'none';
@@ -825,6 +826,7 @@ const SFX={
     f.type='lowpass';f.frequency.setValueAtTime(400,t);f.frequency.linearRampToValueAtTime(2600,t+.25);f.frequency.exponentialRampToValueAtTime(300,t+1.5);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.55);
     n.connect(f);f.connect(g);if(p){p.pan.value=Math.max(-1,Math.min(1,(x-512)/600));g.connect(p);p.connect(a.destination)}else g.connect(a.destination);n.start(t);n.stop(t+1.6)}catch(_){}},
+  gulp(){try{const a=ac(),t=a.currentTime;[0,.22].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(520,t+d);o.frequency.exponentialRampToValueAtTime(140,t+d+.2);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.23)})}catch(_){}},
   pop(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(900,t+.08);
     g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.15)}catch(_){}},
   thump(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);
@@ -1116,13 +1118,15 @@ function use(k,spot){aim(spot);
     remove('bait');renderItems();S.busy=true;S.ropeFlight='up';S.wrapped=false;S.endY=410;fly(false);renderScene();
     S.endY=PC.y+6;
     tweenTerry([[640,412],[540,300],[390,170],[268,98],[214,84],[178,80],[150,77]],3000,(x,y,u)=>{if(!S.wrapped&&u>.6&&x<PC.x+2)S.wrapped=true;if(S.wrapped)S.endY=Math.min(214,S.endY+5)},
-      ()=>{S.up=true;S.ropeFlight=null;S.flying=false;S.endY=214;renderScene();
+      ()=>{S.up=true;S.ropeFlight=null;S.flying=false;S.endY=214;S.gulp='hold';renderScene();
+        // on the yardarm he eats the sardine but keeps the peg (and the rope) in his beak
+        setTimeout(()=>{S.gulp='eat';renderScene();SFX.gulp()},900);setTimeout(()=>{S.gulp=null;renderScene();if(!rb)msg("Terry. Sardine gone, peg still in his beak. He'd come down for another one.",null,'think/think')},2300);
         // rope already tied to the bucket: Wren carries the bucket over and stands it on the barrel under the pulley
         if(rb)walkTo('m4',()=>{S.bucket='set';S.canIn=rb.can;S.rb=null;setRB();tieDone();S.busy=false;
           msg("Bucket on the barrel, right under the pulley."+(S.canIn?" Now Terry needs a reason to come down.":" Now the can goes in.")+" "+E('joke — bucket set on the barrel'),null,'idle/determined')})});
     const rb=S.rb;
     msg("Got it! He's dragged the rope up over the pulley"+(rb?", and the bucket's still tied to my end.":", and the loose end's dangling underneath."+(S.bucket==='set'?" Right over the bucket.":" Nothing on it to carry the can, though."))+" "+E('joke — Terry takes the bait'),null,'laugh/laugh');
-    if(!rb)setTimeout(()=>{S.busy=false},3100);return;
+    if(!rb)setTimeout(()=>{S.busy=false},3300);return;
   }
   if(k==='sardines'&&spot==='post'&&onPerch){S.wrong++;return msg("He won't fly all the way back here with the rope. Somewhere right under him. "+E('joke — tin on the far rock'),null,'think/think')}
   if(k==='sardines'&&spot==='rockL'&&onPerch){
@@ -1389,7 +1393,7 @@ function layLabels(){
     if(bb.x<lo)t.setAttribute('x',+t.dataset.x0+(lo-bb.x));else if(bb.x+bb.width>hi)t.setAttribute('x',+t.dataset.x0-(bb.x+bb.width-hi))});
 }
 // preload every sprite so reactions swap instantly
-['w_'+Object.keys(WSZ).join(',w_'),'f_stare,f_brow,f_blink,f_sigh,f_wry,f_deadpan,f_smug,f_shocked,f_disgust,f_embarrassed,f_think,f_eyeroll,f_wince,f_laugh,f_determined,f_pleased','s_1,s_2,s_3,t_stand,t_fly,t_fly_empty,t_sardine,t_tin,t_sq1,t_sq2,o_outraged,o_eyeroll,o_smug,o_impatient,b_bucket,b_bucketCan,i_bucket,i_bucketCan,z_bucket,z_bucketCan,i_leftover,i_sardines,i_fine,z_fine,i_sardine,z_sardine,z_sardines,z_leftover,z_sardSealed,i_bait,i_ropePeg,i_pegFish,i_fullCan,i_peg']
+['w_'+Object.keys(WSZ).join(',w_'),'f_stare,f_brow,f_blink,f_sigh,f_wry,f_deadpan,f_smug,f_shocked,f_disgust,f_embarrassed,f_think,f_eyeroll,f_wince,f_laugh,f_determined,f_pleased','s_1,s_2,s_3,t_stand,t_fly,t_fly_empty,t_sardine,t_peg,t_gulp,t_tin,t_sq1,t_sq2,o_outraged,o_eyeroll,o_smug,o_impatient,b_bucket,b_bucketCan,i_bucket,i_bucketCan,z_bucket,z_bucketCan,i_leftover,i_sardines,i_fine,z_fine,i_sardine,z_sardine,z_sardines,z_leftover,z_sardSealed,i_bait,i_ropePeg,i_pegFish,i_fullCan,i_peg']
   .join(',').split(',').forEach(n=>{const i=new Image();i.src=SP(n)});
 function start(){
   S=fresh();lastSig="";lastWrong=0;setRB();setSard(SARDX);$('loot').style.display='none';$('win').classList.remove('on');wrenAt='m1';walking=null;puppet(false);odessa(null);S.lift=0;S.swing=0;$('basket').style.transform='';$('winEmpty').style.display='none';$('odFull').style.display='none';$('doorOpen').style.display='none';hideMsg&&0;document.querySelectorAll('#lobs > image, #lobs > g:not(#lobIn)').forEach(e=>e.remove());$('lobIn').innerHTML='';
@@ -1402,7 +1406,7 @@ $('tieBtn').onclick=e=>{e.stopPropagation();const i=(TIES.findIndex(t=>t[0]===ti
 $('reset').onclick=()=>{localStorage.removeItem('lhSave');start()};$('again').onclick=()=>{localStorage.removeItem('lhSave');start()};
 // SAVE GAME: progress is kept on this device after every line and every few seconds, at calm moments only
 // (never mid-walk, mid-flight or during the finale). Opening the page again picks up where you left off.
-const SKIP=new Set(['busy','flying','tween','ropeFlight','holdEnd','hauling','bloomFlying','terryGone','awayT','lobGo','flapping','zk','sel','walk','lift','swing','odWait','won']);
+const SKIP=new Set(['busy','flying','tween','ropeFlight','holdEnd','hauling','bloomFlying','terryGone','awayT','lobGo','flapping','zk','sel','walk','lift','swing','odWait','won','gulp']);
 function saveGame(){if(S&&S.won){localStorage.removeItem('lhSave');return}if(!S||S.busy||S.flying||S.tween||S.ropeFlight||S.lobGo||S.down||S.won||walking||S.bloomFlying)return;
   const o={};for(const k in S)if(!SKIP.has(k))o[k]=S[k];o.inv=[...S.inv];o.sardV=NAME.sardines===SARD1.n?1:NAME.sardines===SARD0.n?0:'X';o.at=SPOTW[wrenAt]||SPOTW.m1;
   try{localStorage.setItem('lhSave',JSON.stringify(o))}catch(_){}}

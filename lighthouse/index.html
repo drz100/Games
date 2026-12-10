@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// iPad view (Eric, Dec 10): on a desktop, show the game at a real iPad screen size inside a drawn iPad.
+// The game itself runs in an iframe named "ipadframe" at the iPad's exact CSS size; this copy of the page stays hidden and silent.
+window.IPAD_WRAP=window.name!=='ipadframe'&&!!localStorage.getItem('lhIpad');
+if(window.IPAD_WRAP){HTMLMediaElement.prototype.play=function(){return Promise.resolve()};window.AudioContext=window.webkitAudioContext=function(){throw new Error('muted')};
+  addEventListener('DOMContentLoaded',()=>{
+    const M={ipad10:['iPad (10th gen)',1180,820],air13:['iPad Air 13"',1366,1024],pro11:['iPad Pro 11"',1210,834],pro13:['iPad Pro 13"',1376,1032],mini:['iPad mini',1133,744]};
+    let m=localStorage.getItem('lhIpad');if(!M[m])m='ipad10';let bars=localStorage.getItem('lhIpadBars')!=='0';
+    const app=document.getElementById('app');if(app)app.style.display='none';
+    const w=document.createElement('div');w.id='ipadWrap';w.innerHTML=`<style>
+      #ipadWrap{position:fixed;inset:0;z-index:99999;background:#1b1d22;display:flex;flex-direction:column;align-items:center;font:15px system-ui,sans-serif;color:#ddd}
+      #ipadBar{display:flex;gap:10px;align-items:center;padding:8px 12px;flex:none}
+      #ipadBar select,#ipadBar button,#ipadBar label{font:inherit;background:#2c3038;color:#eee;border:1px solid #555;border-radius:8px;padding:5px 10px;cursor:pointer}
+      #ipadStage{flex:1;width:100%;position:relative;overflow:hidden}
+      #ipadBody{position:absolute;left:50%;top:50%;transform-origin:0 0;background:#0c0c0e;border-radius:46px;padding:30px;box-shadow:0 0 0 3px #3a3d44,0 20px 60px #000a}
+      #ipadScreen{position:relative;border-radius:18px;overflow:hidden;background:#000}
+      #ipadBars{background:#f2f2f4;color:#222;font:600 13px system-ui;display:flex;align-items:center;justify-content:center;gap:8px;border-bottom:1px solid #ccc}
+      #ipadBars span{background:#e3e3e8;border-radius:9px;padding:6px 60px;font-weight:500;color:#555}
+      #ipadFrame{border:0;display:block;background:#000}
+      #ipadCam{position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#26282e}
+    </style>
+    <div id="ipadBar"><b>iPad view</b><select id="ipadModel"></select><label><input type="checkbox" id="ipadBarsCk"> Safari toolbar</label><span id="ipadSize"></span><button id="ipadReload">Restart game</button><button id="ipadExit">Exit iPad view</button></div>
+    <div id="ipadStage"><div id="ipadBody"><div id="ipadCam"></div><div id="ipadScreen"><div id="ipadBars"><span>claude.ai</span></div><iframe id="ipadFrame" name="ipadframe"></iframe></div></div></div>`;
+    document.body.appendChild(w);
+    const sel=w.querySelector('#ipadModel');for(const k in M){const o=document.createElement('option');o.value=k;o.textContent=`${M[k][0]} · ${M[k][1]}×${M[k][2]}`;sel.appendChild(o)}sel.value=m;
+    const ck=w.querySelector('#ipadBarsCk');ck.checked=bars;
+    const fr=w.querySelector('#ipadFrame'),body=w.querySelector('#ipadBody'),st=w.querySelector('#ipadStage'),bb=w.querySelector('#ipadBars');
+    const BAR=74;  // iPadOS Safari status bar + tab/address bar, landscape (approximate)
+    function lay(){const [,W,H]=M[m];bb.style.display=bars?'flex':'none';bb.style.height=BAR+'px';bb.style.width=W+'px';
+      fr.style.width=W+'px';fr.style.height=(H-(bars?BAR:0))+'px';
+      const bw=W+60,bh=H+60,k=Math.min((st.clientWidth-30)/bw,(st.clientHeight-30)/bh,1);body.style.transform=`scale(${k}) translate(-50%,-50%)`;
+      w.querySelector('#ipadSize').textContent=`game area ${W}×${H-(bars?BAR:0)} · shown at ${Math.round(k*100)}%`}
+    sel.onchange=()=>{m=sel.value;localStorage.setItem('lhIpad',m);lay()};
+    ck.onchange=()=>{bars=ck.checked;localStorage.setItem('lhIpadBars',bars?'1':'0');lay()};
+    w.querySelector('#ipadReload').onclick=()=>{fr.src='index.html?f='+Date.now()};
+    w.querySelector('#ipadExit').onclick=()=>{localStorage.removeItem('lhIpad');location.reload()};
+    addEventListener('resize',lay);lay();fr.src='index.html';
+  });
+}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lighthouse">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Lighthouse restage (gray-box)</title>
+<meta name="claude:search" content="A gray-box test of a restaged point-and-click puzzle at the foot of a lighthouse: plain gray shapes for the scenery, with the character walking to marked spots, lines shown over speakers heads, press-and-hold hotspot dots and a slim floating item bar. The player drags satchel items onto the scene to bait a gull and haul an oil can up to the keeper window.">
+
+<style>
+@font-face{font-family:"Cabin Condensed";src:url(fonts/CabinCondensed-500.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Cabin Condensed";src:url(fonts/CabinCondensed-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-500.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Fraunces";src:url(fonts/Fraunces-800.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Bree Serif";src:url(fonts/BreeSerif-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Bree Serif";src:url(fonts/BreeSerif-400.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Young Serif";src:url(fonts/YoungSerif-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Young Serif";src:url(fonts/YoungSerif-400.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Balsamiq Sans";src:url(fonts/BalsamiqSans-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Balsamiq Sans";src:url(fonts/BalsamiqSans-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Grandstander";src:url(fonts/Grandstander-500.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Grandstander";src:url(fonts/Grandstander-800.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Itim";src:url(fonts/Itim-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Itim";src:url(fonts/Itim-400.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Short Stack";src:url(fonts/ShortStack-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Short Stack";src:url(fonts/ShortStack-400.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Andika";src:url(fonts/Andika-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Andika";src:url(fonts/Andika-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/AtkinsonHyperlegible-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/AtkinsonHyperlegible-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Shantell Sans";src:url(fonts/ShantellSans.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Shantell Sans";src:url(fonts/ShantellSans.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:Ultra;src:url(fonts/Ultra.woff2) format("woff2");font-display:block}
+:root{--gf:"Cabin Condensed"}
+/* text: speech bubbles over the speaker, caption box for narration; long lines page, never scroll */
+#say{position:absolute;z-index:6;display:none;background:#fbf4e4;color:#2a1f17;border:3px solid #2a1d12;border-radius:18px;
+  padding:10px 16px 12px;font-size:clamp(17px,2.15vw,25px);line-height:1.25;box-shadow:0 5px 14px #0006;cursor:pointer;max-width:min(46%,480px)}
+#say.on{display:block}
+#say.cap{border:0;border-radius:3px;max-width:none;box-sizing:border-box;padding:16px 60px 14px 44px;color:#3a2614;text-align:center;
+  background:linear-gradient(180deg,#e9d3a0 0,#f6e7bf 12%,#f3e0b0 50%,#f6e7bf 88%,#dcc08a 100%);
+  box-shadow:0 6px 16px #0005, inset 0 0 22px #b8904f66;font-size:clamp(17px,2vw,23px)}
+#say.cap::before,#say.cap::after{content:"";display:block !important;position:absolute;top:-10px;bottom:-10px;height:auto;width:22px;border:0;border-radius:11px;
+  background:linear-gradient(90deg,#7a4e26,#c89a5e 40%,#e2bd80 55%,#8a5a2e);box-shadow:0 3px 6px #0006;transform:none}
+#say.cap::before{left:-8px}#say.cap::after{right:-8px;left:auto}
+#say.cap small{display:block;margin-top:6px;font-size:.72em;color:#6b4a2a}
+#sayX{display:none;position:absolute;top:4px;right:22px;width:34px;height:34px;border:0;background:none;color:#6b4226;font-size:22px;font-weight:700;cursor:pointer}
+#say.cap #sayX{display:block}
+#say b{color:#6b2d16}
+#say .eric{background:#ffe08a;padding:0 3px;border-radius:3px;font-size:.82em}
+#say .tier{display:block;font-size:.72em;color:#7a5a3a;margin-bottom:2px}
+#sayN{font-size:.75em;color:#8a6a46;text-align:right;margin-top:2px;height:1.1em}
+#say::after{content:"";position:absolute;width:20px;height:20px;background:inherit;border:inherit;border-width:0 3px 3px 0;border-radius:0 0 4px 0;display:none}
+#say.tD::after{display:block;left:var(--tx,50%);bottom:-12px;transform:translateX(-50%) rotate(45deg)}
+#say.tR::after{display:block;right:-12px;top:var(--ty,50%);transform:translateY(-50%) rotate(-45deg)}
+#say.pop{animation:sayPop .18s ease-out}@keyframes sayPop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+html,body,.btn,.lbl,#more{font-family:var(--gf),Georgia,serif !important}
+#msgT b,#win h2,#zoom h2{font-weight:700;color:#6b2d16}
+/* tablet first: bigger touch targets and text */
+@media (min-height:600px) and (min-width:900px){
+  #msg{height:96px;font-size:21px;line-height:1.32;padding:8px 40px 8px 14px}
+  .it{width:84px;height:84px}.btn{height:60px;min-width:60px;font-size:19px;border-radius:30px}
+  #face{width:150px;height:150px}#status{font-size:17px}
+  .lbl{font-size:20px}
+  #zoom .card{width:min(560px,90vw)}#zoom .card img{height:min(300px,40vh)}#zoom p{font-size:20px}#zoom .btn{min-width:110px}
+}
+/* Same puzzle logic as the gray-box version; scene, items, Terry and Wren now use the locked Daylight 2 art.
+   Wren reacts to every response with a body pose in the scene and a face portrait by the message. */
+:root{--amber:#f2c46b;--ink:#f6efe2;--paper:#f3ead7;--paperInk:#2a1f17}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1c2a3a;color:var(--ink);overflow:hidden;
+  font:16px/1.4 "Shantell Sans","Comic Sans MS",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;background:#3f7fc4}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.hs{cursor:pointer}
+.hs .hit{fill:transparent}
+
+.lbl{font:700 17px "Shantell Sans",sans-serif;fill:#fff;paint-order:stroke;stroke:#000a;stroke-width:4px;pointer-events:none}
+.nolbl .lbl{display:none}
+.anim{transition:transform 1.4s ease-in-out}
+#terry{transition:transform 1.6s cubic-bezier(.4,-0.2,.4,1.1)}
+#terryHop.land{animation:land .35s ease-out}@keyframes land{0%{transform:scale(1.06,.9)}60%{transform:scale(.97,1.04)}100%{transform:none}}
+#terryHop{transform-origin:0 0}
+#terryHop.flap{animation:flap .6s ease-out}@keyframes flap{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-18px) rotate(-8deg) scaleY(1.08)}40%{transform:translateY(-10px) rotate(7deg) scaleY(.92)}60%{transform:translateY(-14px) rotate(-5deg)}80%{transform:translateY(-3px) rotate(2deg)}}
+#squawk{display:none}@keyframes sq{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.fade{transition:opacity .6s}
+.rope{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rope .o{stroke:#3a2614;stroke-width:6.5}.rope .i{stroke:#d6b06c;stroke-width:3.5}
+#wren{transition:opacity .15s}
+#wrenG.pop{animation:pop .28s ease-out}
+@keyframes pop{0%{transform:translateY(0)}40%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+#face{position:absolute;left:10px;bottom:10px;width:118px;height:118px;border-radius:14px;border:3px solid #8a6a46;
+  background:#e9dcc0 radial-gradient(circle at 50% 30%,#f6ecd6,#d9c7a2);overflow:hidden;box-shadow:0 4px 12px #0007;pointer-events:none}
+#face img{position:absolute;left:50%;bottom:-4px;width:112%;transform:translateX(-50%)}
+#face.pop{animation:pop .28s ease-out}
+#msgWrap{flex:1;position:relative;align-self:stretch;display:flex}
+#msg{flex:1;position:relative;background:var(--paper);color:var(--paperInk);border:2px solid #8a6a46;border-radius:10px;
+  padding:6px 36px 6px 12px;font-size:16px;line-height:1.3;height:68px;overflow-y:scroll;visibility:hidden;scrollbar-width:auto;scrollbar-color:#8a6a46 #e6dcc6}
+#msg.on{visibility:visible}
+#msg::-webkit-scrollbar{width:12px}#msg::-webkit-scrollbar-track{background:#e6dcc6;border-radius:6px}#msg::-webkit-scrollbar-thumb{background:#8a6a46;border-radius:6px;border:2px solid #e6dcc6}
+#more{position:absolute;right:20px;bottom:6px;font:600 13px "Shantell Sans",sans-serif;color:#fff;background:#8a6a46;border-radius:8px;padding:1px 7px;display:none;pointer-events:none}
+#more.on{display:block}
+#msg b{color:#7a3e14}
+#msg .eric{background:#ffe08a;padding:0 3px;border-radius:3px;font-size:.85em}
+#msg .tier{display:block;font-size:13px;color:#7a5a3a;margin-bottom:2px}
+#msgX{position:sticky;float:right;margin-right:-30px;top:0;width:34px;height:34px;border:0;background:none;font-size:22px;color:#7a5a3a;cursor:pointer}
+#bar{position:relative;display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(#4a3020,#2e1e14);border-top:3px solid #1c120b}
+#items{flex:none;max-width:calc(100% - 540px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.it{flex:none;width:68px;height:68px;border-radius:10px;border:2px solid #8a6a46;background:#5a3a24 radial-gradient(circle at 50% 35%,#7a5236,#4a2e1c);
+  display:grid;place-items:center;cursor:pointer;position:relative;padding:3px}
+.it{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.it img{width:80%;height:80%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.it.sel{border-color:var(--amber);box-shadow:0 0 0 3px #f2c46b66,0 0 14px #f2c46b;transform:translateY(-3px)}
+#status{flex:none;max-width:12ch;font-size:15px;color:var(--amber);line-height:1.2}
+.btn{flex:none;min-width:48px;height:48px;padding:0 12px;border-radius:24px;border:2px solid #8a6a46;background:#2a1b11;color:var(--ink);
+  font:16px "Shantell Sans","Comic Sans MS",sans-serif;cursor:pointer}
+.btn:focus-visible,.it:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#win{position:absolute;inset:0;display:none;place-items:center;background:#0009}
+#win.on{display:grid}
+#stamp{position:absolute;z-index:7;display:none;pointer-events:none;font:900 clamp(40px,7vw,84px)/1 var(--gf),serif;color:#c8231e;
+  border:6px solid #c8231e;border-radius:10px;padding:4px 18px;letter-spacing:.04em;background:#fff3;transform:translate(-50%,-50%) rotate(-14deg);opacity:1;text-shadow:0 0 1px #c8231e}
+#stamp.on{display:block;animation:stampIn 2.4s ease-out forwards}
+@keyframes stampIn{0%{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}12%{transform:translate(-50%,-50%) rotate(-14deg) scale(.92);opacity:.95}18%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+#pennant{transform-box:fill-box;transform-origin:0 50%;animation:flutter 1.6s ease-in-out infinite}@keyframes flutter{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(5deg) scaleX(.9)}}
+.spl{opacity:0;transition:opacity .25s}
+.spl.go{animation:splash 1.5s ease-out}
+@keyframes splash{0%{opacity:0;transform:translateY(14px) scale(.3,.2)}18%{opacity:1;transform:translateY(0) scale(.9,1)}55%{opacity:1;transform:translateY(-6px) scale(1.05,1.1)}100%{opacity:0;transform:translateY(-14px) scale(1.15,1.15)}}
+#dangle{transform-origin:694px 166px;animation:swing 3.2s ease-in-out infinite}@keyframes swing{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+#basket.settle{animation:settle .7s ease-out}@keyframes settle{0%{transform:translateY(0)}35%{transform:translateY(-14px)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#dangle{animation:none}}
+#bloomFlag{animation:bflap .5s ease-in-out infinite alternate}@keyframes bflap{from{transform:skewY(-3deg) scaleX(1)}to{transform:skewY(4deg) scaleX(.9)}}
+
+.pOut{fill:#000;stroke:none;pointer-events:none;display:none}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}.sway:nth-child(2n){animation-duration:2.7s;animation-delay:-1s}@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.cloud{}
+
+#zoom{position:absolute;inset:0;display:none;place-items:center;background:#0008;z-index:20}
+#zoom.on{display:grid}
+#zoom .card{background:var(--paper);color:var(--paperInk);border:3px solid #8a6a46;border-radius:14px;padding:16px 22px;text-align:center;box-sizing:border-box;width:min(460px,92vw);max-width:none;overflow:hidden}
+#zImg{border-radius:10px}
+#zoom .card img{display:block;margin:0 auto;height:min(220px,38vh);width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}
+#zoom h2{margin:4px 0;font-size:clamp(22px,3.4vw,30px);line-height:1.05}
+#zoom p{overflow-wrap:break-word;margin:4px 0 10px;font-size:clamp(15px,2.2vw,18px)}
+#zoom .zb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#zoom .btn{background:#6b4226}#zoom .btn.ghost{background:#8a7a66}
+#win .card{background:var(--paper);color:var(--paperInk);border:3px solid #8a6a46;border-radius:14px;padding:20px 26px;text-align:center;max-width:min(440px,90%)}
+#win .card img{height:150px}
+#win h2{margin:0 0 6px;font-size:clamp(26px,4vw,36px);line-height:1.05}
+#win p{margin:6px 0}
+#win .btn{background:#6b4226;margin-top:10px}
+#rot{position:fixed;inset:0;display:none;place-items:center;background:#1c2a3a;text-align:center;padding:30px;z-index:9}
+@media (orientation:portrait) and (max-width:900px){#rot.show{display:grid}}
+@media (max-height:420px){#msg{height:62px;font-size:15.5px;line-height:1.3}.it{width:56px;height:56px}.btn{height:44px}#status{font-size:13px}#face{width:84px;height:84px}#win .card{padding:10px 18px}#win .card img{height:70px}#win h2{font-size:24px}#win p{margin:2px 0}}
+.it{touch-action:none}
+#bagBtn{background:#6b4426 radial-gradient(circle at 50% 35%,#8a5c34,#4a2e1c);border-color:#c79a5a;overflow:visible}
+#bagN{position:absolute;right:-6px;top:-6px;box-sizing:border-box;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:#c0392b;color:#fff;font:bold 14px/1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;border:2px solid #2a1a0e}
+#bagN:empty{display:none}
+#bag{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:flex-start;z-index:7;background:#0006;padding:0 0 10px 10px}
+#bag.on{display:flex}
+#bag .panel{width:min(700px,calc(100% - 470px));min-width:420px;background:none;border:34px solid transparent;border-image:url(sprites/ui_panel.png) 44 fill stretch;border-radius:0;padding:0 4px 4px;box-shadow:0 8px 30px #000a;color:#f4e6c8;font-family:var(--gf),sans-serif}
+#bag .bh{display:flex;align-items:center;gap:12px;margin-bottom:10px}#bag .bh b{font-size:24px}#bag .bh span{flex:1;font-size:15px;opacity:.85;line-height:1.25}
+#bagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+#bagGrid .it{width:auto;height:112px}
+#bagGrid .it .nm{position:absolute;left:0;right:0;bottom:3px;font-size:13px;text-align:center;color:#f4e6c8;text-shadow:0 1px 2px #000;pointer-events:none;line-height:1.1;padding:0 4px}
+#bagGrid .it img{height:66%}
+#items.many .it{width:66px;height:66px}
+.it.src{opacity:.35}
+.it.over{border-color:var(--amber);box-shadow:0 0 0 3px #f2c46b88,0 0 16px #f2c46b;transform:scale(1.08)}
+.hs.over .hit{fill:rgba(242,196,107,.25);stroke:#f2c46b;stroke-width:3;stroke-dasharray:8 5}
+.scen:active .hit,.scen.over .hit{fill:transparent;stroke:none}
+#ghost{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;z-index:60;display:none;
+  filter:drop-shadow(0 6px 8px #000a);transition:none}
+#ghost img{width:100%;height:100%;object-fit:contain}
+#ghost.fly{transition:transform .35s ease-in,opacity .35s}
+#tip{position:fixed;left:0;top:0;pointer-events:none;z-index:61;display:none;transform:translate(-50%,-150%);
+  background:#2a1b11ee;color:var(--amber);border:1px solid #8a6a46;border-radius:8px;padding:3px 10px;font-size:15px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.anim,#terry,.fade{transition:none}#wrenG.pop,#face.pop{animation:none}}
+
+/* ---- gray-box restage (Dec 9): plain shapes; characters and props keep their sprites ---- */
+#stage{background:linear-gradient(#2c1c12,#1c120b)}
+.gnd{fill:#b9bdb3}.twr{fill:#e4e4e4;stroke:#444;stroke-width:3}
+.dr{fill:#a9a9a9;stroke:none}.drl{font:600 12px var(--gf),sans-serif;fill:#666;pointer-events:none}
+.fg path,.fg rect{fill:#353535}.fg .fgl{fill:#bbb}
+/* lines over heads: coloured text, no box */
+#say.ovh{background:none;border:0;box-shadow:none;padding:0;max-width:min(380px,44%);text-align:center;font-weight:700;
+  color:#ffe27a;text-shadow:0 0 3px #000,0 0 3px #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000;font-size:clamp(18px,2.1vw,24px);line-height:1.2}
+#say.ovh.od{color:#ffb3c7}
+#say.ovh::after{display:none !important}
+#say.ovh #sayN{color:#fff;font-size:14px}
+/* hotspot reveal + tap flash */
+#dots circle{fill:#fff;stroke:#222;stroke-width:3;animation:dotp 1s ease-in-out infinite}
+@keyframes dotp{50%{r:10px}}
+
+/* slim bar: floats over the scene, bottom right; extras in the gear menu */
+#app{grid-template-rows:minmax(0,1fr)}
+#bar{position:absolute;z-index:9;right:8px;bottom:8px;left:auto;background:#0007;border:0;border-radius:16px;padding:6px;gap:6px}
+body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100% - 70px)}body.side #items{flex-direction:column;max-width:none;max-height:calc(100vh - 260px);overflow-y:auto;overflow-x:hidden}
+#bar .it{width:78px;height:78px}#bar .it img{width:86%;height:86%}#bar #hint{height:64px;min-width:64px}
+#bagGrid .it,#bar .it:not(#bagBtn){background:none!important;border:14px solid transparent!important;border-image:url(sprites/ui_panel.png) 44 fill stretch!important;border-radius:0!important;padding:0!important}
+#bar #bagBtn{background:none!important;border:0!important}
+#bar .it:not(#bagBtn){border-width:9px!important}#bar .it img{width:100%!important;height:100%!important}
+#bagGrid{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))!important;gap:14px}#bagGrid .it{height:146px!important}#bagGrid .it img{height:70%!important;width:86%}#bagGrid .it .nm{font-size:15px}
+#items{max-width:min(52vw,520px)}
+#status{display:none}
+#gearBtn{position:absolute;right:10px;top:10px;z-index:8;width:48px;height:48px;border-radius:12px;border:0;background:#0007;color:#fff;font-size:24px;cursor:pointer}
+#gearMenu{position:absolute;right:10px;top:64px;z-index:12;display:none;flex-direction:column;gap:6px;background:#000b;padding:8px;border-radius:12px}
+#gearMenu.on{display:flex}
+#face{bottom:10px;left:10px}
+#marks text{font:700 14px sans-serif;fill:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" class="nolbl">
+    <svg id="scene" viewBox="-160 -200 1390 927" preserveAspectRatio="xMidYMid slice" aria-label="Lighthouse base scene">
+
+      <image href="sprites/bg_wide.jpg" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/>
+      <mask id="seaM" maskUnits="userSpaceOnUse" x="-560.4" y="-259.7" width="2189.5" height="1186.4"><image href="sprites/sea_mask.png" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/></mask>
+      <g id="sea" mask="url(#seaM)" pointer-events="none"></g>
+      <clipPath id="skyClip" clip-rule="evenodd"><path clip-rule="evenodd" d="M-600 -280 H1240 V200 H-600 Z M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z M60.5 -100 H67 L70 -40 L71 300 H53 L57 -40 Z M59 -104 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z M66.5 -99.5 L92 -100 L101 -93 L125 -85 L104 -76 L80 -77 L66.5 -80 Z M-48 68 H172 V92 H-48 Z M196 80 H284 V152 H196 Z"/></clipPath>
+      <g id="scenHits">
+      <g class="hs scen" data-spot="sky"><path class="hit" d="M-600 -280 H1680 V180 H-600 Z"/><text class="lbl" x="700" y="-150" text-anchor="middle">Sky</text></g>
+      <g class="hs scen" data-spot="sea"><path class="hit" d="M-600 180 H1240 V260 H-600 Z"/><text class="lbl" x="620" y="215" text-anchor="middle">Sea</text></g>
+      <g class="hs scen" data-spot="grass"><path class="hit" d="M-600 260 H1680 V940 H-600 Z"/><text class="lbl" x="600" y="560" text-anchor="middle">Grass</text></g>
+      <g class="hs scen" data-spot="tower"><path class="hit" d="M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z"/><text class="lbl" x="420" y="-140" text-anchor="middle">Lighthouse</text></g>
+      </g>
+      <g id="clouds" class="hs" data-spot="clouds" clip-path="url(#skyClip)"><image class="cloud" href="sprites/cloud1.png" x="-849" y="-170" width="170" height="60" style="--d:2640px;animation-duration:110s;animation-delay:-70s"/><image class="cloud" href="sprites/cloud2.png" x="-849" y="-80" width="150" height="50" style="--d:2640px;animation-duration:96s;animation-delay:-30s"/><image class="cloud" href="sprites/cloud5.png" x="-849" y="-130" width="180" height="58" style="--d:2640px;animation-duration:130s;animation-delay:-95s"/><image class="cloud" href="sprites/cloud6.png" x="-849" y="-30" width="130" height="44" style="--d:2640px;animation-duration:100s;animation-delay:-60s"/><image class="cloud" href="sprites/cloud0.png" x="-849" y="-150" width="200" height="72" style="--d:2640px;animation-duration:103s;animation-delay:-16s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-60" width="140" height="37" style="--d:2540px;animation-duration:93s;animation-delay:-18s"/><image class="cloud" href="sprites/cloud4.png" x="-747" y="0" width="120" height="42" style="--d:2540px;animation-duration:87s;animation-delay:-40s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-110" width="140" height="37" style="--d:2540px;animation-duration:120s;animation-delay:-48s"/></g>
+      <clipPath id="splClip"><path clip-rule="evenodd" d="M-200 -220 H1240 V318 H1100 L1088 322 L1070 324 L1060 330 H120 L60 330 L40 320 L0 326 L-20 328 L-20 266 L-102 266 L-102 331 L-120 345 L-150 372 L-175 395 L-200 405 Z M45 -130 H80 V318 H45 Z"/></clipPath>
+      <g id="splashes" pointer-events="none" clip-path="url(#splClip)"><image class="spl" data-x="-178" data-y="390" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="-80" data-y="360" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="20" data-y="334" href="" x="0" y="0" width="0" height="0"/></g>
+      <clipPath id="odClip"><rect x="308" y="71" width="76" height="80"/></clipPath>
+      <g id="odessaR" style="display:none" pointer-events="none" clip-path="url(#odClip)"><rect x="308" y="71" width="76" height="80" fill="#1d1713"/><image id="odImg" href="" x="0" y="0" width="10" height="10"/></g>
+      <image id="winEmpty" href="sprites/win_empty.png" x="308.3" y="68.8" width="84.2" height="89.6" style="display:none" pointer-events="none"/>
+      <g class="hs" data-spot="odessa"><path class="hit" d="M302 64 H390 V156 H302 Z"/><text class="lbl" x="400" y="60" text-anchor="start">Odessa</text></g>
+      <g class="hs" data-spot="pulley"><path class="hit" d="M186 96 H284 V152 H186 Z"/><text class="lbl" x="178" y="100" text-anchor="end">1 Pulley</text></g>
+      <g id="rig" pointer-events="none"><path id="pennant" d="M71 -98 Q95 -104 121 -92 Q95 -86 71 -80 Z" fill="none" stroke="none"/></g>
+      <g class="hs" data-spot="perch"><path class="hit" d="M-44 70 H170 V96 H-44 Z M122 6 H180 V72 H122 Z M48 -112 H76 V392 H48 Z"/><text class="lbl" x="-20" y="60" text-anchor="start">2 Signal mast</text></g>
+      <image id="loot" href="" x="-60" y="380" width="30" height="28" style="display:none" pointer-events="none"/>
+      <g class="hs scen" data-spot="rocks"><path class="hit" d="M-600 300 H20 V940 H-600 Z M1240 300 H1680 V940 H1240 Z"/><text class="lbl" x="-90" y="320" text-anchor="middle">Rocks</text></g>
+      <g class="hs" data-spot="flags"><g id="flagHoist"></g><rect class="hit" id="flagHit" x="-54" y="84" width="30" height="40"/></g>
+      <g id="h_bloom" class="hs" data-spot="bloomers" style="display:none"><g id="bloomFlag" style="transform-origin:66px -66px"><g transform="translate(96 -52) rotate(-90)"><image href="sprites/u_clean.png" x="-20" y="-27" width="40" height="55"/><image href="sprites/i_peg.png" x="6" y="-29" width="6" height="10"/></g></g><path class="hit" d="M66 -74 H130 V-30 H66 Z"/><text class="lbl" x="138" y="-46">Bloomers</text></g>
+      <g id="bloomFly" style="display:none" pointer-events="none"><image href="sprites/u_clean.png" x="-20" y="-27" width="40" height="55"/><image href="sprites/i_peg.png" x="6" y="-29" width="6" height="10"/></g>
+      <g id="paintOut" pointer-events="none">
+        <path class="pOut" data-k="door" d="M304 361 V250 Q304 238 318 234 Q354 226 390 234 Q403 238 403 250 V361 Z"/>
+        <rect class="pOut" data-k="notice" x="315" y="186" width="70" height="34" rx="2"/>
+        <path class="pOut" data-k="odessa" d="M298 64 H397 V155 H400 V168 H296 V155 H298 Z"/>
+        <g class="pOut" data-k="bell"><rect x="-91" y="275" width="63" height="13" rx="3"/><path d="M-88 287 H-78 L-84 348 H-100 Z M-44 287 H-33 L-22 348 H-37 Z M-70 292 Q-58 285 -47 292 L-44 316 L-40 321 H-76 L-73 316 Z"/><ellipse cx="-58" cy="323" rx="4" ry="5"/></g>
+        <path class="pOut" data-k="rockL" d="M80 464 C76 444 92 420 124 410 C154 398 188 391 220 392 C254 394 282 406 290 428 C296 450 288 466 270 472 L104 474 C90 472 82 470 80 464 Z"/>
+        <path class="pOut" data-k="pots" d="M941 300 Q943 290 952 288 Q952 262 990 260 Q1028 262 1031 284 Q1048 288 1052 300 L1054 318 Q1076 318 1080 330 L1081 350 H970 V314 H941 Z"/>
+        <path class="pOut" data-k="fgpot" d="M976 650 L984 620 L1000 590 L1012 572 L1060 558 L1070 520 L1088 494 L1124 484 L1290 484 L1330 492 L1346 520 L1342 590 L1300 596 L1262 602 L1262 660 L1236 690 L1180 692 L1132 688 L1040 670 L990 664 Z"/>
+        <path class="pOut" data-k="barrel" d="M208 290 Q232 282 257 290 L259 346 Q232 354 207 346 Z"/>
+        <path class="pOut" data-k="sign" d="M1076 236 H1150 L1164 247 L1150 261 H1111 V352 H1095 V261 H1076 Z"/>
+        <path class="pOut" data-k="bench" d="M665 298 H773 V313 H762 V333 H743 V313 H692 V333 H672 V313 H665 Z"/>
+        <path class="pOut" data-k="boat" d="M785 330 Q790 300 812 284 Q860 272 905 276 L903 262 L913 262 L914 282 Q935 288 940 300 L938 332 L884 344 L856 344 L800 336 Z"/>
+        <path class="pOut" data-k="barrow" d="M86 284 Q140 268 196 280 L184 318 L152 322 L146 346 L118 346 L112 322 L92 316 Z"/>
+        <g class="pOut" data-k="pulley"><circle cx="211.7" cy="132.5" r="18.5"/><rect x="205" y="88" width="14" height="27"/><rect x="197" y="82" width="84" height="8" rx="3"/><path d="M238 86 H247 L281 122 V131 H272 Z"/><rect x="271" y="82" width="10" height="49"/></g>
+      </g>
+      <g class="hs" data-spot="bell"><path class="hit" d="M-100 268 H-22 V354 H-100 Z"/><text class="lbl" x="-60" y="262" text-anchor="middle">Fog bell</text></g>
+      <g class="hs scen" data-spot="boats"><path class="hit" d="M795 167 H936 V207 H795 Z"/></g>
+      <g class="hs scen" data-spot="cottage"><path class="hit" d="M1134 139 H1240 V230 H1134 Z"/></g>
+      <g class="hs scen" data-spot="sign"><path class="hit" d="M1072 218 H1162 V264 H1072 Z"/></g>
+      <g class="hs scen" data-spot="boat"><path class="hit" d="M784 280 H940 V337 H784 Z"/></g>
+      <g class="hs scen" data-spot="pots"><path class="hit" d="M942 258 H1072 V348 H942 Z"/></g><g class="hs scen" data-spot="fgpot"><path class="hit" d="M976 650 L984 620 L1000 590 L1012 572 L1060 558 L1070 520 L1088 494 L1124 484 L1290 484 L1330 492 L1346 520 L1342 590 L1300 596 L1262 602 L1262 660 L1236 690 L1180 692 L1132 688 L1040 670 L990 664 Z"/></g>
+      <g class="hs scen" data-spot="bench"><path class="hit" d="M665 297 H772 V337 H665 Z"/></g>
+      <g class="hs scen" data-spot="barrel"><path class="hit" d="M208 290 Q232 282 257 290 L259 346 Q232 354 207 346 Z"/></g>
+      <g class="hs scen" data-spot="barrow"><path class="hit" d="M83 280 H196 V348 H83 Z"/></g>
+      <g class="hs scen" data-spot="boulder"><path class="hit" d="M-200 500 H230 V740 H-200 Z"/></g>
+      <g class="hs" data-spot="bridge"><path class="hit" d="M1084 300 H1240 V480 H1084 Z"/><text class="lbl" x="1150" y="292" text-anchor="middle">Bridge to town</text></g>
+      <g class="hs" data-spot="door"><path class="hit" d="M316 238 H389 V390 H316 Z"/><text class="lbl" x="352" y="232" text-anchor="middle">5 Door</text></g>
+      <g pointer-events="none" style="font:700 9.5px 'Cabin Condensed',sans-serif;fill:#3b2414;letter-spacing:.06em" text-anchor="middle"><text x="350" y="201">BRINDLE</text><text x="350" y="213">LIGHTHOUSE</text></g>
+      <g pointer-events="none" style="font:700 12px 'Cabin Condensed',sans-serif;fill:#3b2414;letter-spacing:.05em" text-anchor="middle"><text x="1114" y="252">TO TOWN</text></g>
+      <g class="hs" data-spot="notice"><path class="hit" d="M312 184 H386 V222 H312 Z"/><text class="lbl" x="300" y="205" text-anchor="end">Notice</text></g>
+      <g id="h_bucket" class="hs" data-spot="bucket"><image href="sprites/b_bucket.png" x="400" y="308" width="34" height="50"/><path class="hit" d="M400 314 H436 L434 360 H402 Z"/><text class="lbl" x="418" y="380" text-anchor="middle">Old bucket</text></g>
+      <g id="laundry">
+      <g class="hs sway" data-spot="socks"><image href="sprites/c_socks.png" x="560" y="231" width="25" height="43"/><path class="hit" d="M558 227 H587 V275 H558 Z"/></g>
+      <g class="hs sway" data-spot="line"><image id="undiesUp" href="sprites/u_clean.png" x="598" y="233" width="38" height="53"/><image id="bPegL" href="sprites/i_peg.png" x="604" y="230" width="5" height="9"/><image id="bPegR" href="sprites/i_peg.png" x="625" y="230" width="5" height="9"/><path class="hit" d="M596 228 H638 V288 H596 Z"/><text class="lbl" x="617" y="216" text-anchor="middle">6 Bloomers</text></g>
+      <g class="hs sway" data-spot="costume"><image href="sprites/c_costume.png" x="648" y="232" width="24" height="43"/><path class="hit" d="M646 228 H674 V277 H646 Z"/></g>
+      <g class="hs sway" data-spot="nightshirt"><image href="sprites/c_nightshirt.png" x="684" y="230" width="27" height="43"/><path class="hit" d="M682 226 H714 V276 H682 Z"/></g>
+      <g pointer-events="none"><image href="sprites/i_peg.png" x="563" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="577" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="651" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="665" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="687" y="227" width="5" height="9"/><image href="sprites/i_peg.png" x="704" y="227" width="5" height="9"/></g>
+      </g>
+      <g class="hs" data-spot="post"><path class="hit" d="M566 446 C570 410 600 400 640 402 C690 404 714 420 713 448 C712 466 590 470 566 462 Z M602 340 H678 V412 H602 Z"/><text class="lbl" x="640" y="486" text-anchor="middle">4 Terry</text></g>
+      <g class="hs" data-spot="rockL"><path class="hit" d="M82 440 C86 404 140 390 190 392 C250 394 292 414 292 446 C290 474 120 482 82 462 Z"/><text class="lbl" x="186" y="496" text-anchor="middle">Big rock</text></g>
+      <g id="rope" class="rope" pointer-events="none"><path class="o" d=""/><path class="i" d=""/><circle id="knot" cx="228" cy="244" r="4" fill="#d6b06c" stroke="#2a1d12" stroke-width="2" style="display:none"/><g id="ropeTip" style="display:none"><path d="M-2 4 l-3 9 M2 4 l1 10 M0 4 l-1 11" stroke="#c9a061" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="5.5" ry="6.5" fill="#e2bd78" stroke="#2a1d12" stroke-width="2"/><path d="M-4 -2 Q0 2 4 -2" fill="none" stroke="#2a1d12" stroke-width="1.2"/></g></g>
+      <g id="h_ropeend" class="hs" data-spot="ropeend" style="display:none"><path class="hit" d="M210 150 H246 L248 330 H212 Z"/><text class="lbl" x="252" y="250" text-anchor="start">Rope end</text></g>
+      <g id="h_haul" class="hs" data-spot="haul" style="display:none"><image href="sprites/i_peg.png" x="73" y="318" width="10" height="17"/><path class="hit" d="M60 250 H96 L96 340 H60 Z"/><text class="lbl" x="52" y="320" text-anchor="end">Hauling end</text></g>
+      <g class="hs" data-spot="basket">
+        <g id="basket"><image id="basketImg" href="sprites/b_bucket.png" x="203" y="218" width="50" height="72"/></g>
+        <path class="hit" d="M200 234 H256 L254 292 H202 Z"/>
+        <text class="lbl" id="bucketLbl" x="228" y="212" text-anchor="middle">3 Bucket</text>
+      </g>
+      <image id="tinRock" href="sprites/i_leftover.png" x="150" y="372" width="50" height="50" style="display:none" pointer-events="none"/>
+      <image id="rockT" href="sprites/rock_terry.png" x="565" y="398" width="150" height="64" pointer-events="none"/>
+      <g id="terry" style="transform:translate(640px,412px)" pointer-events="none"><g id="terryHop"><image id="terryImg" href="sprites/t_stand.png" x="-44" y="-77" width="88" height="77"/></g>
+        <text id="squawk" x="-30" y="-92" text-anchor="middle" style="font:400 22px Ultra,serif;fill:#fff;paint-order:stroke;stroke:#1a1a1a;stroke-width:5px;opacity:0">SQUAWK!</text></g>
+      <g id="doorOpen" style="display:none" pointer-events="none"><path d="M321 357 V255 Q354.5 242 388 255 V357 Z" fill="#1b130d"/><path d="M332 340 H386 M338 323 H388 M344 306 H388 M350 289 H388" stroke="#3b2b1e" stroke-width="3"/><image id="doorLeaf" href="sprites/door_leaf.png" x="321" y="247" width="67" height="110" preserveAspectRatio="none" style="transform-origin:321px 300px"/></g>
+      <g id="odFull" style="display:none" pointer-events="none"><image id="odFullImg" href="sprites/od_walk.png" x="0" y="0" width="10" height="10"/></g>
+      <g id="wrenG" class="hs" data-spot="wren"><image id="wren" href="sprites/w_idle.png"/>
+        <g id="pw" style="display:none" pointer-events="none"></g></g>
+      <g id="lobs" pointer-events="none">
+        <defs><pattern id="mesh" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0 H4.5 M0 0 V4.5" stroke="#1c140c" stroke-width=".9"/></pattern>
+          <filter id="toWhite"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+          <mask id="lobMask" maskUnits="userSpaceOnUse" x="900" y="450" width="400" height="300"><use href="#lobIn" filter="url(#toWhite)"/></mask></defs>
+        <clipPath id="lipClip"><path d="M-220 200 H10 L-40 397 L-60 399 L-80 403 L-100 406 L-120 412 L-140 425 L-160 440 L-220 470 Z"/></clipPath>
+        <g id="lobIn"></g>
+        <rect id="lobMesh" opacity=".7" x="900" y="450" width="400" height="300" fill="url(#mesh)" mask="url(#lobMask)"/>
+      </g>
+      <rect id="vigR" x="-200" y="-220" width="1440" height="960" fill="url(#vig)" pointer-events="none"/>
+      <defs><radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset=".62" stop-color="#1a0d05" stop-opacity="0"/><stop offset="1" stop-color="#1a0d05" stop-opacity=".35"/></radialGradient></defs>
+      <defs><filter id="glowY" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d1"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d2"/><feGaussianBlur in="d2" stdDeviation="2.6" result="d2b"/><feFlood flood-color="#ffe94a"/><feComposite in2="d1" operator="in" result="o1"/><feFlood flood-color="#ffe94a" flood-opacity=".85"/><feComposite in2="d2b" operator="in" result="o2"/><feMerge><feMergeNode in="o2"/><feMergeNode in="o1"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="glowC" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d1"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d2"/><feGaussianBlur in="d2" stdDeviation="2.6" result="d2b"/><feFlood flood-color="#3ff4ff"/><feComposite in2="d1" operator="in" result="o1"/><feFlood flood-color="#3ff4ff" flood-opacity=".85"/><feComposite in2="d2b" operator="in" result="o2"/><feMerge><feMergeNode in="o2"/><feMergeNode in="o1"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="ringY" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d1"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d2"/><feGaussianBlur in="d2" stdDeviation="2.6" result="d2b"/><feFlood flood-color="#ffe94a"/><feComposite in2="d1" operator="in" result="o1"/><feFlood flood-color="#ffe94a" flood-opacity=".85"/><feComposite in2="d2b" operator="in" result="o2"/><feMerge result="m"><feMergeNode in="o2"/><feMergeNode in="o1"/></feMerge><feComposite in="m" in2="SourceAlpha" operator="out"/></filter><filter id="ringC" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d1"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d2"/><feGaussianBlur in="d2" stdDeviation="2.6" result="d2b"/><feFlood flood-color="#3ff4ff"/><feComposite in2="d1" operator="in" result="o1"/><feFlood flood-color="#3ff4ff" flood-opacity=".85"/><feComposite in2="d2b" operator="in" result="o2"/><feMerge result="m"><feMergeNode in="o2"/><feMergeNode in="o1"/></feMerge><feComposite in="m" in2="SourceAlpha" operator="out"/></filter></defs>
+      <g id="dots" pointer-events="none"></g>
+
+
+      <g id="marks" pointer-events="none" style="display:none"></g>
+    </svg>
+    <div id="stamp">FINED!</div>
+    <button id="gearBtn" aria-label="Options">⚙</button><div id="gearMenu"></div>
+    <div id="say" role="status" aria-live="polite"><button id="sayX" aria-label="Close">✕</button><div id="sayT"></div><div id="sayN"></div></div>
+    <div id="face"><img id="faceImg" src="sprites/f_wry.png" alt=""></div>
+    <div id="bag"><div class="panel"><div class="bh"><b>Wren's satchel</b><span>Drag one thing onto another to combine. Drag it out of the satchel to use it.</span><button class="btn ghost" id="bagX" aria-label="Close the satchel">Close</button></div><div id="bagGrid"></div></div></div>
+    <div id="zoom"><div class="card"><img id="zImg" src="" alt=""><h2 id="zName"></h2><p id="zDesc"></p><div class="zb"><button class="btn" id="zOpen">Open it</button><button class="btn" id="zTake">Take one sardine</button><button class="btn ghost" id="zClose">Close</button></div></div></div>
+    <div id="win"><div class="card"><img src="sprites/w_triumph.png" alt=""><h2>Full oil can!</h2><p>Puzzle solved.</p><p id="stats"></p><button class="btn" id="again">Play again</button></div></div>
+  </div>
+  <div id="bar">
+    <button class="it" id="bagBtn" aria-label="Open Wren's satchel"><img src="sprites/ui_bag.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain"><span id="bagN"></span></button>
+    <div id="items"></div>
+    <div id="status"></div>
+    <div id="msgWrap" style="display:none"><div id="msg" role="status" aria-live="polite"><button id="msgX" aria-label="Close message">×</button><div id="msgT"></div></div><div id="more">more ▾</div></div>
+    <button class="btn" id="hint">Hint</button>
+    <button class="btn" id="fontBtn" aria-label="Try another font">Aa</button>
+    <button class="btn" id="lblBtn" aria-pressed="false">Labels</button>
+    <button class="btn" id="tieBtn" aria-label="Try another way to tie the rope">Tie</button>
+    <button class="btn" id="musBtn" aria-label="Music" style="display:none">♪</button>
+    <button class="btn" id="reset" aria-label="Start over">↺ New game</button>
+  </div>
+</div>
+<div id="ghost"></div><div id="tip"></div>
+<div id="rot"><div><p style="font-size:22px">Turn your device sideways to play.</p><button class="btn" id="rotOk">Play anyway</button></div></div>
+<script>
+{
+// ---------- art ----------
+const SP=n=>`sprites/${n}.png`;
+const WSZ={rdown:[263,290],racross:[265,448],rup:[239,494],embarrassed:[142,440],facepalm:[163,434],gross:[176,441],haul:[189,451],idle:[156,448],laugh:[186,443],reach:[161,444],shrug:[214,448],startled:[216,422],think:[135,447],triumph:[187,443],stare:[187,448],unimpressed:[155,448],really:[266,447],sigh:[147,425]};
+// restage: Wren walks between marks and is scaled by depth (feet y)
+const SPOTW={mbr:[1052,432],mb:[8,386],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
+const WH=y=>1.5*(96+(y-356)*0.43); // Wren height in scene units at feet y
+const FLIP={};const AX={rdown:.41,racross:.31,rup:.31}; // where her feet sit across each reach sprite
+const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'m2',socks:'m2',costume:'m2',nightshirt:'m2',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
+// keep reactions subtle: big poses/faces fall back to calmer ones
+const CALMB={gross:'idle'},CALMF={};
+let wrenAt='home',idleT=0,walking=null;
+// body/face reaction. Body: idle shrug think facepalm gross embarrassed startled laugh reach haul triumph.
+// Face: wry deadpan smug shocked disgust embarrassed think eyeroll wince laugh determined pleased.
+function react(r,hold){
+  if(!r)return;let [b,f]=r.split('/');b=CALMB[b]||b;f=CALMF[f]||f;
+  // reach: pick down / across / up from where the target is, relative to her
+  if(b==='reach'&&S&&S.faceY!=null&&SPOTW[wrenAt]){const fy=SPOTW[wrenAt][1],h=WH(fy);b=S.faceY<fy-h*.82?'rup':S.faceY>fy-h*.38?'rdown':'racross'}
+  if(b&&WSZ[b]&&!walking){const [w,h]=WSZ[b],[fx,fy]=SPOTW[wrenAt],WK=WH(fy)/448,W=w*WK,H=h*WK,lift=b==='startled'?24*WK*1.7:0;
+    const im=$('wren');im.setAttribute('href',SP('w_'+b));im.setAttribute('width',W);im.setAttribute('height',H);
+    im.setAttribute('x',fx-W*(AX[b]||.5));im.setAttribute('y',fy-H-lift);
+    if(FLIP[b]||(['reach','rdown','racross','rup','offer','triumph'].includes(b)&&S&&S.faceX!=null&&S.faceX<fx-8))im.setAttribute('transform',`translate(${2*fx} 0) scale(-1 1)`);else im.removeAttribute('transform');}
+  if(f)$('faceImg').src=SP('f_'+f);
+  clearTimeout(idleT);if(!hold)idleT=setTimeout(()=>{if(!S.busy&&!S.won)react('idle/wry')},4200);
+}
+
+// ---------- walking: go to the mark first, then act; a new tap during a walk redirects her from where she is ----------
+function depthSort(y){const W=$('wrenG'),T=$('terry'),par=W.parentNode,bk=document.querySelector('.hs[data-spot="basket"]');let ref=$('odFull');
+  if(S&&S.bucket==='set'&&y<348)ref=bk;else if(y<ROCK.base-6)ref=$('rockT');if(W.nextSibling!==ref)par.insertBefore(W,ref)}
+function placeWren(x,y,flip,bob){depthSort(y);const WK=WH(y)/448,[w,h]=WSZ.idle,W=w*WK,H=h*WK,im=$('wren');
+  im.setAttribute('href',SP('w_idle'));im.setAttribute('width',W);im.setAttribute('height',H);im.setAttribute('x',x-W/2);im.setAttribute('y',y-H-(bob||0));
+  if(flip)im.setAttribute('transform',`translate(${2*x} 0) scale(-1 1)`);else im.removeAttribute('transform')}
+// ---- puppet walks: side (mirrored for left/right), front (toward camera), back (away) ----
+// Pieces are cut from painted Wren art (sources ~778px tall), posed every frame by transforms.
+const PW_H=778,R=Math.PI/180,DEG=180/Math.PI;
+const PWS={ws_top:[270,414],ws_skirt:[270,215],ws_arm:[71,298],ws_arm_far:[71,298],ws_shin:[134,232],ws_shin_far:[134,232],
+ wf_top:[533,304],wf_skirt:[533,500],wf_armL:[77,270],wf_armR:[66,271],wf_legL:[69,205],wf_legR:[69,205],
+ wb_top:[533,304],wb_skirt:[533,500],wb_armL:[73,269],wb_armR:[80,272],wb_legL:[70,216],wb_legR:[71,216]};
+// side rig (numbers in source-art pixels)
+const SD={HIP:[287,375],KL:215,BODY_O:[115,5],ARM_O:[205,188],SH:[237,214],KS:[38,30],CUT:410,
+ SOLE:[[-24,196],[20,198],[66,196],[84,188]],GAP:[[266,335],[302,335],[306,400],[311,480],[313,600],[311,603],[263,600],[261,560],[264,470],[268,400]],
+ KEYS:[[0,24,2],[.125,16,17],[.25,2,9],[.375,-12,3],[.5,-21,17],[.625,-15,44],[.75,5,46],[.875,21,20]]};
+const SIDE_STRIDE=750;                       // source px travelled per full cycle (two steps)
+function cr(p0,p1,p2,p3,t){return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}
+function legK(u){u=((u%1)+1)%1;const K=SD.KEYS,n=K.length;let i=Math.floor(u*n);const t=u*n-i,g=j=>K[(j+n)%n];
+  return{th:cr(g(i-1)[1],g(i)[1],g(i+1)[1],g(i+2)[1],t),k:cr(g(i-1)[2],g(i)[2],g(i+1)[2],g(i+2)[2],t)}}
+function rotP([x,y],a){const c=Math.cos(a),s=Math.sin(a);return[x*c+y*s,-x*s+y*c]}
+function legPts(L){const a=L.th*R,sg=(L.th-L.k)*R,kn=rotP([0,SD.KL],a);return{kn,a,sg,sole:SD.SOLE.map(p=>{const q=rotP(p,sg);return[kn[0]+q[0],kn[1]+q[1]]})}}
+function sideRig(u){const N=legK(u),F=legK(u+.5),n=legPts(N),f=legPts(F);let low=-1e9;[...n.sole,...f.sole].forEach(p=>{if(p[1]>low)low=p[1]});
+  return{n,f,low,lean:(3.5+1.2*Math.sin(4*Math.PI*(u-.08)))*R,arm:-.65*legK(u-.04).th*R,coat:.035*Math.sin(4*Math.PI*(u-.15)),tw:3*Math.sin(2*Math.PI*u)}}
+// front/back rig
+const FBV={wf:{armL:[118,187],armR:[338,190],legL:[176,582],legR:[284,582],shL:[165,200],shR:[365,200],waist:300,cx:265,t:1},
+           wb:{armL:[133,185],armR:[325,183],legL:[178,570],legR:[268,570],shL:[175,198],shR:[355,198],waist:300,cx:268,t:-1}};
+function fbRig(u){const leg=p=>{p=((p%1)+1)%1;const z=Math.cos(2*Math.PI*p),l=p>.5?Math.pow(Math.sin(Math.PI*(p-.5)/.5),1.2):0,
+    heel=p>.36&&p<.5?Math.sin(Math.PI*(p-.36)/.14)*.35:0;return{z,l:Math.max(l,heel)}};
+  const L=leg(u),Rr=leg(u+.5);
+  return{L,R:Rr,bob:-8*(.5-.5*Math.cos(4*Math.PI*(u-.125))),sway:-7*Math.sin(2*Math.PI*(u-.03)),skirt:.035*Math.sin(2*Math.PI*(u-.16)),skirtRot:.025*(Rr.l-L.l),armL:-L.z,armR:-Rr.z}}
+// build the SVG pieces once
+const NS='http://www.w3.org/2000/svg';const PWE={};
+function mk(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e}
+function mkImg(name,x,y,par){const [w,h]=PWS[name];return mk('image',{href:'sprites/'+name+'.png',x,y,width:w,height:h},par)}
+function buildPW(){const root=$('pw');root.innerHTML='';
+  // side
+  const s=PWE.side=mk('g',{},root);const sR=mk('g',{},s),H=SD.HIP;
+  const farA=mk('g',{},mk('g',{},sR));const farAi=mkImg('ws_arm_far',SD.ARM_O[0]-SD.SH[0],SD.ARM_O[1]-SD.SH[1],farA);
+  const lin=mk('polygon',{fill:'#3b2016',points:SD.GAP.map(([x,y])=>(x-H[0])+','+(y-H[1])).join(' ')},sR);
+  const legs=['f','n'].map(w=>{const th=mk('rect',{x:-18,y:-14,width:36,height:SD.KL+30,rx:16,fill:w=='f'?'#4a2a1e':'#6e4232',stroke:'#1c0c08','stroke-width':3},sR);
+    const sh=mk('g',{},sR);mkImg(w=='f'?'ws_shin_far':'ws_shin',-SD.KS[0],-SD.KS[1],sh);return{th,sh}});
+  const body=mk('g',{},sR);const skirt=mk('g',{},body);mkImg('ws_skirt',SD.BODY_O[0]-H[0],0,skirt);mkImg('ws_top',SD.BODY_O[0]-H[0],SD.BODY_O[1]-H[1],body);
+  const nearA=mk('g',{},body);mkImg('ws_arm',SD.ARM_O[0]-SD.SH[0],SD.ARM_O[1]-SD.SH[1],nearA);
+  Object.assign(s,{sR,farA,farG:farA.parentNode,lin,legs,body,skirt,nearA});
+  // front / back
+  ['wf','wb'].forEach(p=>{const V=FBV[p],g=PWE[p]=mk('g',{},root),gR=mk('g',{},g);
+    const legs=['L','R'].map(sd=>{const lg=mk('g',{},gR);const [w]=PWS[p+'_leg'+sd];
+      mk('rect',{x:-w/2+6,y:-24,width:w-12,height:40,fill:'#603a2a'},lg);mkImg(p+'_leg'+sd,-w/2,0,lg);return lg});
+    const body=mk('g',{},gR),skirt=mk('g',{},body);mkImg(p+'_skirt',-V.cx,0,skirt);mkImg(p+'_top',0,0,body);
+    const arms=['L','R'].map(sd=>{const a=mk('g',{},body);const o=V['arm'+sd],sh=V['sh'+sd];mkImg(p+'_arm'+sd,o[0]-sh[0],o[1]-sh[1],a);return a});
+    Object.assign(g,{gR,legs,body,skirt,arms})})}
+function f2(v){return(+v).toFixed(3)}
+function pwShow(view){for(const k of['side','wf','wb'])if(PWE[k])PWE[k].style.display=k===view?'':'none'}
+// draw one frame of the walk: view = side|wf|wb, u = cycle phase, feet at scene (x,y), dir -1 mirrors the side view
+function pwPose(view,u,x,y,dir){if(!PWE.side)buildPW();pwShow(view);const k=WH(y)/PW_H;
+  if(view==='side'){const r=sideRig(u),s=PWE.side,H=SD.HIP,lean=-r.lean*DEG;
+    s.sR.setAttribute('transform',`translate(${f2(x)} ${f2(y)}) scale(${(k*dir).toFixed(5)} ${k.toFixed(5)}) translate(0 ${f2(-r.low)})`);
+    s.farG.setAttribute('transform',`rotate(${f2(lean)})`);
+    s.farA.setAttribute('transform',`translate(${f2(SD.SH[0]-H[0]-r.tw)} ${SD.SH[1]-H[1]}) rotate(${f2(r.arm*DEG)})`);
+    s.lin.setAttribute('transform',`rotate(${f2(lean)})`);
+    [[s.legs[0],r.f],[s.legs[1],r.n]].forEach(([L,P])=>{L.th.setAttribute('transform',`rotate(${f2(-P.a*DEG)})`);
+      L.sh.setAttribute('transform',`translate(${f2(P.kn[0])} ${f2(P.kn[1])}) rotate(${f2(-P.sg*DEG)})`)});
+    s.body.setAttribute('transform',`rotate(${f2(lean)})`);
+    s.skirt.setAttribute('transform',`translate(0 ${SD.BODY_O[1]-H[1]+SD.CUT}) matrix(1 0 ${r.coat.toFixed(4)} 1 0 0)`);
+    s.nearA.setAttribute('transform',`translate(${f2(SD.SH[0]-H[0]+r.tw)} ${SD.SH[1]-H[1]}) rotate(${f2(-r.arm*DEG)})`);return}
+  const V=FBV[view],g=PWE[view],r=fbRig(u),t=V.t;
+  g.gR.setAttribute('transform',`translate(${f2(x)} ${f2(y)}) scale(${k.toFixed(5)}) translate(${-V.cx} -786)`);
+  [[0,r.L,'legL'],[1,r.R,'legR']].forEach(([i,P,nm])=>{const o=V[nm],w=PWS[view+'_'+nm][0];
+    g.legs[i].setAttribute('transform',`translate(${f2(o[0]+w/2)} ${f2(o[1]+6*P.z*t-22*P.l)}) scale(${(1+.035*P.z*t).toFixed(4)} ${(1-.06*P.l).toFixed(4)})`)});
+  g.body.setAttribute('transform',`translate(${f2(V.cx+r.sway)} ${f2(V.waist+r.bob)}) rotate(${f2(r.sway*.003*DEG)}) translate(${-V.cx} ${-V.waist})`);
+  g.skirt.setAttribute('transform',`translate(${V.cx} ${V.waist}) rotate(${f2(r.skirtRot*DEG)}) matrix(1 0 ${r.skirt.toFixed(4)} 1 0 0)`);
+  [[0,r.armL,-1,'shL'],[1,r.armR,1,'shR']].forEach(([i,fw,dn,sh])=>{const p=V[sh];
+    g.arms[i].setAttribute('transform',`translate(${p[0]} ${p[1]}) rotate(${f2(dn*3.2*fw)}) scale(${(1+.03*fw*t).toFixed(4)} ${(1-.05*fw*fw).toFixed(4)})`)})}
+function puppet(on){$('wren').style.visibility=on?'hidden':'';$('pw').style.display=on?'':'none'}
+// walkable land (scene units, traced on the painted plate)
+// walkable land (scene units, traced on the painted plate). The bottom edge stays clear of the painted
+// foreground boulders and lobster pots, which would otherwise be drawn behind her (Eric, Dec 10: walk paths
+// must never break visual rules).
+const LAND=[[-40,420],[-30,392],[0,378],[60,376],[150,370],[300,366],[480,364],[540,368],[800,370],[960,372],[1075,385],[1078,440],[975,478],[930,560],[870,640],[300,640],[230,598],[20,520],[-30,490]];
+// props she must walk around, never through: the old painted rock, Terry's rock, the mast foot, the set bucket
+function obstacles(){const o=[{e:1,x:178,y:436,rx:118,ry:44},{e:1,x:640,y:440,rx:92,ry:30},{e:0,x0:30,y0:350,x1:94,y1:408}];
+  o.push({e:1,x:233,y:348,rx:30,ry:10});return o}// the rain barrel (the bucket sits on it)
+function inProp(x,y,pad){pad=pad||0;return obstacles().some(o=>o.e?((x-o.x)/(o.rx+pad))**2+((y-o.y)/(o.ry+pad*.5))**2<1:x>o.x0-pad&&x<o.x1+pad&&y>o.y0-pad&&y<o.y1+pad)}
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function inLand(x,y){return inPoly(x,y,LAND)&&!inProp(x,y)}
+function clearLine(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5);for(let i=1;i<n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;if(!inPoly(x,y,LAND)||inProp(x,y,4))return false}return true}
+// shortest path around props: a small visibility graph through points just outside each prop and inside each land corner
+function route(a,b){if(clearLine(a,b))return[a,b];
+  const N=[a,b],cx=LAND.reduce((s,p)=>s+p[0],0)/LAND.length,cy=LAND.reduce((s,p)=>s+p[1],0)/LAND.length;
+  obstacles().forEach(o=>{if(o.e){for(let i=0;i<12;i++){const t=i/12*2*Math.PI;N.push([o.x+(o.rx+20)*Math.cos(t),o.y+(o.ry+13)*Math.sin(t)])}}
+    else[[o.x0-16,o.y0-10],[o.x1+16,o.y0-10],[o.x0-16,o.y1+12],[o.x1+16,o.y1+12]].forEach(p=>N.push(p))});
+  LAND.forEach(([x,y])=>{const d=Math.hypot(cx-x,cy-y);N.push([x+(cx-x)/d*14,y+(cy-y)/d*14])});
+  const V=N.filter((p,i)=>i<2||(inPoly(p[0],p[1],LAND)&&!inProp(p[0],p[1],3)));
+  const dist=V.map(()=>1e9),prev=V.map(()=>-1),done=V.map(()=>false);dist[0]=0;
+  for(;;){let u=-1;V.forEach((_,i)=>{if(!done[i]&&(u<0||dist[i]<dist[u]))u=i});if(u<0||dist[u]>=1e9)break;done[u]=true;if(u===1)break;
+    V.forEach((p,i)=>{if(done[i])return;const c=dist[u]+Math.hypot(p[0]-V[u][0],p[1]-V[u][1]);if(c<dist[i]&&clearLine(V[u],p)){dist[i]=c;prev[i]=u}})}
+  if(prev[1]<0)return[a,b];const out=[];for(let i=1;i>=0;i=prev[i]){out.unshift(V[i]);if(i===0)break}return out}
+let freeN=0;
+function walkFree(cx,cy){const sc=$('scene'),p=sc.createSVGPoint();p.x=cx;p.y=cy;let {x,y}=p.matrixTransform(sc.getScreenCTM().inverse());
+  if(!inLand(x,y)){const [hx,hy]=SPOTW[wrenAt]||SPOTW.m1;let lo=0,hi=1;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(inLand(hx+(x-hx)*m,hy+(y-hy)*m))lo=m;else hi=m}x=hx+(x-hx)*lo;y=hy+(y-hy)*lo}
+  const m='free'+(++freeN);SPOTW[m]=[x,y];const old=wrenAt;walkTo(m,()=>{if(/^free/.test(old)&&old!==wrenAt)delete SPOTW[old]})}
+window.DBG={LAND,SPOTW,WH,pwPose,puppet,get wrenAt(){return wrenAt}};
+let pwU=0;
+// a new tap during a walk: stop where she is (no jump) and let the tap start a fresh walk from there
+function stopWalk(){if(!walking)return;const [x,y]=walking.cur,fl=walking.flip,m='free'+(++freeN);SPOTW[m]=[x,y];
+  const old=wrenAt;walking=null;S.walk=false;wrenAt=m;if(/^free/.test(old))delete SPOTW[old];puppet(false);placeWren(x,y,fl,0)}
+function walkTo(m,done){
+  if(!m||wrenAt===m||!SPOTW[m]){done&&done();return}
+  const pts=route(SPOTW[wrenAt],SPOTW[m]),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const tot=L[L.length-1];hideMsg();S.walk=true;
+  walking={m,done,cur:pts[0].slice(),flip:pts[1][0]<pts[0][0]};let u=pwU,s=0,last=performance.now(),lastX=pts[0][0],lastY=pts[0][1];
+  (function f(now){if(!walking)return;const dt=Math.min(50,now-last);last=now;
+    let i=1;while(i<pts.length-1&&L[i]<s)i++;const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1];
+    // closest view for this leg: side (mirrored) unless it runs mostly up/down the screen
+    const view=Math.abs(dy)*1.25>Math.abs(dx)?(dy>0?'wf':'wb'):'side',dir=dx<0?-1:1;
+    s=Math.min(tot,s+dt*(view==='side'?0.24:0.13));let j=1;while(j<pts.length-1&&L[j]<s)j++;
+    const k0=(s-L[j-1])/((L[j]-L[j-1])||1),x=pts[j-1][0]+(pts[j][0]-pts[j-1][0])*k0,y=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k0;
+    const flip=dir<0;walking.flip=flip;placeWren(x,y,flip,0);
+    const k=WH(y)/PW_H,step=Math.hypot(x-lastX,y-lastY);lastX=x;lastY=y;
+    u+=view==='side'?step/(SIDE_STRIDE*k):step/(0.34*WH(y));pwU=u;walking.cur=[x,y];
+    if(s<tot){puppet(true);pwPose(view,u,x,y,dir);requestAnimationFrame(f)}
+    else{puppet(false);const d=walking.done;walking=null;S.walk=false;wrenAt=m;react('idle/wry',true);d&&d()}})(last)}
+function flashSpot(spot){return;document.querySelectorAll(`.hs[data-spot="${spot}"] .hit`).forEach(h=>{h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),380)})}
+// dumb tries: Wren breaks the fourth wall (looks at the player) or facepalms
+const WRONGR=['stare/stare','facepalm/eyeroll','unimpressed/brow','really/blink','sigh/sigh','idle/eyeroll'];let wr=0;
+const wrongR=()=>WRONGR[(wr++)%WRONGR.length];
+const ICON={can:'i_can',rope:'i_rope',sardines:'i_sardines',sardine:'i_sardine',fine:'i_fine',peg:'i_peg',ropePeg:'i_ropePeg',pegFish:'i_pegFish',bait:'i_bait',fullCan:'i_fullCan',bucket:'i_bucket',ropeEnd:'i_rope',bucketCan:'i_bucketCan'};
+const ZOOM={can:'z_can',rope:'z_rope',sardines:'z_sardines',sardine:'z_sardine',fine:'z_fine',peg:'z_peg',ropePeg:'z_ropePeg',pegFish:'z_pegFish',bait:'z_bait',fullCan:'z_fullCan',bucket:'z_bucket',ropeEnd:'z_rope',bucketCan:'z_bucketCan'};
+const NAME={can:'Empty oil can',rope:"Pete's rope",sardines:'Tin of sardines',sardine:'One sardine',fine:'HURTS penalty notice',peg:'Clothespeg',ropePeg:'Rope with peg',pegFish:'Peg with sardine',bait:'Rope with sardine bait',fullCan:'Full oil can',bucket:'Old bucket',ropeEnd:'Rope end',bucketCan:'Bucket with oil can'};
+const DESC={
+  can:'An empty oil can. The lamp needs filling before dark.',
+  rope:"Pete's rope. Long and sound.",
+  sardines:'An open tin of sardines. Pungent enough to fetch every gull on the coast.',
+  fine:'Humans for Under-Represented Terrestrial Seabirds. Penalty for Persistent Pestering of a Gull. Nobody saw who delivered it.',
+  sardine:'One sardine, slippery and sulking. On its own it won\'t stay put on anything.',
+  peg:'A wooden clothespeg.',
+  ropePeg:"Pete's rope with a clothespeg clipped to the end.",
+  pegFish:'A clothespeg with a sardine pinched in it.',
+  bait:"Rope, peg, sardine. Gull bait.",
+  fullCan:'A full oil can.',
+  ropeEnd:'The loose end of Pete\'s rope, running up over the pulley. You\'re holding on to it. It wants tying to something that can carry a can.',
+  bucket:'An old tin bucket, dented into a permanent scowl. The bottom\'s sound and the wire handle\'s strong. It would carry a can, once there\'s a rope over that pulley to tie it to.',
+  bucketCan:'The old bucket with your empty oil can in it. Now it needs a rope on the handle and a way up.'
+};
+const DESCR={sardines:'idle/wince',sardine:'idle/wince',pegFish:'idle/wince',bait:'idle/smug',fullCan:'idle/pleased',bucket:'idle/wry',bucketCan:'idle/pleased'};
+const SARD0={n:NAME.sardines,i:'i_sardines',d:DESC.sardines};
+const SARD1={n:'Leftover sardines',i:'i_leftover',d:'The open tin, one sardine short. The rest are past caring. Still plenty here for a hungry gull.'};
+const SARDX={n:'Sealed tin of sardines',i:'i_sealed',z:'z_sardSealed',d:'A sealed tin of sardines. The little key is still soldered to the side.'};
+SARD0.z='z_sardines';SARD1.z='z_leftover';
+// rope tied to the bucket in the satchel (Eric, Dec 10): the rope items keep their keys, only their look and name change
+const ROPES=['rope','ropePeg','bait'],RB0={};ROPES.forEach(r=>RB0[r]=[ICON[r],ZOOM[r],NAME[r],DESC[r]]);
+function setRB(){const c=S&&S.rb;ROPES.forEach(r=>{const [i,z,n,d]=RB0[r];if(!c){ICON[r]=i;ZOOM[r]=z;NAME[r]=n;DESC[r]=d;return}
+  const suf=r+(c.can?'_can':'');ICON[r]='i_rb_'+suf;ZOOM[r]='z_rb_'+suf;NAME[r]=n+', tied to the bucket';DESC[r]=d+' One end is tied to the old bucket'+(c.can?', with the can inside':'')+'.'})}
+function setSard(v){NAME.sardines=v.n;ICON.sardines=v.i;DESC.sardines=v.d;ZOOM.sardines=v.z}
+const SPOT={barrel:'the rain barrel',pots:'the lobster pots',fgpot:'the big lobster pot',boat:'the rowboat',bench:'the bench',barrow:'the coal barrow',sign:'the signpost',cottage:'the town',boats:'the fishing boats',boulder:'the boulder',bridge:'the bridge',bell:'the fog bell',notice:'the notice board',flags:'the signal flags',pulley:'the pulley',perch:'the signal mast',basket:'the bucket',bucket:'the old bucket',post:'Terry',rockL:'the big rock under the pulley',door:'the lighthouse door',line:"Odessa's bloomers",socks:"Odessa's socks",costume:'the bathing costume',nightshirt:"Odessa's nightshirt",bloomers:'the bloomers on the mast',odessa:'Odessa',ropeend:'the rope end',sky:'the sky',clouds:'the clouds',sea:'the sea',grass:'the grass',rocks:'the rocks',tower:'the lighthouse',wren:'Wren',haul:'the hauling end'};
+const E=t=>`<span class="eric">[ERIC: ${t}]</span>`;
+const WRONG={
+  notice:i=>`You hold the ${i} up to the notice board. It has nothing to say about it. ${E(`joke — use ${i} on the notice board`)}`,
+  pulley:i=>`Way out of reach. Something with wings could get up there, though. ${E(`joke — use ${i} on the pulley`)}`,
+  perch:i=>`Too high up, and the mast's too slick to climb. ${E(`joke — use ${i} on the signal mast`)}`,
+  basket:i=>S.bucket==='set'?`The bucket's for whatever has to go up to Odessa. That isn't it. ${E(`joke — use ${i} on the bucket`)}`:`Whatever goes up to Odessa needs something to ride in first. ${E(`joke — use ${i} under the pulley`)}`,
+  bucket:i=>`Pick the bucket up first. ${E(`joke — use ${i} on the old bucket`)}`,
+  post:i=>`Terry looks at it, then at you. ${E(`joke — use ${i} on Terry`)}`,
+  door:i=>`The door stays locked. If you can't get in, the can will have to go up the outside. ${E(`joke — use ${i} on the lighthouse door`)}`,
+  line:i=>`The washing line flaps in the wind. ${E(`joke — use ${i} on the washing line`)}`,
+  socks:i=>`Odessa's socks don't need that. ${E(`joke — use ${i} on the socks`)}`,
+  costume:i=>`The bathing costume doesn't need that. ${E(`joke — use ${i} on the costume`)}`,
+  nightshirt:i=>`The nightshirt doesn't need that. ${E(`joke — use ${i} on the nightshirt`)}`,
+  bloomers:i=>`They're way up the mast. You're not going after them. ${E(`joke — use ${i} on the bloomers flag`)}`,
+  odessa:i=>`She's much too far up. ${E(`joke — use ${i} on Odessa`)}`,
+  ropeend:i=>`That rope end wants tying to something, not that. ${E(`joke — use ${i} on the rope end`)}`,
+  clouds:i=>`The cloud floats on, unbothered. ${E(`joke — use ${i} on a cloud`)}`,
+  sky:i=>`You wave it at the sky. The sky doesn't care. ${E(`joke — use ${i} on the sky`)}`,
+  sea:i=>`You're not throwing anything in the sea. You'll need everything you've got. ${E(`joke — use ${i} on the sea`)}`,
+  grass:i=>`You put it down, think better of it, and pick it up again. ${E(`joke — use ${i} on the grass`)}`,
+  rocks:i=>`Just rocks. Terry's rock is the interesting one. ${E(`joke — use ${i} on the rocks`)}`,
+  tower:i=>`The lighthouse wall is smooth and very tall. Nothing sticks. ${E(`joke — use ${i} on the lighthouse`)}`,
+  wren:i=>`I already have it. It's in my satchel. ${E(`joke — use ${i} on yourself`)}`,
+  flags:i=>`Odessa's flags are her business. ${E(`joke — use ${i} on the signal flags`)}`,
+  haul:i=>`${E(`joke — use ${i} on the hauling end of the rope`)}`
+};
+const HIGH={pulley:1,perch:1,odessa:1,bloomers:1,clouds:1};
+// specific "obvious tries": text + Wren's reaction
+const SPECIFIC={
+  'sardines|post':['Terry lunges for the tin and you pull it back just in time. It\'s too heavy for him to fly off with, so he\'d sit right here and eat the lot. '+E('joke — sardines on Terry'),'startled/shocked'],
+  'rope|post':['Terry pecks the rope. Not food, so not interesting. '+E('joke — rope on Terry'),'shrug/deadpan'],
+  'ropePeg|post':['Terry eyes the peg. Wood isn\'t food either. '+E('joke — rope with peg on Terry'),'shrug/deadpan'],
+  'pegFish|post':['Terry snaps at it and you whip it away. He\'d fly off to the signal mast with it, and that would be the last you saw of your peg. '+E('joke — peg with sardine on Terry'),'startled/shocked'],
+  'rope|pulley':['You throw the rope up. It falls well short and lands on your head. '+E('joke — throwing rope at the pulley'),'facepalm/wince'],
+  'ropePeg|pulley':['You throw it up. Still well short. '+E('joke — throwing rope with peg at the pulley'),'facepalm/eyeroll'],
+  'bait|pulley':['You throw it up. Still well short. '+E('joke — throwing bait rope at the pulley'),'facepalm/eyeroll'],
+  'rope|basket':['You could tie it on, but the other end would still need to get up over that pulley. '+E('joke — rope on bucket'),'think/think'],
+  'can|odessa':['You hold the can up. She can\'t reach it, you can\'t reach her. '+E('joke — oil can on Odessa'),'reach/deadpan'],
+  'can|door':['Locked. Nobody\'s filling anything down here. '+E('joke — oil can on door'),'shrug/eyeroll'],
+  'peg|line':['You are not hanging those bloomers back up. Odessa is watching. '+E('joke — clothespeg back on the washing line'),'embarrassed/embarrassed'],
+  'rope|line':['The washing line is fine. It\'s the pulley that needs rope. '+E('joke — rope on washing line'),'shrug/deadpan'],
+  'sardines|odessa':['Odessa: "I\'ve eaten." '+E('joke — sardines on Odessa'),'reach/smug'],
+};
+// ---------- state ----------
+let S;
+const fresh=()=>({sealed:true,inv:['can','rope','sardines'],pegTaken:false,bucket:'found',sel:null,up:false,tied:false,down:false,canIn:false,won:false,busy:false,flying:false,taps:0,wrong:0,hints:0,tier:0,tierKey:''});
+const $=id=>document.getElementById(id);
+// Odessa's window reactions: shown while her line is up, painted pose otherwise
+const OSZ={outraged:[241,277,29],eyeroll:[199,248,0],smug:[196,247,0],impatient:[262,249,0]};
+function odessa(m){const g=$('odessaR');if(!m){g.style.display='none';return}
+  const [w,h,drop]=OSZ[m],k=.33,W=w*k,H=h*k,i=$('odImg');
+  i.setAttribute('href',SP('o_'+m));i.setAttribute('width',W);i.setAttribute('height',H);i.setAttribute('x',345-W/2);i.setAttribute('y',152+drop*k-H);g.style.display=''}
+// audio cue on every line: a chime when the puzzle moved forward, a bwomp after a wrong try
+const progSig=()=>S?[...S.inv].sort().join()+'|'+[S.sealed,S.pegTaken,S.up,S.tied,S.canIn,S.bucket,S.down,!!S.odWait].join():'';let lastSig='',lastWrong=0;
+function cue(){if(!S)return;setTimeout(saveGame,0);const g=progSig();const c=S.wrong>lastWrong?'bad':lastSig&&g!==lastSig?'good':'';if(c){SFX[c]();(window.__cues=window.__cues||[]).push(c)}lastSig=g;lastWrong=S.wrong}
+const msg=(h,who,r,om)=>{cue();if(!who&&/^Odessa: /.test(h)){who='Odessa';h=h.replace(/^Odessa: /,'');om=om||'smug'}
+  if(!who&&!msg.box)who='Wren';msg.box=false;
+  odessa(who==='Odessa'?(om||'impatient'):null);if(who)h=h.replace(/^"/,'“').replace(/"(\s*)$/,'”$1');
+  react(r||(who?'idle/deadpan':'idle/wry'));say(h,who)};
+const hideMsg=()=>{$('say').classList.remove('on')};
+const moreChk=()=>{};
+// ---- bubble/caption with paging ----
+let SAY={pages:[],i:0,who:null,pre:''};
+function chunks(h){ // sentences, keeping ERIC slots and tags whole
+  const out=[];h.replace(/<span class="(?:eric|tier)">.*?<\/span>|[^<]+?(?:[.!?…]+["”’)]*(?:\s+|(?=<))|(?=<)|$)|<[^>]+>/g,m=>{if(m)out.push(m);return m});return out}
+function say(h,who,pre){
+  const el=$('say'),T=$('sayT');SAY={pages:[],i:0,who,pre:pre||''};
+  el.className='on '+(who?'bub ovh'+(who==='Odessa'||who==='OdessaG'?' od':''):'cap');el.style.left=el.style.top='';
+  el.style.maxWidth='';if(!who){el.style.width=capW()+'px'}else el.style.width='';
+  const st=$('stage'),maxH=who?st.clientHeight*.22:st.clientHeight*.5;
+  const parts=chunks(h);let cur='';
+  const fits=x=>{T.innerHTML=SAY.pre+x;$('sayN').textContent='▸';return el.offsetHeight<=maxH};
+  for(const p of parts){const t=cur+p;if(cur&&!fits(t)){SAY.pages.push(cur);cur=p.trimStart()}else cur=t}
+  if(cur)SAY.pages.push(cur);
+  showPage();
+}
+function showPage(){
+  const el=$('say'),who=SAY.who,n=SAY.pages.length;
+  $('sayT').innerHTML=(SAY.i===0?SAY.pre:'')+SAY.pages[SAY.i];
+  $('sayN').textContent=n>1?(SAY.i<n-1?`${SAY.i+1}/${n}  tap ▸`:`${n}/${n}`):'';
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');placeSay();
+}
+function capW(){return Math.max(280,Math.min(470,$('stage').clientWidth*.42))}
+function svgPt(x,y){const sc=$('scene'),p=sc.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(sc.getScreenCTM()),r=$('stage').getBoundingClientRect();return [q.x-r.left,q.y-r.top]}
+function placeSay(){
+  const el=$('say'),st=$('stage'),W=st.clientWidth,H=st.clientHeight,w=el.offsetWidth,h=el.offsetHeight;
+  el.classList.remove('tD','tR');
+  if(!SAY.who){el.style.width=capW()+'px';el.style.left=(W-el.offsetWidth-78)+'px';el.style.top='22px'}
+  else if(SAY.who==='OdessaG'){const [ax,ay]=svgPt(OD.x,OD.y-OH(OD.y)-6);let x=Math.max(8,Math.min(W-w-8,ax-w/2)),y=Math.max(8,ay-h-6);el.style.left=x+'px';el.style.top=y+'px'}
+  else if(SAY.who==='Odessa'){const [ax,ay]=svgPt(345,64);let x=Math.max(8,Math.min(W-w-8,ax-w/2)),y=Math.max(8,ay-h-6);
+    el.style.left=x+'px';el.style.top=y+'px'}
+  else if(SAY.who==='Wren'){const im=$('wren'),wx=+im.getAttribute('x'),ww=+im.getAttribute('width'),cx=wx+ww/2,top=+im.getAttribute('y');
+    // keep Wren's words off the action: Odessa's window, the pulley, Terry, the bucket, the bell, and Wren herself
+    const R=(x0,y0,x1,y1)=>{const [l,t]=svgPt(x0,y0),[r,b]=svgPt(x1,y1);return [l,t,r,b]},tb=$('terryImg').getBoundingClientRect(),sr=$('stage').getBoundingClientRect(),bk=$('basket').getBoundingClientRect();
+    const AV=[R(296,60,396,160),R(186,98,240,156),R(-100,268,-22,354),R(316,184,389,358),[tb.left-sr.left,tb.top-sr.top,tb.right-sr.left,tb.bottom-sr.top],[bk.left-sr.left,bk.top-sr.top,bk.right-sr.left,bk.bottom-sr.top],R(wx,top,wx+ww,top+(+im.getAttribute('height')))].filter(q=>q[2]-q[0]>1);
+    const [ax,ay]=svgPt(cx+8,top+6),[,hy]=svgPt(cx,top+40),[rx]=svgPt(wx+ww,0),[lx]=svgPt(wx,0);
+    const C=[[ax-w/2,ay-h-16],[ax-w*.15,ay-h-16],[ax-w*.85,ay-h-16],[rx+14,hy-h/2],[lx-w-14,hy-h/2],[svgPt(505,0)[0]+12,ay-h-16],[svgPt(505,0)[0]+12,hy-h],[ax-w/2,ay-h-16-90],[rx+14,8],[lx-w-14,8]];
+    const clamp=([x,y])=>[Math.max(8,Math.min(W-w-8,x)),Math.max(8,Math.min(H-h-90,y))];
+    const bad=([x,y])=>AV.reduce((n,[l,t,r,b])=>n+Math.max(0,Math.min(x+w,r)-Math.max(x,l))*Math.max(0,Math.min(y+h,b)-Math.max(y,t)),0);
+    let best=null,bs=1e18;for(const c of C){const q=clamp(c),v=bad(q);if(v<bs){bs=v;best=q}if(v===0)break}
+    el.style.left=best[0]+'px';el.style.top=best[1]+'px'}
+}
+$('say').onclick=e=>{e.stopPropagation();if(SAY.i<SAY.pages.length-1){SAY.i++;showPage()}else hideMsg()};
+$('sayX').onclick=e=>{e.stopPropagation();hideMsg()};
+addEventListener('resize',()=>{if($('say').classList.contains('on'))placeSay()});
+const img=k=>`<img src="${SP(ICON[k])}" alt="" draggable="false">`;
+function renderItems(){
+  $('items').classList.toggle('many',S.inv.length>=5);
+  $('bagN').textContent=S.inv.length||'';
+  $('bagGrid').innerHTML=S.inv.length?S.inv.map(k=>`<button class="it${S.sel===k?' sel':''}" data-k="${k}" aria-label="${NAME[k]}">${img(k)}<span class="nm">${NAME[k]}</span></button>`).join(''):'<p style="opacity:.8">Nothing in here yet.</p>';
+  $('items').innerHTML=S.inv.map(k=>`<button class="it${S.sel===k?' sel':''}" data-k="${k}" aria-label="${NAME[k]}">${img(k)}</button>`).join('');
+  $('status').textContent=S.sel?`Use ${NAME[S.sel]} on…`:'';
+}
+const T_ROCK='translate(640px,412px)',T_PERCH='translate(150px,77px)',T_ROCKL='translate(176px,414px)',TS=.86,ROCK={x:640,y:412,base:460};
+// ---------- one continuous rope: left end, up to the pulley, over the wheel, down/out the right side ----------
+const PC={x:210,y:130,r:17.6},CLEAT={x:78,y:265},PEGEND={x:76,y:330};
+const handsAt=()=>{const [fx,fy]=SPOTW.m6,k=WH(fy)/262;return {x:fx+33*k,y:fy-266*k}};
+const tp=()=>{const m=new DOMMatrix(getComputedStyle($('terry')).transform);return {x:m.e,y:m.f}};
+// The bucket hangs from the LEFT of the wheel; the rope runs over the top and off toward Terry on the right.
+const LX=PC.x+PC.r;
+function overTopR(P0){const M={x:2*PC.x-P0.x,y:P0.y},dx=M.x-PC.x,dy=M.y-PC.y,d=Math.max(PC.r+1,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),b=Math.acos(PC.r/d),th=a-b;
+  const T={x:2*PC.x-(PC.x+PC.r*Math.cos(th)),y:PC.y+PC.r*Math.sin(th)},span=((th-Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  return `L${LX} ${PC.y} A${PC.r} ${PC.r} 0 ${span>Math.PI?1:0} 0 ${T.x.toFixed(1)} ${T.y.toFixed(1)} L${P0.x.toFixed(1)} ${P0.y.toFixed(1)}`}
+function overTop(P0){const dx=P0.x-PC.x,dy=P0.y-PC.y,d=Math.max(PC.r+1,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),b=Math.acos(PC.r/d),th=a-b;
+  const T={x:PC.x+PC.r*Math.cos(th),y:PC.y+PC.r*Math.sin(th)},span=((th-Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  return `L${LX} ${PC.y} A${PC.r} ${PC.r} 0 ${span>Math.PI?1:0} 1 ${T.x.toFixed(1)} ${T.y.toFixed(1)} L${P0.x.toFixed(1)} ${P0.y.toFixed(1)}`}
+function drawRope(){
+  const P=[...$('rope').querySelectorAll('path.o,path.i')],K=$('knot'),tip=$('ropeTip'),t=performance.now()/1000;let d='';K.style.display='none';tip.style.display='none';
+  if(S&&(S.up||S.ropeFlight)){
+    const beak=()=>{const q=tp();return {x:q.x+2,y:q.y-26}};
+    if(S.ropeFlight==='up'&&!S.wrapped){const b=beak(),g={x:606,y:452};d=`M${g.x} ${g.y} Q${(g.x+b.x)/2} ${Math.max(g.y,b.y)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
+    else{
+      let left;
+      if(S.tied){const x=LX+(S.swing||0),y=224-(S.lift||0);left=`M${x.toFixed(1)} ${y.toFixed(1)}`+(S.swing?` L${LX} ${PC.y+4}`:'');K.style.display='';K.setAttribute('cx',x);K.setAttribute('cy',y)}
+      else if(S.holdEnd){const im=$('wren'),hx=+im.getAttribute('x')+(+im.getAttribute('width'))*.72,hy=+im.getAttribute('y')+(+im.getAttribute('height'))*.47;left=`M${hx.toFixed(1)} ${hy.toFixed(1)} Q${(hx+LX)/2} ${(hy+PC.y)/2+30} ${LX} ${PC.y}`}
+      else{const ey=S.ropeFlight==='up'?S.endY:214,sw=Math.sin(t*1.9)*2,ex=LX+3+sw;left=`M${ex.toFixed(1)} ${ey} Q${(LX+2+sw/2).toFixed(1)} ${(ey+PC.y)/2} ${LX} ${PC.y}`;
+        tip.style.display='';tip.setAttribute('transform',`translate(${ex.toFixed(1)} ${ey+3}) rotate(${(sw*2).toFixed(1)})`)}
+      // far end: in Terry's beak (flying or perched), or pinned under his feet on the rock
+      let far;
+      if(S.down&&!S.ropeFlight){const q=tp();far={x:q.x-14,y:q.y-3}}else far=beak();
+      d=left+' '+overTopR(far);
+    }
+  }
+  P.forEach(p=>p.setAttribute('d',d));
+}
+// clouds drift right and wrap; the sea gets slow sparkling ripples and sun glitter
+const CL=[...document.querySelectorAll('.cloud')].map(e=>{const st=e.getAttribute('style')||'',num=r=>+((st.match(r)||[])[1]||0);return {e,d:num(/--d:([\d.]+)px/)||2640,dur:num(/animation-duration:([\d.]+)s/)||100,dl:num(/animation-delay:-?([\d.]+)s/)}});
+CL.forEach(c=>{c.e.style.animation='none'});
+const SEA=[],RND=(a,b)=>a+Math.random()*(b-a);
+function seaSpawn(o,glit){o.x=glit?RND(-95,-5):RND(-560,1240);o.y=glit?RND(205,380):RND(204,330);o.len=glit?RND(4,12):RND(14,46)*(1+(o.y-204)/120);o.t0=performance.now()/1000-RND(0,o.life||0);o.life=glit?RND(.6,1.6):RND(3,6.5);o.v=RND(-4,4);o.glit=glit}
+for(let i=0;i<110;i++){const g=i<30,e=document.createElementNS(NS,'path');e.setAttribute('stroke',g?'#fff6d0':'#e8f4ff');e.setAttribute('stroke-linecap','round');e.setAttribute('fill','none');
+  const o={e};o.life=1;seaSpawn(o,g);o.t0-=RND(0,o.life);SEA.push(o);document.getElementById('sea').appendChild(e)}
+(function skyLoop(){const t=performance.now()/1000;
+  CL.forEach(c=>{const u=((t+c.dl)/c.dur)%1;c.e.setAttribute('transform',`translate(${(u*c.d).toFixed(1)} 0)`)});
+  SEA.forEach(o=>{let a=(t-o.t0)/o.life;if(a>=1){seaSpawn(o,o.glit);o.t0=t;a=0}const op=Math.sin(Math.PI*a)*(o.glit?1:.6),x=o.x+o.v*(t-o.t0),w=o.len*(.6+.4*Math.sin(Math.PI*a));
+    o.e.setAttribute('d',`M${(x-w/2).toFixed(1)} ${o.y.toFixed(1)} q${(w/2).toFixed(1)} ${(-1.2).toFixed(1)} ${w.toFixed(1)} 0`);o.e.setAttribute('stroke-width',o.glit?3:2+(o.y-204)/70);o.e.setAttribute('opacity',op.toFixed(2))});
+  requestAnimationFrame(skyLoop)})();
+(function ropeLoop(){if(S)drawRope();requestAnimationFrame(ropeLoop)})();
+// move Terry along a smooth curve through the waypoints (scene units), easing in and out, calling each() per frame.
+// While he flies, his wings beat (a soft squash), he banks into turns and faces the way he's going.
+function tweenTerry(pts,ms,each,done){S.tween=true;const T=$('terry'),ti=$('terryImg');T.style.transition='none';const t0=performance.now();
+  // sample a Catmull-Rom spline through the points, then walk it by arc length
+  const P=[pts[0],...pts,pts[pts.length-1]],S2=[];
+  for(let i=1;i<P.length-2;i++)for(let j=0;j<16;j++){const t=j/16,c=(a,b,c2,d)=>.5*((2*b)+(-a+c2)*t+(2*a-5*b+4*c2-d)*t*t+(-a+3*b-3*c2+d)*t*t*t);
+    S2.push([c(P[i-1][0],P[i][0],P[i+1][0],P[i+2][0]),c(P[i-1][1],P[i][1],P[i+1][1],P[i+2][1])])}
+  S2.push(pts[pts.length-1]);const L=[0];for(let i=1;i<S2.length;i++)L.push(L[i-1]+Math.hypot(S2[i][0]-S2[i-1][0],S2[i][1]-S2[i-1][1]));const tot=L[L.length-1]||1;
+  const at=d=>{let i=1;while(i<L.length-1&&L[i]<d)i++;const k=(d-L[i-1])/((L[i]-L[i-1])||1);return[S2[i-1][0]+(S2[i][0]-S2[i-1][0])*k,S2[i-1][1]+(S2[i][1]-S2[i-1][1])*k]};
+  let dir=ti.getAttribute('transform')&&/scale\(-1/.test(ti.getAttribute('transform'))?-1:1,bank=0,px=null;
+  (function f(now){const r=Math.min(1,(now-t0)/ms),u=r<.5?4*r*r*r:1-Math.pow(-2*r+2,3)/2;
+    const [x,y]=at(u*tot);T.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+    if(S.flying){const [x2,y2]=at(Math.min(tot,u*tot+6)),vx=x2-x,vy=y2-y;
+      if(vx>2.5)dir=1;else if(vx<-2.5)dir=-1;                                       // turn only on a clear change of heading
+      const tb=Math.max(-14,Math.min(14,(vy/(Math.abs(vx)+Math.abs(vy)+.01))*14))*dir;bank+=(tb-bank)*.15;
+      const beat=1-.13*(.5+.5*Math.sin(now/62)),hm=-42*TS;                          // wing beat ~2.5 per second, gentler near landing
+      const sy=r>.85?1-(1-beat)*(1-r)/.15:beat;
+      ti.setAttribute('transform',`translate(0 ${hm.toFixed(1)}) rotate(${bank.toFixed(2)}) scale(${dir} ${sy.toFixed(3)}) translate(0 ${(-hm).toFixed(1)})`)}
+    each&&each(x,y,u);
+    if(r<1)requestAnimationFrame(f);else{S.tween=false;T.style.transition='';done&&done();
+      const hp=$('terryHop');hp.classList.remove('land','flap');void hp.getBBox();hp.classList.add('land')}})(t0)}
+function renderScene(){
+  setTimeout(applyGlow,0);
+  if(!S.freed&&!S.lobGo&&!$('lobIn').childElementCount)lobsDraw();
+  const onPerch=S.up&&!S.down;
+  if(!S.tween)$('terry').style.transform=S.terryGone&&S.awayT?S.awayT:onPerch?T_PERCH:S.down?T_ROCKL:T_ROCK;
+  const ti=$('terryImg');
+  if(!S.flying&&!S.flapping){
+    let [n,w,h]=onPerch?['t_sardine',80,69]:S.down?['t_tin',110,81]:['t_stand',88,77];w*=TS;h*=TS;
+    ti.setAttribute('href',SP(n));ti.setAttribute('width',w);ti.setAttribute('height',h);ti.setAttribute('x',-w/2+(S.down&&!onPerch?24:0));ti.setAttribute('y',-h+(S.down&&!onPerch?3:0));ti.removeAttribute('transform');
+  }
+  $('h_haul').style.display='none';$('tinRock').style.display=S.tinOn&&!S.down?'':'none';
+  $('h_ropeend').style.display=S.up&&!S.tied&&!S.flying&&!S.holdEnd?'':'none';
+  drawRope();
+  $('basketImg').setAttribute('href',SP(S.canIn?'b_bucketCan':'b_bucket'));$('basketImg').style.display=S.bucket==='set'?'':'none';$('h_bucket').style.display=S.bucket==='found'?'':'none';$('bucketLbl').textContent='3 Bucket';document.querySelector('.hs[data-spot="basket"]').style.display=S.bucket==='set'?'':'none';
+  $('undiesUp').style.display=S.pegTaken?'none':'';$('bPegL').style.display=S.pegTaken?'none':'';$('bPegR').style.display=S.pegTaken?'none':'';if(!S.bloomFlying)$('h_bloom').style.display=S.pegTaken?'':'none';
+  if($('postLbl'))$('postLbl').textContent=onPerch?'4 Rock':'4 Terry';
+  layLabels();
+}
+const remove=k=>{S.inv=S.inv.filter(x=>x!==k)};
+const add=k=>{S.inv.push(k);SFX.pop()};
+// Terry's flight: fly sprite while moving, flipped when heading left
+function fly(left,empty){S.flying=true;const ti=$('terryImg');ti.setAttribute('href',SP(empty?'t_fly_empty':'t_fly'));ti.setAttribute('width',90*TS);ti.setAttribute('height',84*TS);ti.setAttribute('x',-45*TS);ti.setAttribute('y',-84*TS);
+  if(left)ti.setAttribute('transform','scale(-1 1)');else ti.removeAttribute('transform')}
+
+// ---------- signal flags (International Code of Signals) ----------
+const FLAGWORD='GET BENT'; // ERIC: swap for another word; options in the thread
+const FC={Y:'#f5c518',B:'#1f4fa3',R:'#d22b2b',W:'#fbfbf5',K:'#151515'};
+function flag(c,w,h){const Y=FC.Y,B=FC.B,R=FC.R,W=FC.W,K=FC.K,r=(x,y,a,b,f)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${f}"/>`,pg=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`,h2=h/2,w2=w/2;
+  const swal=`${w},0 ${w*.72},${h2} ${w},${h}`;
+  switch(c){
+  case 'A':return r(0,0,w2,h,W)+pg(`${w2},0 ${w},0 ${w*.72},${h2} ${w},${h} ${w2},${h}`,B);
+  case 'B':return pg(`0,0 ${w},0 ${w*.72},${h2} ${w},${h} 0,${h}`,R);
+  case 'C':return [B,W,R,W,B].map((f,i)=>r(0,i*h/5,w,h/5+.3,f)).join('');
+  case 'D':return r(0,0,w,h,Y)+r(0,h/4,w,h2,B);
+  case 'E':return r(0,0,w,h2,B)+r(0,h2,w,h2,R);
+  case 'F':return r(0,0,w,h,W)+pg(`${w2},0 ${w},${h2} ${w2},${h} 0,${h2}`,R);
+  case 'G':return [0,1,2,3,4,5].map(i=>r(i*w/6,0,w/6+.3,h,i%2?B:Y)).join('');
+  case 'H':return r(0,0,w2,h,W)+r(w2,0,w2,h,R);
+  case 'I':return r(0,0,w,h,Y)+`<circle cx="${w2}" cy="${h2}" r="${h*.28}" fill="${K}"/>`;
+  case 'J':return r(0,0,w,h,B)+r(0,h/3,w,h/3,W);
+  case 'K':return r(0,0,w2,h,Y)+r(w2,0,w2,h,B);
+  case 'L':return r(0,0,w,h,K)+r(0,0,w2,h2,Y)+r(w2,h2,w2,h2,Y);
+  case 'M':return r(0,0,w,h,B)+`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}" stroke="${W}" stroke-width="${h*.2}"/>`;
+  case 'N':{let o='';for(let i=0;i<4;i++)for(let j=0;j<4;j++)o+=r(i*w/4,j*h/4,w/4+.3,h/4+.3,(i+j)%2?W:B);return o}
+  case 'O':return r(0,0,w,h,Y)+pg(`0,0 ${w},0 ${w},${h}`,R);
+  case 'P':return r(0,0,w,h,B)+r(w/3,h/3,w/3,h/3,W);
+  case 'Q':return r(0,0,w,h,Y);
+  case 'R':return r(0,0,w,h,R)+r(w*.42,0,w*.16,h,Y)+r(0,h*.4,w,h*.2,Y);
+  case 'S':return r(0,0,w,h,W)+r(w/3,h/3,w/3,h/3,B);
+  case 'T':return r(0,0,w/3,h,R)+r(w/3,0,w/3,h,W)+r(2*w/3,0,w/3,h,B);
+  case 'U':return r(0,0,w,h,W)+r(0,0,w2,h2,R)+r(w2,h2,w2,h2,R);
+  case 'V':return r(0,0,w,h,W)+`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}" stroke="${R}" stroke-width="${h*.2}"/>`;
+  case 'W':return r(0,0,w,h,B)+r(w*.18,h*.18,w*.64,h*.64,W)+r(w*.36,h*.36,w*.28,h*.28,R);
+  case 'X':return r(0,0,w,h,W)+r(w*.4,0,w*.2,h,B)+r(0,h*.4,w,h*.2,B);
+  case 'Y':{let o=r(0,0,w,h,Y);for(let i=-4;i<8;i+=2)o+=pg(`${i*w/6},0 ${(i+1)*w/6},0 ${(i+1)*w/6+w*.6},${h} ${i*w/6+w*.6},${h}`,R);return o}
+  case 'Z':return pg(`0,0 ${w2},${h2} 0,${h}`,K)+pg(`0,0 ${w},0 ${w2},${h2}`,Y)+pg(`${w},0 ${w},${h} ${w2},${h2}`,B)+pg(`0,${h} ${w},${h} ${w2},${h2}`,R);
+  }return ''}
+function drawFlags(){const w=22,h=15,x=-52;let y=90,o='';
+  for(const c of FLAGWORD.toUpperCase()){if(c===' '){y+=10;continue}
+    o+=`<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden">${flag(c,w,h)}</svg><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#2a1d12" stroke-width="1.5"/>`;y+=h+3}
+  $('flagHoist').innerHTML=`<path d="M-41 86 V${y}" stroke="#2a1d12" stroke-width="1.5"/>`+o;
+  const hit=$('flagHit');hit.setAttribute('height',y-84);}
+drawFlags();
+// ---------- Terry flaps and squawks ----------
+let AC=null;
+// ---------- sound: music loop + effects (made in code; squawk voice is a recorded file) ----------
+const MUS={pause(){},play(){return Promise.resolve()},paused:true};const SURF=new Audio('sfx/surf.mp3');SURF.loop=true;SURF.volume=.38;let musOn=localStorage.getItem('lhMus')!=='0';
+const SQ=[new Audio('sfx/sfx_squawk1.mp3'),new Audio('sfx/sfx_squawk2.mp3')];SQ.forEach(a=>{a.preload='auto';a.load()});let sqi=0;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function noise(d){const a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+const SFX={
+  good(){try{const a=ac(),t=a.currentTime;[[660,0],[990,.09]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+.35);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.36)})}catch(_){}},
+  bad(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(110,t+.28);f.type='lowpass';f.frequency.value=700;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.33)}catch(_){}},
+  bell(){try{const a=ac(),t=a.currentTime;[[220,1,.22],[440,.6,.12],[553,.45,.08],[880,.3,.05],[1320,.2,.03]].forEach(([f,d,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.6*d+.4);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+3)})}catch(_){}},
+  crash(x){try{const a=ac(),t=a.currentTime,n=noise(1.6),f=a.createBiquadFilter(),g=a.createGain(),p=a.createStereoPanner?a.createStereoPanner():null;
+    f.type='lowpass';f.frequency.setValueAtTime(400,t);f.frequency.linearRampToValueAtTime(2600,t+.25);f.frequency.exponentialRampToValueAtTime(300,t+1.5);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.55);
+    n.connect(f);f.connect(g);if(p){p.pan.value=Math.max(-1,Math.min(1,(x-512)/600));g.connect(p);p.connect(a.destination)}else g.connect(a.destination);n.start(t);n.stop(t+1.6)}catch(_){}},
+  pop(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(900,t+.08);
+    g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.15)}catch(_){}},
+  thump(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);
+    g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3);
+    const n=noise(.12),h=a.createGain();h.gain.setValueAtTime(.2,t);h.gain.exponentialRampToValueAtTime(.001,t+.1);n.connect(h);h.connect(a.destination);n.start(t)}catch(_){}},
+  whoosh(){try{const a=ac(),t=a.currentTime,n=noise(1.4),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=1.2;
+    f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1800,t+.7);f.frequency.exponentialRampToValueAtTime(500,t+1.3);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.5);g.gain.exponentialRampToValueAtTime(.001,t+1.35);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}catch(_){}},
+  stairs(){for(let k=0;k<9;k++)setTimeout(()=>{try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(110-k*3,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.12+k*.02,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.22)}catch(_){}},k*330)},
+  creak(ms){try{const a=ac(),t0=a.currentTime;for(let k=0;k<ms/260;k++){const t=t0+k*.26,o=a.createOscillator(),g=a.createGain();o.type='square';
+    o.frequency.setValueAtTime(640+Math.random()*90,t);o.frequency.linearRampToValueAtTime(520,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.13);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.14)}}catch(_){}},
+  tada(){try{const a=ac(),t=a.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.14,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.11+.5);o.connect(g);g.connect(a.destination);o.start(t+i*.11);o.stop(t+i*.11+.5)})}catch(_){}}
+};
+function startMusic(){}
+let sfxOn=localStorage.getItem('lhSfx')!=='0',surfOn=localStorage.getItem('lhSurf')!=='0';
+for(const k of Object.keys(SFX)){const f=SFX[k];SFX[k]=function(){if(sfxOn)return f.apply(this,arguments)}}
+addEventListener('pointerdown',()=>{ac();startMusic();if(surfOn)SURF.play().catch(()=>{})},{once:true});
+function squawk(){
+  try{const s=SQ[sqi++%2];s.currentTime=0;s.volume=.9;s.play().catch(()=>{});return}catch(_){}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+    [0,.2].forEach((d,k)=>{const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+      o.type='sawtooth';o.frequency.setValueAtTime(1500-k*150,t+d);o.frequency.exponentialRampToValueAtTime(650,t+d+.17);
+      f.type='bandpass';f.frequency.value=1700;f.Q.value=1.4;
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.19);
+      o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.2)});
+  }catch(_){}
+}
+function flap(){
+  if(S.flying||S.tween){squawk();return}
+  const onPerch=S.up&&!S.down;
+  const h=$('terryHop'),q=$('squawk');h.classList.remove('flap','land');q.classList.remove('on');void h.getBBox();h.classList.add('flap');q.classList.add('on');
+  if(onPerch)return; // beak full of sardine: just the hop
+  squawk();
+  // squawk frames: wings up/down, beak open, eyes popping
+  const ti=$('terryImg'),F=[['t_sq1',104,122],['t_sq2',111,83]];let k=0;
+  clearInterval(flap.t);S.flapping=true;
+  const set=()=>{let [n,w,hh]=F[k%2];w*=TS;hh*=TS;ti.setAttribute('href',SP(n));ti.setAttribute('width',w);ti.setAttribute('height',hh);ti.setAttribute('x',-w/2);ti.setAttribute('y',-hh);ti.removeAttribute('transform');k++};
+  set();flap.t=setInterval(()=>{if(k>=4||S.flying){clearInterval(flap.t);S.flapping=false;if(!S.flying)renderScene();return}set()},140);
+}
+// pester Terry: 3 pokes and he storms off for a lap, then comes back (no fine: Eric, Dec 9)
+// pestered: one huffy lap round the lighthouse, then back to his rock (Eric, Dec 9: nothing in his beak)
+const LAP=[[640,412],[760,300],[820,150],[680,40],[500,-10],[430,120],[520,300],[640,412]];
+function pester(){
+  S.pokes=(S.pokes||0)+1;S.pokesTotal=(S.pokesTotal||0)+1;
+  if(S.pokes<3||S.terryGone)return S.terryGone?(flap(),msg("Terry ignores me completely. "+E('joke — poking Terry while he sulks'),null,'shrug/eyeroll'),true):false;
+  S.pokes=0;S.terryGone=true;flap();
+  msg("Terry's had enough. Off on a huffy lap. "+E('joke — Terry storms off for a lap'),null,'shrug/eyeroll');
+  setTimeout(()=>{fly(false,true);const ti=$('terryImg');let px=179;
+    tweenTerry(LAP,6500,null,
+      ()=>{S.flying=false;S.terryGone=false;S.awayT=null;renderScene()})},400);
+  return true;
+}
+function stamp(){SFX.thump();const im=$('wren'),cx=+im.getAttribute('x')+(+im.getAttribute('width'))/2,cy=+im.getAttribute('y')+(+im.getAttribute('height'))*.4,[x,y]=svgPt(cx,cy),el=$('stamp');
+  el.style.left=x+'px';el.style.top=y+'px';el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+const terryHere=spot=>(spot==='post'&&!S.up)||(spot==='perch'&&S.up&&!S.down)||(spot==='rockL'&&S.down);
+// ---------- looks ----------
+const TIES=[['take','Take the end, drag it onto the bucket'],['steps','Tie the bowline yourself, step by step'],['tap','Tap to tie (one close-up)']];
+let tieMode=localStorage.getItem('lhTie')||'take';if(!TIES.some(t=>t[0]===tieMode))tieMode='take';
+function tieDone(){S.tied=true;S.holdEnd=false;remove('ropeEnd');renderItems();renderScene();const b=$('basket');b.classList.remove('settle');void b.getBBox();b.classList.add('settle')}
+function tryTie(spot){
+  if(tieMode==='take'){
+    if(S.bucket==='set'){tieDone();return msg("Bowline on the handle. Bucket's on the rope. "+E('joke — tying the bucket'),null,'idle/determined')}
+    if(spot==='ropeend'&&!S.holdEnd){S.holdEnd=true;add('ropeEnd');renderItems();renderScene();
+      return msg("Got the rope end. Now, something to carry the can. "+(S.bucket==='set'?"Drag the rope end onto the bucket.":"")+" "+E('joke — grabbing the rope end'),null,'idle/determined')}
+    if(spot==='basket')return msg("Grab the rope end first, then bring it over to the bucket.",null,'think/think');
+    return}
+  if(tieMode==='steps')return knotSteps();
+  return tie();
+}
+function knotSteps(){S.zk=null;const ST=['Make a little loop in the rope','Pass the end round the bucket handle','Up through the little loop','Round behind the standing rope','Back down through the loop and pull'];
+  let k=0;const order=ST.map((t,i)=>i).sort(()=>Math.random()-.5);
+  $('zImg').src=SP('z_tie');$('zName').textContent='Tie a bowline';$('zDesc').textContent='"The rabbit comes out of the hole, round the tree, and back down the hole." Tap the steps in order.';
+  $('zOpen').style.display='none';$('zTake').style.display='none';
+  const zb=document.querySelector('#zoom .zb');zb.querySelectorAll('.kstep').forEach(x=>x.remove());
+  order.forEach(i=>{const b=document.createElement('button');b.className='btn kstep';b.textContent=ST[i];b.style.cssText='background:#8a5a34;font-size:15px';
+    b.onclick=e=>{e.stopPropagation();if(i===k){b.disabled=true;b.style.opacity=.45;k++;if(k===ST.length){zb.querySelectorAll('.kstep').forEach(x=>x.remove());$('zDesc').textContent='A proper bowline. It won\'t slip.';
+        $('zClose').onclick=()=>{$('zoom').classList.remove('on');$('zClose').onclick=()=>$('zoom').classList.remove('on');tieDone();msg("A proper bowline. Bucket's on the rope. "+E('joke — tying the bucket'),null,'triumph/pleased')}}}
+      else{S.wrong++;k=0;zb.querySelectorAll('.kstep').forEach(x=>{x.disabled=false;x.style.opacity=1});$('zDesc').textContent='The knot falls apart in your hands. Start again: little loop first.';react('facepalm/eyeroll')}};
+    zb.insertBefore(b,$('zClose'))});
+  $('zClose').onclick=()=>{zb.querySelectorAll('.kstep').forEach(x=>x.remove());$('zoom').classList.remove('on');$('zClose').onclick=()=>$('zoom').classList.remove('on')};
+  $('zoom').classList.add('on');
+}
+function tie(){S.zk=null;
+  $('zImg').src=SP('z_tie');$('zName').textContent='A good bowline';$('zDesc').textContent="Round the handle, up through the loop, round the back, and down again. It won't slip.";
+  $('zOpen').style.display='none';$('zTake').style.display='none';$('zoom').classList.add('on');
+  const done=()=>{tieDone();
+    msg("Bowline on the handle. Bucket's on the rope. "+E('joke — tying the bucket'),null,'idle/determined')};
+  $('zClose').onclick=()=>{$('zoom').classList.remove('on');$('zClose').onclick=()=>$('zoom').classList.remove('on');done()};
+  $('zoom').onclick=e=>{if(e.target.id==='zoom')$('zClose').onclick()};
+}
+function ringBell(){if((S.bells||0)>=2)return msg("Better not.",null,'think/wince');S.bells=(S.bells||0)+1;SFX.bell();react('startled/shocked',true);
+  const W=["CLANG. That'll wake Odessa. Won't get me oil, though. "+E('joke — ringing the fog bell'),
+    "CLANG. A fishing boat somewhere is very confused. "+E('joke — ringing it again'),
+    "Better not. "+E('joke — not ringing it a third time')];
+  const O=["\"Hey! That's a FOG bell! You see any fog?\"",
+    "\"Ring that bell again and I'll ring yours!\""];
+  const i=S.bells-1;msg(W[i],null,'startled/shocked');
+  S.busy=true;setTimeout(()=>{S.busy=false;msg(O[i],'Odessa',i?'embarrassed/wince':'shrug/eyeroll','outraged')},3400)}
+function aim(spot){const h=document.querySelector(`.hs[data-spot="${spot}"] .hit`);try{const b=h.getBBox();S.faceX=b.x+b.width/2;S.faceY=b.y+b.height/2}catch(_){S.faceX=S.faceY=null}}
+function look(spot){aim(spot);
+  if(S.odWait&&(spot==='door'||spot==='odessa'||spot==='tower')){takeCan();return}
+  const onPerch=S.up&&!S.down;
+  if(spot==='post'&&S.terryGone){pester();return}
+  if(spot==='post'&&!S.up&&pester())return;
+  if(terryHere(spot))flap();
+  if(spot==='bridge'){if(S.won)return msg("Oil's full. Off to light the town. "+E('joke — leaving with the oil'),null,'triumph/pleased');
+    return msg("Not leaving without a full can. The town lamps need that oil. "+hintLines()[0][0]+" "+E('joke — trying to leave early'),null,'stare/stare')}
+  if(spot==='bell')return ringBell();
+  if(spot==='pots'&&!S.freed)return freeLobsters();
+  if(spot==='odessa'){
+    S.odTaps=(S.odTaps||0)+1;
+    if(S.odTaps%3===0)return msg(["\"Stop pointing at my window! I can see you!\" ","\"Do I look like a doorbell to you?\" ","\"One more wave and I'm emptying the chamber pot.\" "][(S.odTaps/3-1)%3]+E('Odessa line — tapped too often'),'Odessa','embarrassed/wince','outraged');
+    if(!S.up)return msg("\"I'm not coming down to get that can. You want oil, send it up."+(S.bucket==='found'?" My old bucket's lying down there somewhere.":"")+"\" "+E('Odessa line — why she won\'t come down'),'Odessa','idle/eyeroll','outraged');
+    if(!S.tied)return msg(S.bucket==='set'?"\"That rope's no use dangling there. Tie it to the bucket.\" ":"\"Send up a rope? Put the can in something! My old bucket's down there.\" "+E('Odessa line — rope not tied yet'),'Odessa','idle/deadpan','outraged');
+    if(onPerch)return msg("\"And who's going to pull it? That gull's sitting on the other end.\" "+E('Odessa line — Terry on the rope'),'Odessa','think/think','impatient');
+    if(!S.canIn)return msg("\"Well? Put the can in the bucket.\" "+E('Odessa line — bucket rigged'),'Odessa','idle/eyeroll','impatient');
+    if(!S.down)return msg("\"Well? Get that gull off my pulley and the bucket up here.\" "+E('Odessa line — rigged, waiting on Terry'),'Odessa','idle/determined','impatient');
+    return msg("\"I'm busy.\" "+E('Odessa line — after the can'),'Odessa','idle/deadpan','eyeroll');
+  }
+  if(spot==='rocks'&&S.loot){const k=S.loot;S.loot=null;$('loot').style.display='none';
+    add(k);renderItems();S.pokes=0;return msg("You fetch the "+NAME[k].toLowerCase()+" back off the rocks. A bit damp. Terry pretends not to notice. "+E('joke — getting the stolen item back'),null,'reach/deadpan')}
+  if(spot==='wren'){const h=hintLines()[0];return msg("Don't look at me. "+h[0]+" "+E('joke — tapping Wren'),'Wren','stare/stare')}
+  if(spot==='bucket'&&S.bucket==='found'){S.bucket='held';add('bucket');renderItems();renderScene();
+    return msg("Old bucket. Dented, but it'll carry a can. Mine now. "+E('joke — finding the old bucket'),null,'reach/pleased')}
+  if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied&&S.bucket!=='set')return msg(S.bucket==='held'?"Rope end's here. Set the bucket on the barrel under it.":"Nothing to tie this to. Something with a handle... that old bucket by the door?",null,'think/think');
+  if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied)return tryTie(spot);
+  if(spot==='basket'&&!S.up&&S.canIn){S.canIn=false;add('can');renderItems();renderScene();return msg("Can's back out. It wasn't going anywhere.",null,'shrug/deadpan')}
+  if(spot==='haul')return haul();
+  if(spot==='line'&&!S.pegTaken){
+    S.pegTaken=true;S.bloomFlying=true;add('peg');renderItems();renderScene();S.busy=true;
+    const f=$('bloomFly');f.style.display='';SFX.whoosh();
+    const a=f.animate([{transform:'translate(617px,259px) rotate(0deg)'},{transform:'translate(540px,190px) rotate(-40deg)',offset:.2},{transform:'translate(380px,40px) rotate(120deg)',offset:.5},{transform:'translate(190px,-60px) rotate(200deg)',offset:.8},{transform:'translate(96px,-52px) rotate(450deg)'}],{duration:2400,easing:'ease-in-out'});
+    a.onfinish=()=>{f.style.display='none';S.bloomFlying=false;renderScene()};
+    msg("One peg off. Uh oh. Up, up, up… "+E('joke — bloomers blow away'),null,'startled/shocked');
+    setTimeout(()=>{msg("…right to the top of the mast. "+E('joke — bloomers on the mast'),null,'embarrassed/embarrassed')},2500);
+    setTimeout(()=>{S.busy=false;msg("\"Get those DOWN!\"",'Odessa','embarrassed/embarrassed','outraged')},5200);
+    return;
+  }
+  const L={
+    fgpot:["Empty. Like Terry's soul.",'idle/deadpan'],
+    pots:["Empty pots. Odessa's still sore about her dinner. "+E('seed — pots after the lobsters are freed'),'shrug/deadpan'],
+    boat:["Odessa's rowboat, upside down. Like her mood. "+E('seed — the rowboat'),'idle/wry'],
+    bench:["A bench for staring at the sea. Terry's full-time job. "+E('seed — the bench'),'idle/deadpan'],
+    barrow:["Coal for her stove. She won't come down for that either. "+E('seed — the coal barrow'),'shrug/eyeroll'],
+    sign:["“To Town.” Every lamp in it is waiting on me. "+E('seed — the bridge sign'),'sigh/sigh'],
+    barrel:[S.bucket==='set'?"The barrel makes a good stand for the bucket. Right under the pulley.":S.bucket==='held'?"Rain barrel, right under the pulley. Good height for a bucket.":S.up?"Rain barrel, right under the rope end. Something to carry the can could sit on top.":"Rain barrel, right under the pulley. Odessa's whole water supply, and she still won't come down for it.",'think/think'],
+    cottage:["Brindle. Lights out until I get back. "+E('seed — the town'),'think/think'],
+    boats:["Fishing boats. They'll want lights by dark. "+E('seed — boats at sea'),'think/think'],
+    boulder:["A big mossy rock. It's having a calmer day than me. "+E('seed — the boulder'),'idle/wry'],
+    notice:["“Brindle Lighthouse.” AKA Odessa's crib.",'idle/wry'],
+    pulley:[!S.up?"A pulley under her window. No rope, and way too high."
+      :onPerch?"Rope's over the pulley. Terry's up on the mast, holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
+      :"Pete's rope runs over the pulley, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
+    perch:[S.up&&!S.down?"Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'),'think/think'],
+    rockL:[S.down?"Terry, face-first in the tin. All that gull is what's holding the bucket up. "+E('joke — Terry eating on the big rock'):S.up?"A big flat rock, right under Terry's yardarm. "+E('seed — the big rock'):"A big flat rock under the pulley. "+E('seed — the big rock'),S.down?'idle/wince':'think/think'],
+    basket:[!S.up?(S.canIn?"Bucket, can, pulley. No rope yet.":"Bucket's set. Pulley still needs a rope.")
+      :!S.tied?"Bucket's on the barrel, right under the rope end. Tie it on.":S.canIn?"The bucket's tied on, with the empty can inside.":"The bucket's tied on and ready to go up.",'idle/wry'],
+    post:[!S.up?"Terry. Snatches anything edible and eats it somewhere high. Like that pulley. "+E('Terry intro')
+      :onPerch?"Terry's rock, with no Terry on it. He won't come all the way back here while he's got the rope. "+E('joke — empty rock')
+      :"Terry's rock. He's over on the big rock now, with the tin. "+E('joke — Terry and the tin'),S.down?'idle/wince':'idle/deadpan'],
+    flags:["Odessa's message to passing ships. "+E('Easter egg — the flags spell '+FLAGWORD+'; Wren\'s line if any'),'think/smug'],
+    door:["Locked. Whatever goes up goes up the outside. "+E('joke — look at the door'),'shrug/deadpan'],
+    clouds:["A cloud in no hurry. Unlike me. "+E('joke — look at a cloud'),'think/think'],
+    sky:["Dark in an hour. I need that oil. "+E('joke — look at the sky'),'think/think'],
+    sea:[S.sealed?"The sea. Terry would do anything for a fish. "+E('joke — look at the sea'):"Terry's been staring at it all day. "+E('joke — look at the sea'),'idle/wry'],
+    grass:[S.pegTaken?"Salt-burned grass. At least Odessa's bloomers aren't in it. "+E('joke — grass after bloomers'):"Salt-burned grass. Everything useful today is up off the ground. "+E('joke — look at the grass'),S.pegTaken?'embarrassed/wince':'idle/deadpan'],
+    rocks:["Rocks. Terry's rock is the one that matters. "+E('joke — look at the rocks'),'shrug/deadpan'],
+    tower:["Too smooth to climb. The pulley's the only way up. "+E('joke — look at the lighthouse'),'think/think'],
+    line:["One pair of bloomers lighter. I've got my peg. "+E('joke — second look at the washing line'),'embarrassed/wince'],
+    socks:[S.pegTaken?"Got my peg. Leave her the socks. "+E('joke — socks after the peg'):"Socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
+    costume:[S.pegTaken?"A striped bathing costume. One peg's all you need, and you have it. "+E('joke — costume after the peg'):"Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
+    nightshirt:[S.pegTaken?"Odessa's nightshirt. You have a peg already. Don't push your luck. "+E('joke — nightshirt after the peg'):"Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
+    bloomers:["Way too high. And honestly, they suit it. "+E('joke — bloomers flag'),'embarrassed/wince'],
+  };
+  msg(L[spot][0],null,L[spot][1]);
+}
+// rope that follows Terry's beak while he flies
+function liveRope(x0,y0,ms,done){
+  const P=[...$('liveRope').children],T=$('terry'),t0=performance.now();
+  (function f(now){
+    const m=new DOMMatrix(getComputedStyle(T).transform),bx=m.e,by=m.f-34;
+    const d=`M${x0} ${y0} Q${(x0+bx)/2} ${Math.max(y0,by)+40} ${bx} ${by}`;P.forEach(p=>p.setAttribute('d',d));
+    if(now-t0<ms)requestAnimationFrame(f);else{P.forEach(p=>p.setAttribute('d',''));done&&done()}
+  })(t0);
+}
+// ---------- Odessa comes down (Eric, Dec 10): she never said she wouldn't come down to GIVE it ----------
+const ODS={stand:[235,425,.5],walk:[272,422,.5],give:[387,428,.63]};const OH=y=>WH(y)*.74;
+const OD={x:352,y:368,pose:'stand',flip:false};
+function odDraw(){const [w,hh,ax]=ODS[OD.pose],k=OH(OD.y)/hh,W=w*k,H=hh*k,im=$('odFullImg'),g=$('odFull');
+  im.setAttribute('href',SP('od_'+OD.pose));im.setAttribute('width',W.toFixed(1));im.setAttribute('height',H.toFixed(1));
+  im.setAttribute('x',(OD.x-W*ax).toFixed(1));im.setAttribute('y',(OD.y-H).toFixed(1));
+  const fx=OD.flip?`translate(${(2*OD.x).toFixed(1)} 0) scale(-1 1) `:'',wd=OD.waddle||0;
+  g.setAttribute('transform',fx+`rotate(${wd.toFixed(2)} ${OD.x.toFixed(1)} ${OD.y.toFixed(1)})`+(OD.bob?` translate(0 ${(-OD.bob).toFixed(2)})`:''))}
+function odWalk(to,done){const pts=route([OD.x,OD.y],to),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const tot=L[L.length-1];let s=0,last=performance.now(),ph=0;OD.pose='walk';$('odFull').style.display='';
+  (function f(now){const dt=Math.min(50,now-last);last=now;s=Math.min(tot,s+dt*.075);ph+=dt/190;
+    let j=1;while(j<pts.length-1&&L[j]<s)j++;const k=(s-L[j-1])/((L[j]-L[j-1])||1);
+    const nx=pts[j-1][0]+(pts[j][0]-pts[j-1][0])*k,ny=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
+    if(Math.abs(nx-OD.x)>.3)OD.flip=nx>OD.x;OD.x=nx;OD.y=ny;OD.waddle=3*Math.sin(ph);OD.bob=1.6*Math.abs(Math.sin(ph));odDraw();
+    if(s<tot)requestAnimationFrame(f);else{OD.waddle=0;OD.bob=0;OD.pose='stand';odDraw();done&&done()}})(last)}
+function doorSwing(open,ms,done){const D=$('doorOpen'),L=$('doorLeaf');D.style.display='';const a=open?1:.14,b=open?.14:1,t0=performance.now();SFX.creak(ms);
+  (function f(now){const u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u),k=a+(b-a)*e;L.style.transform=`scaleX(${k.toFixed(4)})`;L.style.filter=`brightness(${(.55+.45*k).toFixed(3)})`;
+  if(u<1)requestAnimationFrame(f);else{if(!open)D.style.display='none';done&&done()}})(t0)}
+function finale(){
+  const B=$('basket'),[wx,wy]=SPOTW[wrenAt]||SPOTW.m5;
+  // 1: she hauls the bucket in to the sill
+  setTimeout(()=>{odessa('impatient');const t0=performance.now();(function f(now){const u=Math.min(1,(now-t0)/700),e=u*u*(3-2*u);S.swing=110*e;
+      B.style.transform=`translate(${S.swing}px,${-S.lift-8*e}px)`;if(u<1)requestAnimationFrame(f)})(t0)},1500);
+  // 2: fills the can
+  setTimeout(()=>{S.canIn=false;renderScene();msg('"About time." '+E('Odessa line as she fills the can'),'Odessa','idle/wry','smug')},2500);
+  // 3: gone from the window...
+  setTimeout(()=>{hideMsg();odessa(null);$('winEmpty').style.display='';S.faceX=352;msg("…Where's she gone? "+E('placeholder — Wren as the window empties'),null,'think/think');setTimeout(()=>SFX.stairs(),900)},5000);
+  // 4: ...the door opens and she stands on the step with the full can. The player walks Wren over for it.
+  setTimeout(()=>doorSwing(true,550),8200);
+  setTimeout(()=>{hideMsg();OD.x=354;OD.y=368;OD.pose='walk';odDraw();
+    odWalk([356,384],()=>{const [cx]=SPOTW[wrenAt]||SPOTW.m5;OD.pose='give';OD.flip=cx>OD.x;odDraw();S.odWait=true;S.busy=false;
+      msg("Odessa's on the doorstep, holding out the can. "+E('placeholder — Odessa waiting at the door'),null,'think/brow')})},8800);
+}
+function takeCan(){S.odWait=false;S.busy=true;
+  walkTo('mod',()=>{S.faceX=OD.x;OD.flip=true;odDraw();
+    msg("“What? You said you weren't coming down!” "+E("placeholder — Wren's line"),'Wren','really/brow');
+    setTimeout(()=>{msg("I said I wasn't coming down to GET the can.",'OdessaG','unimpressed/deadpan')},3200);
+    setTimeout(()=>{add('fullCan');renderItems();OD.pose='stand';odDraw();
+      msg("Full can. "+E('placeholder — Wren takes the can'),null,'stare/stare');
+      odWalk([354,368],()=>{$('odFull').style.display='none';doorSwing(false,500);setTimeout(()=>{$('winEmpty').style.display='none'},1800);
+        setTimeout(()=>{hideMsg();S.won=true;S.busy=false;SFX.tada();$('stats').textContent=`Taps: ${S.taps} · Wrong tries: ${S.wrong} · Hints: ${S.hints}`;$('win').classList.add('on')},2200)})},7000)})}
+// ---------- lobster gag (Eric): Wren lets them go, they scuttle off to the sea, Odessa wanted them for dinner ----------
+const LOBS=[[992,289,.875],[968,308,.875],[1046,345,.9]];
+function lobsDraw(){$('lobIn').innerHTML=S.freed?'':LOBS.map(([x,y,k],i)=>`<image id="lob${i}" href="${SP('lobster')}" x="${(x-32*k).toFixed(1)}" y="${(y-37*k).toFixed(1)}" width="${(64*k).toFixed(1)}" height="${(37.5*k).toFixed(1)}" style="filter:brightness(1.05)"/>`).join('');$('lobMesh').style.display=S.freed?'none':''}
+function lobPose(e,x,y,kk,fl,r){e.setAttribute('x',(x-32*kk).toFixed(1));e.setAttribute('y',(y-37*kk).toFixed(1));e.setAttribute('width',(64*kk).toFixed(1));e.setAttribute('height',(37.5*kk).toFixed(1));
+  e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${fl} 1) rotate(${r.toFixed(1)}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`)}
+function splashAt(x,y,k){const FR=[['s_1',46,30],['s_2',80,81],['s_3',72,50]],e=document.createElementNS('http://www.w3.org/2000/svg','image');$('lobs').appendChild(e);let n=0;SFX.crash(x);
+  (function step(){if(n>=FR.length){e.remove();return}const [nm,w0,h0]=FR[n],w=w0*k,h=h0*k;e.setAttribute('href',SP(nm));e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('x',x-w/2);e.setAttribute('y',y-h+8*k);n++;setTimeout(step,n===2?420:260)})()}
+function freeLobsters(){
+  if(S.down)return msg("Not now. Odessa's got her hands full. "+E('joke — pots during the finale'),null,'shrug/deadpan');
+  S.busy=true;walkTo('mpot',()=>{S.faceX=1000;S.faceY=320;react('reach/determined',true);SFX.creak(500);
+    setTimeout(()=>{S.lobGo=true;$('lobMesh').style.display='none';const els=LOBS.map((_,i)=>$('lob'+i));els.forEach(e=>{e.style.filter='';$('lobs').appendChild(e)});let yelled=false;
+      // out of the pots, down the path past the lighthouse (and Odessa), across the front of the grass, over the rocks into the sea
+      // routed like Wren (around the rocks, mast and bucket), out of the pots, past the lighthouse, across the grass,
+      // onto the low rock shelf, then over its lip: the clip follows the painted rock edge, so they drop out of sight behind it
+      els.forEach((e,i)=>{const [x0,y0,k]=LOBS[i],g=document.createElementNS('http://www.w3.org/2000/svg','g');$('lobs').appendChild(g);g.appendChild(e);
+        const a=[x0-24,380+i*4],R=route(a,[-30,438+i*6]),P=[[x0,y0],...R,[-58,420+i*3],[-84+i*6,403]],L=[0];
+        for(let j=1;j<P.length;j++)L.push(L[j-1]+Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));
+        const tot=L[L.length-1],t0=performance.now()+i*700,ms=tot/.2;
+        (function f(now){const u=Math.max(0,Math.min(1,(now-t0)/ms)),d=u*tot;let j=1;while(j<P.length-1&&L[j]<d)j++;const q=(d-L[j-1])/((L[j]-L[j-1])||1),dx=P[j][0]-P[j-1][0],
+            x=P[j-1][0]+dx*q,y=P[j-1][1]+(P[j][1]-P[j-1][1])*q-Math.abs(Math.sin(d/7))*1.4,r=Math.sin(d/4)*6,kk=k*(1+Math.max(0,y-300)/170),fl=dx<0?-1:1;
+          lobPose(e,x,y,kk,fl,r);{const behind=y<ROCK.base-4&&Math.abs(x-ROCK.x)<130,want=behind?$('rockT'):null;if(behind&&g.nextSibling!==want)want.parentNode.insertBefore(g,want);else if(!behind&&g.parentNode!==$('lobs'))$('lobs').appendChild(g)}
+          if(!yelled&&x<430){yelled=true;odessa('outraged');msg("Hey! That was my dinner!",'Odessa','embarrassed/embarrassed','outraged');setTimeout(()=>{S.faceX=352;msg("Oops. Sorry, Odessa! Well… back to sea, lads!",null,'embarrassed/embarrassed')},2600)}
+          if(u<1)return requestAnimationFrame(f);
+          // over the lip: tip nose-down and sink behind the rock edge
+          g.setAttribute('clip-path','url(#lipClip)');const t1=performance.now();
+          (function drop(now){const v=Math.min(1,(now-t1)/650),yy=y+38*v*v,rr=-28*v;lobPose(e,x-4*v,yy,kk,fl,rr*fl*-1);if(v<1)requestAnimationFrame(drop);else{g.remove();SFX.crash(-100)}})(t1)})(performance.now())});
+      setTimeout(()=>{S.freed=true;lobsDraw();S.busy=false},8200)},900)});
+}
+// ---------- haul (pull the free end) ----------
+function haul(){
+  if(!S.tied){return msg("Pull now and the rope slides off. Tie the other end to "+(S.bucket==='set'?"the bucket":"something to carry the can")+" first. "+E('joke — pulling an untied rope'),null,'think/wince')}
+  if(!S.canIn){return msg("Empty bucket goes up. Nothing in it. Back down. "+E('joke — hauling an empty bucket'),null,'shrug/eyeroll')}
+  S.busy=true;wrenAt='haul';S.hauling=true;$('h_haul').style.display='none';
+  const B=$('basket');B.style.transition='none';
+  const lift=(to,ms)=>{const from=S.lift||0,t0=performance.now();(function f(now){const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;S.lift=from+(to-from)*e;B.style.transform=`translateY(${-S.lift}px)`;if(u<1)requestAnimationFrame(f)})(t0)};
+  lift(152,1500);SFX.creak(1500);setTimeout(()=>{lift(0,1300);SFX.creak(1300)},3400);
+  msg("Hand over hand. Up she goes.",null,'haul/determined');react('haul/determined',true);
+  setTimeout(()=>{msg("\"About time.\" "+E('Odessa line as she fills the can'),'Odessa','haul/eyeroll','smug');react('haul/eyeroll',true)},1600);
+  setTimeout(()=>{S.canIn=false;S.hauling=false;wrenAt='m6';renderScene();add('fullCan');renderItems();msg('You let the bucket back down and take out the full oil can.',null,'triumph/pleased');react('triumph/pleased',true)},4900);
+  setTimeout(()=>{S.won=true;S.busy=false;SFX.tada();$('stats').textContent=`Taps: ${S.taps} · Wrong tries: ${S.wrong} · Hints: ${S.hints}`;$('win').classList.add('on')},6400);
+}
+// ---------- use item on spot ----------
+function sealedNo(){S.wrong++;renderItems();return msg("It's still sealed shut. Have a closer look at the tin first. "+E('joke — trying to use the sealed tin'),null,'stare/stare')}
+function use(k,spot){aim(spot);
+  if(k==='ropeEnd'){if(['basket','ropeend','pulley','bucket','door','wren'].includes(spot)&&S.bucket==='set'){tieDone();return msg("Bowline on the handle. Bucket's on the rope. "+E('joke — tying the bucket'),null,'idle/determined')}
+    S.wrong++;return msg(spot==='barrel'&&S.bucket!=='set'?"Tie the rope to a barrel? It'd never go up. The bucket by the door would do.":"You're not tying the rope to "+(SPOT[spot]||'that')+". It needs to carry a can. "+E(`joke — tie rope end to ${SPOT[spot]||spot}`),null,wrongR())}
+  if(k==='sardines'&&S.sealed){if(terryHere(spot))flap();return sealedNo()}
+  if(spot==='post'&&S.terryGone){flap();return msg("He's sulking. Give him a minute. "+E('joke — Terry sulking, won\'t take it'),null,'shrug/deadpan')}
+  const nm=NAME[k].toLowerCase().replace("pete's","Pete's");
+  const onPerch=S.up&&!S.down;
+  if(terryHere(spot))flap();
+  if(S.rb&&ROPES.includes(k)&&['barrel','basket','pulley'].includes(spot)){S.wrong++;return msg("The bucket can stand there once the other end's up over the pulley. "+(k==='bait'?"Terry can take it up.":"I can't reach that high.")+" "+E('joke — tied bucket under the pulley too soon'),null,'think/think')}
+  if(k==='bait'&&spot==='post'&&!S.up){
+    remove('bait');renderItems();S.busy=true;S.ropeFlight='up';S.wrapped=false;S.endY=410;fly(false);renderScene();
+    S.endY=PC.y+6;
+    tweenTerry([[640,412],[540,300],[390,170],[268,98],[214,84],[178,80],[150,77]],3000,(x,y,u)=>{if(!S.wrapped&&u>.6&&x<PC.x+2)S.wrapped=true;if(S.wrapped)S.endY=Math.min(214,S.endY+5)},
+      ()=>{S.up=true;S.ropeFlight=null;S.flying=false;S.endY=214;renderScene();
+        // rope already tied to the bucket: Wren carries the bucket over and stands it on the barrel under the pulley
+        if(rb)walkTo('m4',()=>{S.bucket='set';S.canIn=rb.can;S.rb=null;setRB();tieDone();S.busy=false;
+          msg("Bucket on the barrel, right under the pulley."+(S.canIn?" Now Terry needs a reason to come down.":" Now the can goes in.")+" "+E('joke — bucket set on the barrel'),null,'idle/determined')})});
+    const rb=S.rb;
+    msg("Got it! He's dragged the rope up over the pulley"+(rb?", and the bucket's still tied to my end.":", and the loose end's dangling underneath."+(S.bucket==='set'?" Right over the bucket.":" Nothing on it to carry the can, though."))+" "+E('joke — Terry takes the bait'),null,'laugh/laugh');
+    if(!rb)setTimeout(()=>{S.busy=false},3100);return;
+  }
+  if(k==='sardines'&&spot==='post'&&onPerch){S.wrong++;return msg("He won't fly all the way back here with the rope. Somewhere right under him. "+E('joke — tin on the far rock'),null,'think/think')}
+  if(k==='sardines'&&spot==='rockL'&&onPerch){
+    // physics: the gull's weight comes down, so the load on the other end goes up. Only worth it with the can tied on.
+    if(!S.tied)return msg("Not yet. If he comes down for these now, he'll drag the rope clean off the pulley. Tie the bucket on first. "+E('joke — tin before the bucket is tied'),null,'think/wince');
+    if(!S.canIn)return msg("Not yet. Down he'd come, and up would go an empty bucket. Can in first. "+E('joke — tin before the can is in'),null,'think/think');
+    remove('sardines');renderItems();S.busy=true;S.tinOn=true;S.ropeFlight='down';fly(false);renderScene();
+    const B=$('basket');B.style.transition='none';SFX.creak(2600);
+    tweenTerry([[150,77],[130,170],[148,300],[176,414]],2600,(x,y,u)=>{S.lift=66*u;B.style.transform=`translateY(${-S.lift}px)`},
+      ()=>{S.down=true;S.ropeFlight=null;S.flying=false;renderScene();finale()});
+    msg("Tin on the big rock. Down he glides with the rope… and a gull full of sardines outweighs an empty bucket! "+E('joke — Terry hauls the bucket'),null,'laugh/laugh');
+    return;
+  }
+  if(k==='sardines'&&(spot==='pulley'||spot==='perch')&&onPerch){S.wrong++;return msg("He's interested, but not enough to leave the rope. Put them somewhere he'd have to come down to. "+E('joke — waving sardines at Terry up top'),null,'reach/deadpan')}
+  if((k==='bucket'||k==='bucketCan')&&(spot==='barrel'||spot==='basket'||spot==='ropeend'||spot==='pulley')){
+    remove(k);S.bucket='set';S.canIn=k==='bucketCan';renderItems();renderScene();
+    if(S.up&&!S.tied&&tieMode==='take'){tieDone();return msg("Bucket down, bowline on. Done. "+E('joke — tying the bucket'),null,'idle/determined')}
+    return msg("Bucket on the barrel, right under the pulley."+(!S.up?" Now, a rope over it.":" Tap the rope end to tie on.")+" "+E('joke — setting the bucket down'),null,'idle/determined')}
+  if(k==='can'&&spot==='barrel'&&S.bucket!=='set'){S.wrong++;return msg("It just sits there. It needs something to ride up in. "+(S.bucket==='found'?"There's an old bucket lying by the lighthouse.":"What about that old bucket?"),null,'shrug/deadpan')}
+  if(k==='can'&&spot==='bucket'){S.wrong++;return msg("Pick the bucket up first, then put the can in it.",null,'shrug/deadpan')}
+  if(k==='can'&&spot==='basket'){
+    remove('can');renderItems();S.canIn=true;renderScene();
+    const why=!S.up?" No rope over the pulley yet, though."
+      :!S.tied?" Now tie the rope on."
+      :!S.down?" Now Terry needs a reason to come down."
+      :"";
+    return msg("Can's in the bucket."+why+" "+E('joke — can in the bucket'),null,!S.up?'shrug/deadpan':'idle/pleased');
+  }
+  if(spot==='post'&&(onPerch||S.down)){S.wrong++;return msg(`Nothing on the rock now. ${E(`joke — use ${nm} on the empty rock`)}`,null,'shrug/deadpan')}
+  if(spot==='rockL'&&S.down){S.wrong++;flap();return msg(`Terry's too busy with the sardines to care. ${E(`joke — use ${nm} on Terry eating`)}`,null,'idle/wince')}
+  if(k==='can'&&spot==='basket'){return}
+  if(k==='sardine'&&spot==='post'&&!S.up){remove('sardine');renderItems();return msg("Gulp. Gone. Next one gets tied to something. "+E('joke — feeding Terry the single sardine'),null,'startled/shocked')}
+  S.wrong++;if(spot==='post')flap();
+  const sp=SPECIFIC[k+'|'+spot];
+  if(sp)return msg(sp[0],null,sp[1]);
+  msg(WRONG[spot](nm),null,HIGH[spot]?'reach/deadpan':wrongR());
+}
+// ---------- combine ----------
+const COMBO={
+  'bucket+can':{out:'bucketCan',txt:"Can in the bucket. Now, a way up. "+E('joke — can in the bucket'),r:'idle/pleased'},
+  'bucket+rope':{fail:"Rope over the pulley first, then the bucket. "+E('joke — rope on the bucket in the satchel'),r:'think/think'},
+  'bucket+sardines':{fail:"A bucket of sardines. Terry's dream. Not yours. "+E('joke — sardines in the bucket'),r:'idle/wince'},
+  'can+sardines':{fail:"Extra oily! No. "+E('your line — sardines in the oil can'),r:'laugh/laugh'},
+  'can+rope':{fail:"Doesn't fit. Wouldn't help. "+E('joke — rope in the oil can'),r:'facepalm/eyeroll'},
+  'can+peg':{fail:"Now it's an oil can with a peg on it. "+E('joke — peg on the oil can'),r:'shrug/deadpan'},
+  'rope+sardine':{fail:"Too slippery. Needs something to pinch it. "+E('joke — sardine won\'t stay on rope'),r:'think/wince'},
+  'rope+sardines':{fail:"Not the whole tin. Just one sardine. "+E('joke — whole tin on the rope'),r:'shrug/deadpan'},
+  'can+sardine':{fail:"Extra oily! No. "+E('your line — sardine in the oil can'),r:'laugh/laugh'},
+  'peg+rope':{out:'ropePeg',txt:"Peg on the rope. "+E('joke — rope with peg'),r:'idle/pleased'},
+  'ropePeg+sardine':{out:'bait',txt:"Sardine in the peg. Gull bait. "+E('joke — baited rope'),r:'idle/determined'},
+  'peg+sardine':{out:'pegFish',txt:"Sardine in the peg. "+E('joke — peg with sardine'),r:'idle/determined'},
+  'ropePeg+sardines':{fail:"Not the whole tin. Tap the tin and take just one sardine out. "+E('joke — whole tin in the peg'),r:'shrug/deadpan'},
+  'peg+sardines':{fail:"Not the whole tin. Just one sardine. "+E('joke — whole tin in the peg'),r:'shrug/deadpan'},
+  'pegFish+rope':{out:'bait',txt:"Peg and sardine on the rope. "+E('joke — baited rope'),r:'idle/smug'},
+};
+function combine(a,b){
+  if(S.sealed&&(a==='sardines'||b==='sardines')){S.sel=null;return sealedNo()}
+  const key=[a,b].sort().join('+');const c=COMBO[key];
+  S.sel=null;
+  {const rp=ROPES.includes(a)?a:ROPES.includes(b)?b:null,o=rp===a?b:a;
+   // rope (plain, pegged or baited) + bucket: tie it on now; the other end still has to go up over the pulley
+   if(rp&&(o==='bucket'||o==='bucketCan')){S.wrong++;renderItems();
+     return msg("Not yet. If I tie it on now, Terry's dragging a bucket up there. Rope over the pulley first, then tie the bucket to the end that comes down. "+E('joke — tying the bucket on too early'),null,'think/think')}
+   if(rp&&o==='can'&&S.rb&&!S.rb.can){remove('can');S.rb.can=true;setRB();renderItems();return msg("Can's in the tied-on bucket. "+E('joke — can in the bucket'),null,'idle/pleased')}}
+  // rope end (already over the pulley) + bucket: tie on, then set the bucket on the barrel under the pulley
+  if((a==='ropeEnd'||b==='ropeEnd')&&['bucket','bucketCan'].includes(a==='ropeEnd'?b:a)){const o=a==='ropeEnd'?b:a;renderItems();S.busy=true;
+    walkTo('m4',()=>{remove(o);S.bucket='set';S.canIn=o==='bucketCan';tieDone();S.busy=false;
+      msg("Bowline on the handle, bucket on the barrel."+(S.canIn?"":" Now the can goes in.")+" "+E('joke — tying the bucket'),null,'idle/determined')});return}
+  if(!c){S.wrong++;renderItems();return msg(`Not sure that helps. ${E(`joke — combine ${NAME[a]} with ${NAME[b]}`)}`,null,wrongR())}
+  if(c.fail){S.wrong++;renderItems();return msg(c.fail,null,c.r)}
+  if(a!==c.keep)remove(a);if(b!==c.keep)remove(b);add(c.out);renderItems();msg(c.txt,null,c.r);
+}
+// ---------- hints ----------
+function hint(){
+  if(S.won||S.busy)return;
+  const [H,key]=hintLines(true);
+  if(S.tierKey!==key){S.tier=0;S.tierKey=key}
+  S.hints++;const t=Math.min(S.tier,2);
+  msg.box=true;say(H[t],null,`<span class="tier">Hint ${t+1} of 3${t<2?' · tap Hint again for more':''}</span>`);
+  react(t<2?'think/think':'idle/smug');
+  S.tier=Math.min(S.tier+1,2);
+}
+function hintLines(full){
+  const has=k=>S.inv.includes(k);
+  let key,H;
+  if(S.odWait){key='O';H=['Odessa came down after all.','She\'s on the doorstep, holding out the can.','Tap Odessa at the door.'];}
+  else if(S.loot){key='L';H=['Something of yours is missing.','Terry dropped it on the rocks at the foot of the lighthouse.','Tap the rocks beside the lighthouse to get it back.'];}
+  else if(S.sealed&&!S.up){key='S';H=['Something in Wren\'s satchel isn\'t ready to use yet.','The tin of sardines is still sealed. Tap it in Wren\'s satchel for a closer look.','Tap the tin of sardines, then "Open it".'];}
+  else if(!S.up){
+    key='A';let ans="Tap the open tin and take one sardine. Clip the clothespeg onto Pete's rope, pinch the sardine in the peg, then give the baited rope to Terry.";
+    if(has('bait'))ans='Give the rope with sardine bait to Terry.';
+    else if(has('ropePeg'))ans=has('sardine')?'Drag the sardine onto the rope with the peg, then give it to Terry.':'Tap the tin to take one sardine, put it in the peg on the rope, then give it to Terry.';
+    else if(has('pegFish'))ans='Clip the peg with the sardine onto Pete\'s rope, then give it to Terry.';
+    else if(!S.pegTaken)ans="Take the clothespeg off Odessa's bloomers and clip it onto Pete's rope. Tap the tin to take one sardine, pinch it in the peg, then give the baited rope to Terry.";
+    H=['The can needs a rope run over that pulley, and you can\'t reach it. Who around here can get up high?',
+       'Terry takes anything edible somewhere high to eat it, and the signal mast\'s yardarm, right by the pulley, is his favourite spot. If a sardine were on the end of the rope… but a sardine won\'t hold on a rope on its own. It needs something to fasten it.',ans];
+  }else if(!S.tied&&S.bucket!=='set'){key='F';H=['The rope end is dangling from the pulley, but there\'s nothing on it to carry the can.','There\'s an old bucket lying at the foot of the lighthouse.',S.bucket==='found'?'Take the old bucket by the lighthouse door and set it on the rain barrel, right under the dangling rope end.':'Drag the bucket onto the rain barrel, right under the dangling rope end.'];}
+  else if(!S.tied){key='B';H=['The rope is over the pulley, but the near end is just dangling.','That end hangs right over the bucket. It needs tying on.',(tieMode==='take'?(S.bucket==='set'?'Tap the dangling rope end, or the bucket, and Wren ties them together.':'Drag the old bucket onto the rain barrel. Wren ties the rope on.'):tieMode==='steps'?'Tap the rope end, then tap the bowline steps in order: loop, round the handle, up, round the back, down.':'Tap the rope end, or the bucket, to tie the rope to the bucket.')];}
+  else if(!S.canIn){key='D';H=['The bucket is tied on. What needs to go up to Odessa?','Odessa fills whatever reaches her window.','Put the empty oil can in the bucket.'];}
+  else{key='C';H=['The bucket needs to go up, and Terry is holding the other end of the rope up on the mast.','Terry comes down for food, but he won\'t go far from the rope. A gull full of sardines weighs more than an empty bucket.','Put the tin of sardines on the big rock under the pulley.'];}
+  return [H,key];
+}
+// ---------- input ----------
+['items','bagGrid'].forEach(id=>$(id).addEventListener('click',e=>{
+  if(dragged){dragged=false;return}
+  const b=e.target.closest('.it');if(!b||S.busy||S.won)return;S.taps++;
+  const k=b.dataset.k;
+  if(S.sel===k){S.sel=null;renderItems();return hideMsg()}
+  zoom(k);
+}));
+function zoom(k){
+  S.zk=k;$('zImg').src=SP(ZOOM[k]);$('zName').textContent=NAME[k];$('zDesc').textContent=DESC[k];
+  $('zOpen').style.display=k==='sardines'&&S.sealed?'':'none';
+  $('zTake').style.display=k==='sardines'&&!S.sealed&&!S.up&&!['sardine','pegFish','bait'].some(x=>S.inv.includes(x))?'':'none';$('zoom').classList.add('on');
+  react(k==='sardines'&&S.sealed?'idle/think':DESCR[k]||'idle/wry');
+}
+$('zClose').onclick=()=>{$('zoom').classList.remove('on')};
+$('zTake').onclick=()=>{$('zoom').classList.remove('on');add('sardine');setSard(SARD1);renderItems();
+  msg("One sardine. The others look away. "+E('joke — taking one sardine'),null,'idle/wince')};
+$('zoom').onclick=e=>{if(e.target.id==='zoom')$('zoom').classList.remove('on')};
+$('zOpen').onclick=()=>{S.sealed=false;setSard(SARD0);renderItems();
+  $('zImg').src=SP(ZOOM.sardines);$('zName').textContent=NAME.sardines;$('zDesc').textContent=DESC.sardines;$('zOpen').style.display='none';
+  msg("Ugh. Even the sardines can't look. A gull would come a long way for this. "+E('joke — opening the tin'),null,'idle/wince');zoom('sardines')};
+$('scene').addEventListener('click',e=>{
+  if(held){held=false;return}
+  if(walking){if(S.busy)return;stopWalk()}
+  if(S.busy||S.won)return;
+  const h=e.target.closest('.hs');S.taps++;
+  if(!h){if(S.sel){S.sel=null;renderItems()}hideMsg();return}
+  const spot=h.dataset.spot;if(spot==='grass'&&!S.sel){hideMsg();return walkFree(e.clientX,e.clientY)}
+  if(S.sel){const k=S.sel;S.sel=null;renderItems();walkTo(MARK[spot],()=>use(k,spot))}else walkTo(MARK[spot],()=>look(spot));
+});
+// press and hold anywhere on the scene: a dot on every hotspot for 2 seconds
+let held=false,holdT=0;
+function showDots(){const g=$('dots');g.innerHTML='';
+  document.querySelectorAll('#scene .hs:not(.scen):not(#wrenG)').forEach(h=>{if(!h.getClientRects().length||getComputedStyle(h).display==='none')return;const t=h.querySelector('.hit');if(!t)return;const b=t.getBBox();
+    g.insertAdjacentHTML('beforeend',`<circle cx="${b.x+b.width/2}" cy="${b.y+b.height/2}" r="7"/>`)});
+  clearTimeout(showDots.t);showDots.t=setTimeout(()=>g.innerHTML='',2000)}
+$('scene').addEventListener('pointerdown',e=>{clearTimeout(holdT);held=false;holdT=0});
+['pointerup','pointercancel','pointerleave'].forEach(n=>$('scene').addEventListener(n,()=>clearTimeout(holdT)));
+$('scene').addEventListener('pointermove',e=>{if(e.pressure===0)return});
+// ---------- drag and drop ----------
+let drag=null,dragged=false;
+const ghost=$('ghost'),tip=$('tip');
+function targetAt(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const it=el.closest('.it');if(it&&it.dataset.k!==drag.k)return {el:it,kind:'item',k:it.dataset.k,name:NAME[it.dataset.k]};
+  const hs=el.closest('.hs');if(hs)return {el:hs,kind:'spot',spot:hs.dataset.spot,name:SPOT[hs.dataset.spot]};
+  return null;
+}
+function setOver(t){
+  if(drag.over&&drag.over.el!==(t&&t.el))drag.over.el.classList.remove('over');
+  drag.over=t;
+  if(t){t.el.classList.add('over');tip.textContent=(t.kind==='item'?'Combine with ':'Use on ')+t.name;tip.style.display='block'}
+  else tip.style.display='none';
+}
+const bagOpen=()=>$('bag').classList.contains('on');
+function openBag(){if(S.busy||S.won)return;renderItems();$('bag').classList.add('on');hideMsg()}
+function closeBag(){$('bag').classList.remove('on')}
+$('bagBtn').onclick=e=>{e.stopPropagation();bagOpen()?closeBag():openBag()};
+$('bagX').onclick=e=>{e.stopPropagation();closeBag()};
+$('bag').addEventListener('click',e=>{if(e.target.id==='bag')closeBag()});
+['items','bagGrid'].forEach(id=>$(id).addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.it');if(!b||S.busy||S.won)return;
+  drag={k:b.dataset.k,b,x0:e.clientX,y0:e.clientY,on:false,over:null,lift:e.pointerType==='mouse'?0:44,id:e.pointerId};
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+}));
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;
+    drag.on=true;if(bagOpen()&&!drag.b.closest('#bag'))closeBag();S.sel=null;$('status').textContent='';for(const x of $('items').children)x.classList.remove('sel');drag.b.classList.add('src');
+    ghost.innerHTML=img(drag.k);ghost.className='';ghost.style.opacity=1;ghost.style.display='block';
+    msg(`${NAME[drag.k]}…`,null,'think/think');
+  }
+  const x=e.clientX,y=e.clientY-drag.lift;
+  if(bagOpen()){const pr=$('bag').querySelector('.panel').getBoundingClientRect();if(x<pr.left-10||x>pr.right+10||y<pr.top-10||y>pr.bottom+10)closeBag()}
+  ghost.style.transform=`translate(${x}px,${y}px)`;tip.style.left=x+'px';tip.style.top=(y-30)+'px';
+  setOver(targetAt(x,y));
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.on)return;
+  dragged=true;setTimeout(()=>dragged=false,50);
+  tip.style.display='none';if(d.over)d.over.el.classList.remove('over');
+  const t=cancel?null:d.over;
+  if(!t){
+    const r=d.b.getBoundingClientRect();ghost.className='fly';
+    ghost.style.transform=`translate(${r.left+r.width/2}px,${r.top+r.height/2}px)`;
+    setTimeout(()=>{ghost.style.display='none';d.b.classList.remove('src')},360);hideMsg();react('idle/wry');return;
+  }
+  const r=t.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;ghost.className='fly';
+  ghost.style.transform=`translate(${cx}px,${cy}px) scale(.8)`;
+  S.taps++;S.busy=true;
+  setTimeout(()=>{S.busy=false;const go=()=>{
+    const w0=S.wrong;S.busy=false;
+    if(t.kind==='item')combine(d.k,t.k);else use(d.k,t.spot);
+    if(S.wrong>w0||S.inv.includes(d.k)){
+      S.busy=true;setTimeout(()=>{const slot=(bagOpen()?$('bagGrid'):$('items')).querySelector(`[data-k="${d.k}"]`),h=slot&&slot.getBoundingClientRect();
+        slot&&slot.classList.add('src');
+        const a=`translate(${cx}px,${cy}px) scale(.8)`,hx=h?h.left+h.width/2:cx,hy=h?h.top+h.height/2:cy;
+        const mid=`translate(${(cx+hx)/2}px,${Math.min(cy,hy)-80}px) scale(1.05)`,z=`translate(${hx}px,${hy}px) scale(1)`;
+        ghost.className='';
+        const anim=ghost.animate([{transform:a},{transform:mid,offset:.45},{transform:z}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?1:1000,easing:'ease-in-out',fill:'forwards'});
+        anim.onfinish=()=>{ghost.style.display='none';anim.cancel();
+          if(slot){slot.classList.remove('src');slot.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:350})}
+          S.busy=false};},1100);
+    }else{
+      ghost.style.transform=`translate(${cx}px,${cy}px) scale(.2)`;ghost.style.opacity=0;
+      setTimeout(()=>{ghost.style.display='none'},360);
+    }};
+    if(t.kind==='spot'){flashSpot(t.spot);walkTo(MARK[t.spot],go)}else go();
+  },320);
+}
+window.addEventListener('pointerup',e=>endDrag(e,false));
+window.addEventListener('pointercancel',e=>endDrag(e,true));
+
+$('hint').onclick=hint;
+// waves now and then throw spray up over the rocks behind the lighthouse
+(function waves(){const S2=[...document.querySelectorAll('.spl')];
+  const FR=[['s_1',46*1.5,30*1.5],['s_2',80*1.5,81*1.5],['s_3',72*1.5,50*1.5]];
+  const go=()=>{const e=S2[Math.floor(Math.random()*S2.length)],x=+e.dataset.x,y=+e.dataset.y;let k=0;e.style.opacity=1;
+    const step=()=>{if(k>=FR.length){e.style.opacity=0;return}const [n,w,h]=FR[k];e.setAttribute('href',SP(n));e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('x',x-w/2);e.setAttribute('y',y-h+14);if(k===0)SFX.crash(x);k++;setTimeout(step,k===2?420:260)};
+    step();setTimeout(go,3500+Math.random()*4500)};
+  setTimeout(go,2500)})();
+// font tryout: Aa cycles free fonts (kept between visits)
+const FONTS=['Cabin Condensed','Fraunces', 'Bree Serif', 'Young Serif', 'Balsamiq Sans', 'Grandstander', 'Itim', 'Short Stack', 'Andika', 'Atkinson Hyperlegible', 'Shantell Sans'];let fi=Math.max(0,FONTS.indexOf(localStorage.getItem('lhFont2')));
+const setFont=()=>{document.documentElement.style.setProperty('--gf','"'+FONTS[fi]+'"');localStorage.setItem('lhFont2',FONTS[fi]);setTimeout(layLabels,300)};setFont();
+$('fontBtn').onclick=()=>{fi=(fi+1)%FONTS.length;setFont();msg(`Font ${fi+1} of ${FONTS.length}: <b>${FONTS[fi]}</b>. Tap Aa again for the next one.`,null,'think/think')};
+// show the WHOLE painted scene on every screen (Eric, Dec 10): fit it above the satchel bar, never under it.
+// The strip below the scene holds the bar and Wren's portrait, so nothing covers the picture.
+function fitScene(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+  const sc=$('scene'),f=$('face'),a=w/h;document.body.classList.remove('side');
+  // extended painting spans x -560..1630, y -260..927; the core scene is -160..1230 x -200..727 and must always show whole.
+  // The satchel bar and portrait float over a band of filler art under the core.
+  const EX0=-560,EX1=1630,EY0=-260,EY1=927,band=($('bar').offsetHeight||90)+14;
+  let H=927/Math.max(.5,1-band/h),W=H*a;if(W<1390){W=1390;H=W/a}
+  let vw=Math.min(W,EX1-EX0),vh=Math.min(H,EY1-EY0);if(vw/vh>a)vh=Math.min(EY1-EY0,vw/a);else vw=Math.min(EX1-EX0,vh*a);
+  let x0=535-vw/2;x0=Math.max(EX0,Math.min(EX1-vw,x0));let y0=727+band*vh/h-vh;y0=Math.max(EY0,Math.min(EY1-vh,y0));
+  sc.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);{const v=$('vigR');v.setAttribute('x',x0);v.setAttribute('y',y0);v.setAttribute('width',vw);v.setAttribute('height',vh)}sc.setAttribute('preserveAspectRatio','xMidYMid meet');
+  sc.style.width=w+'px';sc.style.height=h+'px';sc.style.left='0px';sc.style.top='0px';
+  const sz=Math.max(56,Math.min(118,band+20));f.style.width=f.style.height=sz+'px';f.style.bottom='10px';f.style.left='10px';
+  sc.style.bottom='auto';sc.style.right='auto';sc.style.overflow='hidden';
+  if($('say').classList.contains('on'))placeSay()}
+addEventListener('resize',fitScene);fitScene();addEventListener('load',fitScene);document.fonts.ready.then(fitScene);new ResizeObserver(fitScene).observe($('stage'));
+$('lblBtn').onclick=e=>{const on=$('stage').classList.toggle('nolbl');e.currentTarget.setAttribute('aria-pressed',String(!on));layLabels()};
+// labels never overlap: push a clashing label down (or up near the bottom) until it is clear
+function layLabels(){
+  if($('stage').classList.contains('nolbl'))return;
+  const L=[...document.querySelectorAll('#scene .lbl')].filter(t=>t.getClientRects().length);
+  L.forEach(t=>{if(!t.dataset.y0)t.dataset.y0=t.getAttribute('y');t.setAttribute('y',t.dataset.y0)});
+  const placed=[],hit=(a,b)=>a.x<b.x+b.width+6&&b.x<a.x+a.width+6&&a.y<b.y+b.height+2&&b.y<a.y+a.height+2;
+  L.sort((a,b)=>a.dataset.y0-b.dataset.y0).forEach(t=>{
+    let y=+t.dataset.y0,dir=y>520?-1:1,n=0;
+    while(n++<20){t.setAttribute('y',y);const bb=t.getBBox();if(!placed.some(p=>hit(bb,p)))break;y+=dir*20}
+    placed.push(t.getBBox());
+  });
+  // keep every label inside the visible part of the scene
+  const sc=$('scene'),r=$('stage').getBoundingClientRect(),M=sc.getScreenCTM().inverse(),pt=sc.createSVGPoint();
+  pt.x=r.left;pt.y=r.top;const lo=pt.matrixTransform(M).x+6;pt.x=r.right;const hi=pt.matrixTransform(M).x-6;
+  L.forEach(t=>{if(!t.dataset.x0)t.dataset.x0=t.getAttribute('x');t.setAttribute('x',t.dataset.x0);const bb=t.getBBox();
+    if(bb.x<lo)t.setAttribute('x',+t.dataset.x0+(lo-bb.x));else if(bb.x+bb.width>hi)t.setAttribute('x',+t.dataset.x0-(bb.x+bb.width-hi))});
+}
+// preload every sprite so reactions swap instantly
+['w_'+Object.keys(WSZ).join(',w_'),'f_stare,f_brow,f_blink,f_sigh,f_wry,f_deadpan,f_smug,f_shocked,f_disgust,f_embarrassed,f_think,f_eyeroll,f_wince,f_laugh,f_determined,f_pleased','s_1,s_2,s_3,t_stand,t_fly,t_fly_empty,t_sardine,t_tin,t_sq1,t_sq2,o_outraged,o_eyeroll,o_smug,o_impatient,b_bucket,b_bucketCan,i_bucket,i_bucketCan,z_bucket,z_bucketCan,i_leftover,i_sardines,i_fine,z_fine,i_sardine,z_sardine,z_sardines,z_leftover,z_sardSealed,i_bait,i_ropePeg,i_pegFish,i_fullCan,i_peg']
+  .join(',').split(',').forEach(n=>{const i=new Image();i.src=SP(n)});
+function start(){
+  S=fresh();lastSig="";lastWrong=0;setRB();setSard(SARDX);$('loot').style.display='none';$('win').classList.remove('on');wrenAt='m1';walking=null;puppet(false);odessa(null);S.lift=0;S.swing=0;$('basket').style.transform='';$('winEmpty').style.display='none';$('odFull').style.display='none';$('doorOpen').style.display='none';hideMsg&&0;document.querySelectorAll('#lobs > image, #lobs > g:not(#lobIn)').forEach(e=>e.remove());$('lobIn').innerHTML='';
+  $('basket').style.transform='';
+  renderItems();renderScene();
+  msg.box=true;msg("Wren needs lamp oil before dark. Odessa has it, up in the lighthouse. From her window: “I'm not coming down to get that can!” So the empty can has to go up to her.<br><small>Tap to look. Drag items to use or combine.</small>",null,'idle/wry');S.introOd=true;
+}
+$('musBtn').onclick=e=>{e.stopPropagation();musOn=!musOn;localStorage.setItem('lhMus',musOn?'1':'0');$('musBtn').style.opacity=musOn?1:.45;if(musOn)startMusic();else MUS.pause()};$('musBtn').style.opacity=musOn?1:.45;
+$('tieBtn').onclick=e=>{e.stopPropagation();const i=(TIES.findIndex(t=>t[0]===tieMode)+1)%TIES.length;tieMode=TIES[i][0];localStorage.setItem('lhTie',tieMode);msg(`Rope tying, idea ${i+1} of ${TIES.length}: <b>${TIES[i][1]}</b>. Tap Tie again for the next idea.`,null,'think/think')};
+$('reset').onclick=()=>{localStorage.removeItem('lhSave');start()};$('again').onclick=()=>{localStorage.removeItem('lhSave');start()};
+// SAVE GAME: progress is kept on this device after every line and every few seconds, at calm moments only
+// (never mid-walk, mid-flight or during the finale). Opening the page again picks up where you left off.
+const SKIP=new Set(['busy','flying','tween','ropeFlight','holdEnd','hauling','bloomFlying','terryGone','awayT','lobGo','flapping','zk','sel','walk','lift','swing','odWait','won']);
+function saveGame(){if(S&&S.won){localStorage.removeItem('lhSave');return}if(!S||S.busy||S.flying||S.tween||S.ropeFlight||S.lobGo||S.down||S.won||walking||S.bloomFlying)return;
+  const o={};for(const k in S)if(!SKIP.has(k))o[k]=S[k];o.inv=[...S.inv];o.sardV=NAME.sardines===SARD1.n?1:NAME.sardines===SARD0.n?0:'X';o.at=SPOTW[wrenAt]||SPOTW.m1;
+  try{localStorage.setItem('lhSave',JSON.stringify(o))}catch(_){}}
+setInterval(saveGame,3000);
+function loadGame(){let o;try{o=JSON.parse(localStorage.getItem('lhSave')||'null')}catch(_){}if(!o||!o.inv)return false;
+  start();hideMsg();Object.assign(S,o);delete S.sardV;delete S.at;setSard(o.sardV===1?SARD1:o.sardV===0?SARD0:SARDX);setRB();
+  SPOTW.saved=o.at;wrenAt='saved';lastSig=progSig();lastWrong=S.wrong;$('lobIn').innerHTML='';lobsDraw();renderItems();renderScene();
+  msg("Welcome back. Picked up where I left off. (⚙ → New game to start over.)",null,'idle/wry');return true}
+['fontBtn','lblBtn','tieBtn','reset'].forEach(id=>$('gearMenu').appendChild($(id)));
+// ---------- help levels (Eric, Dec 10): Normal = no glow; Easy = yellow on everything you can tap;
+// Super Easy = cyan on what the puzzle still needs, yellow on the rest; Widdle Baby = Super Easy + labels.
+const HELP=['Normal','Easy','Super Easy','Widdle Baby'];let help=+(localStorage.getItem('lhHelp')??1);if(!(help>=0&&help<4))help=1;
+const NEED={line:()=>!S.pegTaken,post:()=>!S.up,bucket:()=>S.bucket==='found',barrel:()=>S.bucket==='held',basket:()=>S.bucket==='set'&&(!S.tied||!S.canIn),ropeend:()=>S.up&&!S.tied,rockL:()=>S.up&&!S.down,door:()=>!!S.odWait};
+function glowTargets(){const T=[];const add=(el,k,ring)=>{if(el)T.push([el,k,ring])};
+  document.querySelectorAll('.hs.sway').forEach(g=>g.querySelectorAll('image').forEach(i=>add(i,g.dataset.spot)));
+  document.querySelectorAll('#h_bucket image').forEach(i=>add(i,'bucket'));add($('basketImg'),'basket');add($('terryImg'),S.up&&!S.down?'perch':S.down?'rockL':'post');
+  add($('rockT'),'post');document.querySelectorAll('#bloomFlag image').forEach(i=>add(i,'bloomers'));add($('flagHoist'),'flags');add($('odFull'),'door');add($('ropeTip'),'ropeend');
+  document.querySelectorAll('.pOut[data-k]').forEach(e=>add(e,e.dataset.k,1));return T}
+function applyGlow(){if(!S)return;for(const [el,k,ring] of glowTargets()){
+    if(k==='door'&&ring&&S.odWait){el.style.display='none';continue}  // the doorway glow would sit behind her; she glows instead
+    if(help===0){if(ring)el.style.display='none';else el.style.filter='';continue}
+    const need=help>=2&&NEED[k]&&NEED[k](),c=need?'C':'Y';
+    if(ring){el.style.display='inline';el.style.filter=`url(#ring${c})`}else el.style.filter=`url(#glow${c})`}}
+setInterval(applyGlow,400);
+function setHelp(n,say){help=n;localStorage.setItem('lhHelp',n);$('helpBtn').textContent='Help: '+HELP[n];
+  const st=$('stage');if(n===3){st.classList.remove('nolbl')}else st.classList.add('nolbl');$('lblBtn').setAttribute('aria-pressed',String(n===3));layLabels();applyGlow();
+  if(say)msg(['Help: Normal. No glows. You\'re on your own.','Help: Easy. Everything you can tap glows yellow.','Help: Super Easy. Cyan glow = still needed for the puzzle. Yellow = just for fun.','Help: Widdle Baby. Cyan = needed, yellow = for fun, and everything is labelled.'][n],null,'idle/wry')}
+{const mk=(id,lab,get,set)=>{const b=document.createElement('button');b.className='btn';b.id=id;const t=()=>b.textContent=lab+': '+(get()?'On':'Off');t();b.onclick=e=>{e.stopPropagation();set(!get());t()};$('gearMenu').appendChild(b)};
+  mk('sfxBtn','Sound effects',()=>sfxOn,v=>{sfxOn=v;localStorage.setItem('lhSfx',v?'1':'0')});
+  mk('surfBtn','Waves',()=>surfOn,v=>{surfOn=v;localStorage.setItem('lhSurf',v?'1':'0');if(v)SURF.play().catch(()=>{});else SURF.pause()});}
+{const b=document.createElement('button');b.className='btn';b.id='fsBtn';const lab=()=>b.textContent=document.fullscreenElement?'Exit full screen':'Full screen';lab();document.addEventListener('fullscreenchange',()=>{lab();fitScene()});
+  b.onclick=e=>{e.stopPropagation();if(document.fullscreenElement){document.exitFullscreen();return}const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(!rq||!document.fullscreenEnabled&&!el.webkitRequestFullscreen){msg("Full screen isn't allowed in this window. Open the page in its own tab, or press F11.",null,'shrug/deadpan');return}
+    Promise.resolve(rq.call(el)).catch(()=>msg("Full screen isn't allowed in this window. Press F11 instead.",null,'shrug/deadpan'))};
+  if(window.name!=='ipadframe')$('gearMenu').appendChild(b)}
+{const b=document.createElement('button');b.className='btn';b.id='ipadBtn';b.textContent='iPad view';b.onclick=e=>{e.stopPropagation();if(window.name==='ipadframe'){parent.localStorage.removeItem('lhIpad');parent.location.reload();return}localStorage.setItem('lhIpad','ipad10');location.reload()};$('gearMenu').appendChild(b);if(window.name==='ipadframe')b.textContent='Exit iPad view'}
+{const b=document.createElement('button');b.className='btn';b.id='helpBtn';b.onclick=e=>{e.stopPropagation();setHelp((help+1)%4,true)};$('gearMenu').prepend(b);setHelp(help,false)}
+$('gearBtn').onclick=e=>{e.stopPropagation();$('gearMenu').classList.toggle('on')};
+$('rot').classList.add('show');$('rotOk').onclick=()=>$('rot').classList.remove('show');
+if(!loadGame())start();
+}
+</script>
+</body>
+</html>

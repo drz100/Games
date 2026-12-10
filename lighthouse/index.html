@@ -754,7 +754,7 @@ function renderScene(){
   if(!S.tween)$('terry').style.transform=S.terryGone&&S.awayT?S.awayT:onPerch?T_PERCH:S.down?T_ROCKL:T_ROCK;
   const ti=$('terryImg');
   if(!S.flying&&!S.flapping){
-    let [n,w,h]=onPerch?(S.gulp==='hold'?['t_sardine',80,69]:S.gulp==='eat'?['t_gulp',69.3,79.2]:['t_peg',95.3,70]):S.down?['t_tin',110,81]:['t_stand',88,77];w*=TS;h*=TS;
+    let [n,w,h]=onPerch?(S.gulp==='hold'?['t_sardine',80,69]:S.gulp==='eat'?['t_gulp',69.3,79.2]:['t_peg',95.3,70]):S.down?['t_tin',110,81]:S.gulp==='hold'?['t_sardine',80,69]:S.gulp==='eat'?['t_gulp0',69.3,79.2]:['t_stand',88,77];w*=TS;h*=TS;
     ti.setAttribute('href',SP(n));ti.setAttribute('width',w);ti.setAttribute('height',h);ti.setAttribute('x',-w/2+(S.down&&!onPerch?24:0));ti.setAttribute('y',-h+(S.down&&!onPerch?3:0));ti.removeAttribute('transform');
   }
   $('h_haul').style.display='none';$('tinRock').style.display=S.tinOn&&!S.down?'':'none';
@@ -1158,7 +1158,11 @@ function use(k,spot){aim(spot);
   if(spot==='post'&&(onPerch||S.down)){S.wrong++;return msg(`Nothing on the rock now. ${E(`joke — use ${nm} on the empty rock`)}`,null,'shrug/deadpan')}
   if(spot==='rockL'&&S.down){S.wrong++;flap();return msg(`Terry's too busy with the sardines to care. ${E(`joke — use ${nm} on Terry eating`)}`,null,'idle/wince')}
   if(k==='can'&&spot==='basket'){return}
-  if(k==='sardine'&&spot==='post'&&!S.up){remove('sardine');renderItems();return msg("Gulp. Gone. Next one gets tied to something. "+E('joke — feeding Terry the single sardine'),null,'startled/shocked')}
+  if(k==='sardine'&&spot==='post'&&!S.up){
+    if((S.fed||0)>=2){flap();return msg("Better save some...",null,'think/think')}
+    S.fed=(S.fed||0)+1;remove('sardine');renderItems();S.busy=true;S.gulp='hold';renderScene();
+    setTimeout(()=>{S.gulp='eat';renderScene();SFX.gulp()},900);
+    setTimeout(()=>{S.gulp=null;S.busy=false;renderScene();msg("Terry. Gulp. Gone. Next one gets tied to something. "+E('joke — feeding Terry the single sardine'),null,'startled/shocked')},2300);return}
   S.wrong++;if(spot==='post')flap();
   const sp=SPECIFIC[k+'|'+spot];
   if(sp)return msg(sp[0],null,sp[1]);
@@ -1393,7 +1397,7 @@ function layLabels(){
     if(bb.x<lo)t.setAttribute('x',+t.dataset.x0+(lo-bb.x));else if(bb.x+bb.width>hi)t.setAttribute('x',+t.dataset.x0-(bb.x+bb.width-hi))});
 }
 // preload every sprite so reactions swap instantly
-['w_'+Object.keys(WSZ).join(',w_'),'f_stare,f_brow,f_blink,f_sigh,f_wry,f_deadpan,f_smug,f_shocked,f_disgust,f_embarrassed,f_think,f_eyeroll,f_wince,f_laugh,f_determined,f_pleased','s_1,s_2,s_3,t_stand,t_fly,t_fly_empty,t_sardine,t_peg,t_gulp,t_tin,t_sq1,t_sq2,o_outraged,o_eyeroll,o_smug,o_impatient,b_bucket,b_bucketCan,i_bucket,i_bucketCan,z_bucket,z_bucketCan,i_leftover,i_sardines,i_fine,z_fine,i_sardine,z_sardine,z_sardines,z_leftover,z_sardSealed,i_bait,i_ropePeg,i_pegFish,i_fullCan,i_peg']
+['w_'+Object.keys(WSZ).join(',w_'),'f_stare,f_brow,f_blink,f_sigh,f_wry,f_deadpan,f_smug,f_shocked,f_disgust,f_embarrassed,f_think,f_eyeroll,f_wince,f_laugh,f_determined,f_pleased','s_1,s_2,s_3,t_stand,t_fly,t_fly_empty,t_sardine,t_peg,t_gulp,t_gulp0,t_tin,t_sq1,t_sq2,o_outraged,o_eyeroll,o_smug,o_impatient,b_bucket,b_bucketCan,i_bucket,i_bucketCan,z_bucket,z_bucketCan,i_leftover,i_sardines,i_fine,z_fine,i_sardine,z_sardine,z_sardines,z_leftover,z_sardSealed,i_bait,i_ropePeg,i_pegFish,i_fullCan,i_peg']
   .join(',').split(',').forEach(n=>{const i=new Image();i.src=SP(n)});
 function start(){
   S=fresh();lastSig="";lastWrong=0;setRB();setSard(SARDX);$('loot').style.display='none';$('win').classList.remove('on');wrenAt='m1';walking=null;puppet(false);odessa(null);S.lift=0;S.swing=0;$('basket').style.transform='';$('winEmpty').style.display='none';$('odFull').style.display='none';$('doorOpen').style.display='none';hideMsg&&0;document.querySelectorAll('#lobs > image, #lobs > g:not(#lobIn)').forEach(e=>e.remove());$('lobIn').innerHTML='';

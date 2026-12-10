@@ -918,7 +918,7 @@ function tie(){S.zk=null;
   $('zoom').onclick=e=>{if(e.target.id==='zoom')$('zClose').onclick()};
 }
 function ringBell(){if((S.bells||0)>=2)return msg("Fog bell. Better not.",null,'think/wince');S.bells=(S.bells||0)+1;SFX.bell();react('startled/shocked',true);
-  const W=["Fog bell. CLANG. That'll wake Odessa. Won't get me oil, though. "+E('joke — ringing the fog bell'),
+  const W=["Fog bell. CLANG. That'll rattle Odessa. Won't get me oil, though. "+E('joke — ringing the fog bell'),
     "CLANG. A fishing boat somewhere is very confused. "+E('joke — ringing it again'),
     "Better not. "+E('joke — not ringing it a third time')];
   const O=["\"Hey! That's a FOG bell! You see any fog?\"",
@@ -980,7 +980,7 @@ function look(spot){aim(spot);
     pulley:[!S.up?"Pulley, under her window. No rope, and way too high."
       :onPerch?"Pulley. Rope's over it, and Terry's up on the mast holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
       :"Pulley. Pete's rope runs over it, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
-    perch:[S.up&&!S.down?"Signal mast. Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'),'think/think'],
+    perch:[S.up&&!S.down?"Signal mast. Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):S.pegTaken?"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'):"Signal mast. Storm flags. Yardarm's right up by the pulley. "+E('seed — the signal mast'),'think/think'],
     rockL:[S.down?"Big flat rock. Terry's face-first in the tin, and all that gull is holding the bucket up. "+E('joke — Terry eating on the big rock'):S.up?"A big flat rock, right under Terry's yardarm. "+E('seed — the big rock'):"A big flat rock. "+E('seed — the big rock'),S.down?'idle/wince':'think/think'],
     basket:[!S.up?(S.canIn?"Old bucket, with the can in it. Pulley still needs a rope.":"Old bucket, on the barrel. Pulley still needs a rope.")
       :!S.tied?"Old bucket, on the barrel right under the rope end. Tie it on.":S.canIn?"Old bucket, tied on, with the empty can inside.":"Old bucket, tied on and ready to go up.",'idle/wry'],

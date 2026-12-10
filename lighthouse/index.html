@@ -562,7 +562,7 @@ function setRB(){const c=S&&S.rb;ROPES.forEach(r=>{const [i,z,n,d]=RB0[r];if(!c)
   const suf=r+(c.can?'_can':'');ICON[r]='i_rb_'+suf;ZOOM[r]='z_rb_'+suf;NAME[r]=n+', tied to the bucket';DESC[r]=d+' One end is tied to the old bucket'+(c.can?', with the can inside':'')+'.'})}
 function setSard(v){NAME.sardines=v.n;ICON.sardines=v.i;DESC.sardines=v.d;ZOOM.sardines=v.z}
 const SPOT={barrel:'the rain barrel',pots:'the lobster pots',fgpot:'the big lobster pot',boat:'the rowboat',bench:'the bench',barrow:'the coal barrow',sign:'the signpost',cottage:'the town',boats:'the fishing boats',boulder:'the boulder',bridge:'the bridge',bell:'the fog bell',notice:'the notice board',flags:'the signal flags',pulley:'the pulley',perch:'the signal mast',basket:'the bucket',bucket:'the old bucket',post:'Terry',rockL:'the big rock',door:'the lighthouse door',line:"Odessa's bloomers",socks:"Odessa's socks",costume:'the bathing costume',nightshirt:"Odessa's nightshirt",bloomers:'the bloomers on the mast',odessa:'Odessa',ropeend:'the rope end',sky:'the sky',clouds:'the clouds',sea:'the sea',grass:'the grass',rocks:'the rocks',tower:'the lighthouse',wren:'Wren',haul:'the hauling end'};
-const E=t=>`<span class="eric">[ERIC: ${t}]</span>`;
+const E=t=>"";// joke-slot notes live in the Game sheet now, not on screen (Eric, Dec 10)
 const WRONG={
   notice:i=>`You hold the ${i} up to the notice board. It has nothing to say about it. ${E(`joke — use ${i} on the notice board`)}`,
   pulley:i=>`Way out of reach. Something with wings could get up there, though. ${E(`joke — use ${i} on the pulley`)}`,

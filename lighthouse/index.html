@@ -76,7 +76,7 @@ if(window.IPAD_WRAP){HTMLMediaElement.prototype.play=function(){return Promise.r
 /* text: speech bubbles over the speaker, caption box for narration; long lines page, never scroll */
 #say{position:absolute;z-index:6;display:none;background:#fbf4e4;color:#2a1f17;border:3px solid #2a1d12;border-radius:18px;
   padding:10px 16px 12px;font-size:clamp(17px,2.15vw,25px);line-height:1.25;box-shadow:0 5px 14px #0006;cursor:pointer;max-width:min(46%,480px)}
-#say.on{display:block}
+#say.on{display:block}#say.fade{opacity:0;transition:opacity .6s}
 #say.cap{border:0;border-radius:3px;max-width:none;box-sizing:border-box;padding:16px 60px 14px 44px;color:#3a2614;text-align:center;
   background:linear-gradient(180deg,#e9d3a0 0,#f6e7bf 12%,#f3e0b0 50%,#f6e7bf 88%,#dcc08a 100%);
   box-shadow:0 6px 16px #0005, inset 0 0 22px #b8904f66;font-size:clamp(17px,2vw,23px)}
@@ -621,14 +621,15 @@ const msg=(h,who,r,om)=>{cue();if(!who&&/^Odessa: /.test(h)){who='Odessa';h=h.re
   if(!who&&!msg.box)who='Wren';msg.box=false;
   odessa(who==='Odessa'?(om||'impatient'):null);if(who)h=h.replace(/^"/,'“').replace(/"(\s*)$/,'”$1');
   react(r||(who?'idle/deadpan':'idle/wry'));say(h,who)};
-const hideMsg=()=>{$('say').classList.remove('on')};
+let sayT=null,sayKeep=false;
+const hideMsg=()=>{clearTimeout(sayT);$('say').classList.remove('on','fade')};
 const moreChk=()=>{};
 // ---- bubble/caption with paging ----
 let SAY={pages:[],i:0,who:null,pre:''};
 function chunks(h){ // sentences, keeping ERIC slots and tags whole
   const out=[];h.replace(/<span class="(?:eric|tier)">.*?<\/span>|[^<]+?(?:[.!?…]+["”’)]*(?:\s+|(?=<))|(?=<)|$)|<[^>]+>/g,m=>{if(m)out.push(m);return m});return out}
 function say(h,who,pre){
-  const el=$('say'),T=$('sayT');SAY={pages:[],i:0,who,pre:pre||''};
+  const el=$('say'),T=$('sayT');SAY={pages:[],i:0,who,pre:pre||'',keep:sayKeep};sayKeep=false;
   el.className='on '+(who?'bub ovh'+(who==='Odessa'||who==='OdessaG'?' od':''):'cap');el.style.left=el.style.top='';
   el.style.maxWidth='';if(!who){el.style.width=capW()+'px'}else el.style.width='';
   const st=$('stage'),maxH=who?st.clientHeight*.22:st.clientHeight*.5;
@@ -642,7 +643,11 @@ function showPage(){
   const el=$('say'),who=SAY.who,n=SAY.pages.length;
   $('sayT').innerHTML=(SAY.i===0?SAY.pre:'')+SAY.pages[SAY.i];
   $('sayN').textContent=n>1?(SAY.i<n-1?`${SAY.i+1}/${n}  tap ▸`:`${n}/${n}`):'';
-  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');placeSay();
+  el.classList.remove('pop','fade');void el.offsetWidth;el.classList.add('pop');placeSay();
+  // fade out after a fair reading time (Eric, Dec 10): 1.5 s + 60 ms a character, at least 2.5 s; next page first if there is one
+  clearTimeout(sayT);if(SAY.keep)return;
+  const len=$('sayT').textContent.length,ms=Math.max(2500,1500+60*len);
+  sayT=setTimeout(()=>{if(SAY.i<SAY.pages.length-1){SAY.i++;showPage()}else{el.classList.add('fade');sayT=setTimeout(hideMsg,600)}},ms);
 }
 function capW(){return Math.max(280,Math.min(470,$('stage').clientWidth*.42))}
 function svgPt(x,y){const sc=$('scene'),p=sc.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(sc.getScreenCTM()),r=$('stage').getBoundingClientRect();return [q.x-r.left,q.y-r.top]}
@@ -1383,7 +1388,7 @@ function start(){
   S=fresh();lastSig="";lastWrong=0;setRB();setSard(SARDX);$('loot').style.display='none';$('win').classList.remove('on');wrenAt='m1';walking=null;puppet(false);odessa(null);S.lift=0;S.swing=0;$('basket').style.transform='';$('winEmpty').style.display='none';$('odFull').style.display='none';$('doorOpen').style.display='none';hideMsg&&0;document.querySelectorAll('#lobs > image, #lobs > g:not(#lobIn)').forEach(e=>e.remove());$('lobIn').innerHTML='';
   $('basket').style.transform='';
   renderItems();renderScene();
-  msg.box=true;msg("Wren needs lamp oil before dark. Odessa has it, up in the lighthouse. From her window: “I'm not coming down to get that can!” So the empty can has to go up to her.<br><small>Tap to look. Drag items to use or combine.</small>",null,'idle/wry');S.introOd=true;
+  msg.box=true;sayKeep=true;msg("Wren needs lamp oil before dark. Odessa has it, up in the lighthouse. From her window: “I'm not coming down to get that can!” So the empty can has to go up to her.<br><small>Tap to look. Drag items to use or combine.</small>",null,'idle/wry');S.introOd=true;
 }
 $('musBtn').onclick=e=>{e.stopPropagation();musOn=!musOn;localStorage.setItem('lhMus',musOn?'1':'0');$('musBtn').style.opacity=musOn?1:.45;if(musOn)startMusic();else MUS.pause()};$('musBtn').style.opacity=musOn?1:.45;
 $('tieBtn').onclick=e=>{e.stopPropagation();const i=(TIES.findIndex(t=>t[0]===tieMode)+1)%TIES.length;tieMode=TIES[i][0];localStorage.setItem('lhTie',tieMode);msg(`Rope tying, idea ${i+1} of ${TIES.length}: <b>${TIES[i][1]}</b>. Tap Tie again for the next idea.`,null,'think/think')};

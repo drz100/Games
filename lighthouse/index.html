@@ -909,8 +909,8 @@ function tie(){S.zk=null;
   $('zClose').onclick=()=>{$('zoom').classList.remove('on');$('zClose').onclick=()=>$('zoom').classList.remove('on');done()};
   $('zoom').onclick=e=>{if(e.target.id==='zoom')$('zClose').onclick()};
 }
-function ringBell(){if((S.bells||0)>=2)return msg("Better not.",null,'think/wince');S.bells=(S.bells||0)+1;SFX.bell();react('startled/shocked',true);
-  const W=["CLANG. That'll wake Odessa. Won't get me oil, though. "+E('joke — ringing the fog bell'),
+function ringBell(){if((S.bells||0)>=2)return msg("Fog bell. Better not.",null,'think/wince');S.bells=(S.bells||0)+1;SFX.bell();react('startled/shocked',true);
+  const W=["Fog bell. CLANG. That'll wake Odessa. Won't get me oil, though. "+E('joke — ringing the fog bell'),
     "CLANG. A fishing boat somewhere is very confused. "+E('joke — ringing it again'),
     "Better not. "+E('joke — not ringing it a third time')];
   const O=["\"Hey! That's a FOG bell! You see any fog?\"",
@@ -924,8 +924,8 @@ function look(spot){aim(spot);
   if(spot==='post'&&S.terryGone){pester();return}
   if(spot==='post'&&!S.up&&pester())return;
   if(terryHere(spot))flap();
-  if(spot==='bridge'){if(S.won)return msg("Oil's full. Off to light the town. "+E('joke — leaving with the oil'),null,'triumph/pleased');
-    return msg("Not leaving without a full can. The town lamps need that oil. "+hintLines()[0][0]+" "+E('joke — trying to leave early'),null,'stare/stare')}
+  if(spot==='bridge'){if(S.won)return msg("The rope bridge back to town. Oil's full. Off to light the lamps. "+E('joke — leaving with the oil'),null,'triumph/pleased');
+    return msg("The rope bridge back to town. Not leaving without a full can. "+hintLines()[0][0]+" "+E('joke — trying to leave early'),null,'stare/stare')}
   if(spot==='bell')return ringBell();
   if(spot==='pots'&&!S.freed)return freeLobsters();
   if(spot==='odessa'){
@@ -943,7 +943,7 @@ function look(spot){aim(spot);
   if(spot==='wren'){const h=hintLines()[0];return msg("Don't look at me. "+h[0]+" "+E('joke — tapping Wren'),'Wren','stare/stare')}
   if(spot==='bucket'&&S.bucket==='found'){S.bucket='held';add('bucket');renderItems();renderScene();
     return msg("Old bucket. Dented, but it'll carry a can. Mine now. "+E('joke — finding the old bucket'),null,'reach/pleased')}
-  if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied&&S.bucket!=='set')return msg(S.bucket==='held'?"Rope end's here. Set the bucket on the barrel under it.":"Nothing to tie this to. Something with a handle... that old bucket by the door?",null,'think/think');
+  if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied&&S.bucket!=='set')return msg(S.bucket==='held'?"Rope end. Set the bucket on the barrel under it.":"Rope end. Nothing to tie it to. Something with a handle... that old bucket by the door?",null,'think/think');
   if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied)return tryTie(spot);
   if(spot==='basket'&&!S.up&&S.canIn){S.canIn=false;add('can');renderItems();renderScene();return msg("Can's back out. It wasn't going anywhere.",null,'shrug/deadpan')}
   if(spot==='haul')return haul();
@@ -958,40 +958,40 @@ function look(spot){aim(spot);
     return;
   }
   const L={
-    fgpot:["Empty. Like Terry's soul.",'idle/deadpan'],
-    pots:["Empty pots. Odessa's still sore about her dinner. "+E('seed — pots after the lobsters are freed'),'shrug/deadpan'],
-    boat:["Odessa's rowboat, upside down. Like her mood. "+E('seed — the rowboat'),'idle/wry'],
-    bench:["A bench for staring at the sea. Terry's full-time job. "+E('seed — the bench'),'idle/deadpan'],
-    barrow:["Coal for her stove. She won't come down for that either. "+E('seed — the coal barrow'),'shrug/eyeroll'],
-    sign:["“To Town.” Every lamp in it is waiting on me. "+E('seed — the bridge sign'),'sigh/sigh'],
-    barrel:[S.bucket==='set'?"The barrel makes a good stand for the bucket. Right under the pulley.":S.bucket==='held'?"Rain barrel, right under the pulley. Good height for a bucket.":S.up?"Rain barrel, right under the rope end. Something to carry the can could sit on top.":"Rain barrel, right under the pulley. Odessa's whole water supply, and she still won't come down for it.",'think/think'],
-    cottage:["Brindle. Lights out until I get back. "+E('seed — the town'),'think/think'],
+    fgpot:["Lobster traps. Empty, like Terry's soul.",'idle/deadpan'],
+    pots:["Lobster pots. Empty now. Odessa's still sore about her dinner. "+E('seed — pots after the lobsters are freed'),'shrug/deadpan'],
+    boat:["Rowboat. Odessa's, upside down. Like her mood. "+E('seed — the rowboat'),'idle/wry'],
+    bench:["A bench. For staring at the sea, by the look of it. "+E('seed — the bench'),'idle/deadpan'],
+    barrow:["Coal barrow. Coal for her stove. She won't come down for that either. "+E('seed — the coal barrow'),'shrug/eyeroll'],
+    sign:["Signpost. “To Town.” Every lamp in it is waiting on me. "+E('seed — the bridge sign'),'sigh/sigh'],
+    barrel:[S.bucket==='set'?"Rain barrel. Makes a good stand for the bucket, right under the pulley.":S.bucket==='held'?"Rain barrel, right under the pulley. Good height for a bucket.":S.up?"Rain barrel, right under the rope end. Something to carry the can could sit on top.":"Rain barrel, right under the pulley. Odessa's whole water supply, and she still won't come down for it.",'think/think'],
+    cottage:["Brindle, across the bridge. Lights out until I get back. "+E('seed — the town'),'think/think'],
     boats:["Fishing boats. They'll want lights by dark. "+E('seed — boats at sea'),'think/think'],
-    boulder:["A big mossy rock. It's having a calmer day than me. "+E('seed — the boulder'),'idle/wry'],
+    boulder:["Mossy boulder. It's having a calmer day than me. "+E('seed — the boulder'),'idle/wry'],
     notice:["“Brindle Lighthouse.” AKA Odessa's crib.",'idle/wry'],
-    pulley:[!S.up?"A pulley under her window. No rope, and way too high."
-      :onPerch?"Rope's over the pulley. Terry's up on the mast, holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
-      :"Pete's rope runs over the pulley, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
-    perch:[S.up&&!S.down?"Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'),'think/think'],
-    rockL:[S.down?"Terry, face-first in the tin. All that gull is what's holding the bucket up. "+E('joke — Terry eating on the big rock'):S.up?"A big flat rock, right under Terry's yardarm. "+E('seed — the big rock'):"A big flat rock. "+E('seed — the big rock'),S.down?'idle/wince':'think/think'],
-    basket:[!S.up?(S.canIn?"Bucket, can, pulley. No rope yet.":"Bucket's set. Pulley still needs a rope.")
-      :!S.tied?"Bucket's on the barrel, right under the rope end. Tie it on.":S.canIn?"The bucket's tied on, with the empty can inside.":"The bucket's tied on and ready to go up.",'idle/wry'],
-    post:[!S.up?"Terry. Snatches anything edible and eats it somewhere high. Like that pulley. "+E('Terry intro')
+    pulley:[!S.up?"Pulley, under her window. No rope, and way too high."
+      :onPerch?"Pulley. Rope's over it, and Terry's up on the mast holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
+      :"Pulley. Pete's rope runs over it, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
+    perch:[S.up&&!S.down?"Signal mast. Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'),'think/think'],
+    rockL:[S.down?"Big flat rock. Terry's face-first in the tin, and all that gull is holding the bucket up. "+E('joke — Terry eating on the big rock'):S.up?"A big flat rock, right under Terry's yardarm. "+E('seed — the big rock'):"A big flat rock. "+E('seed — the big rock'),S.down?'idle/wince':'think/think'],
+    basket:[!S.up?(S.canIn?"Old bucket, with the can in it. Pulley still needs a rope.":"Old bucket, on the barrel. Pulley still needs a rope.")
+      :!S.tied?"Old bucket, on the barrel right under the rope end. Tie it on.":S.canIn?"Old bucket, tied on, with the empty can inside.":"Old bucket, tied on and ready to go up.",'idle/wry'],
+    post:[!S.up?"Terry the gull. Snatches anything edible and eats it somewhere high. Like that pulley. "+E('Terry intro')
       :onPerch?"Terry's rock, with no Terry on it. He won't come all the way back here while he's got the rope. "+E('joke — empty rock')
       :"Terry's rock. He's over on the big rock now, with the tin. "+E('joke — Terry and the tin'),S.down?'idle/wince':'idle/deadpan'],
-    flags:["Odessa's message to passing ships. "+E('Easter egg — the flags spell '+FLAGWORD+'; Wren\'s line if any'),'think/smug'],
-    door:["Locked. Whatever goes up goes up the outside. "+E('joke — look at the door'),'shrug/deadpan'],
-    clouds:["A cloud in no hurry. Unlike me. "+E('joke — look at a cloud'),'think/think'],
-    sky:["Dark in an hour. I need that oil. "+E('joke — look at the sky'),'think/think'],
-    sea:[S.sealed?"The sea. Terry would do anything for a fish. "+E('joke — look at the sea'):"Terry's been staring at it all day. "+E('joke — look at the sea'),'idle/wry'],
+    flags:["Signal flags. Odessa's message to passing ships. "+E('Easter egg — the flags spell '+FLAGWORD+'; Wren\'s line if any'),'think/smug'],
+    door:["Lighthouse door. Locked. Whatever goes up goes up the outside. "+E('joke — look at the door'),'shrug/deadpan'],
+    clouds:["Clouds. In no hurry. Unlike me. "+E('joke — look at a cloud'),'think/think'],
+    sky:["The sky. Dark in an hour. I need that oil. "+E('joke — look at the sky'),'think/think'],
+    sea:["The sea. Lots of water, no lamp oil. "+E('joke — look at the sea'),'idle/wry'],
     grass:[S.pegTaken?"Salt-burned grass. At least Odessa's bloomers aren't in it. "+E('joke — grass after bloomers'):"Salt-burned grass. Everything useful today is up off the ground. "+E('joke — look at the grass'),S.pegTaken?'embarrassed/wince':'idle/deadpan'],
-    rocks:["Rocks. Terry's rock is the one that matters. "+E('joke — look at the rocks'),'shrug/deadpan'],
-    tower:["Too smooth to climb. The pulley's the only way up. "+E('joke — look at the lighthouse'),'think/think'],
-    line:["One pair of bloomers lighter. I've got my peg. "+E('joke — second look at the washing line'),'embarrassed/wince'],
-    socks:[S.pegTaken?"Got my peg. Leave her the socks. "+E('joke — socks after the peg'):"Socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
-    costume:[S.pegTaken?"A striped bathing costume. One peg's all you need, and you have it. "+E('joke — costume after the peg'):"Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
-    nightshirt:[S.pegTaken?"Odessa's nightshirt. You have a peg already. Don't push your luck. "+E('joke — nightshirt after the peg'):"Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
-    bloomers:["Way too high. And honestly, they suit it. "+E('joke — bloomers flag'),'embarrassed/wince'],
+    rocks:["Rocks. Wet, slippery, and no help to me. "+E('joke — look at the rocks'),'shrug/deadpan'],
+    tower:["The lighthouse. Too smooth to climb. The pulley's the only way up. "+E('joke — look at the lighthouse'),'think/think'],
+    line:["Washing line. One pair of bloomers lighter. I've got my peg. "+E('joke — second look at the washing line'),'embarrassed/wince'],
+    socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
+    costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
+    nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
+    bloomers:["Odessa's bloomers, flying from the mast. Way too high. And honestly, they suit it. "+E('joke — bloomers flag'),'embarrassed/wince'],
   };
   msg(L[spot][0],null,L[spot][1]);
 }
@@ -1055,6 +1055,7 @@ function splashAt(x,y,k){const FR=[['s_1',46,30],['s_2',80,81],['s_3',72,50]],e=
 function freeLobsters(){
   if(S.down)return msg("Not now. Odessa's got her hands full. "+E('joke — pots during the finale'),null,'shrug/deadpan');
   S.busy=true;walkTo('mpot',()=>{S.faceX=1000;S.faceY=320;react('reach/determined',true);SFX.creak(500);
+    msg("Lobster pots. Three lobsters in there, looking hopeful.",null,'reach/determined');
     setTimeout(()=>{S.lobGo=true;$('lobMesh').style.display='none';const els=LOBS.map((_,i)=>$('lob'+i));els.forEach(e=>{e.style.filter='';$('lobs').appendChild(e)});let yelled=false;
       // out of the pots, down the path past the lighthouse (and Odessa), across the front of the grass, over the rocks into the sea
       // routed like Wren (around the rocks, mast and bucket), out of the pots, past the lighthouse, across the grass,
@@ -1149,7 +1150,7 @@ function use(k,spot){aim(spot);
 const COMBO={
   'bucket+can':{out:'bucketCan',txt:"Can in the bucket. Now, a way up. "+E('joke — can in the bucket'),r:'idle/pleased'},
   'bucket+rope':{fail:"Rope over the pulley first, then the bucket. "+E('joke — rope on the bucket in the satchel'),r:'think/think'},
-  'bucket+sardines':{fail:"A bucket of sardines. Terry's dream. Not yours. "+E('joke — sardines in the bucket'),r:'idle/wince'},
+  'bucket+sardines':{fail:"Sardines in the bucket? It's the can that has to go up, not lunch. "+E('joke — sardines in the bucket'),r:'idle/wince'},
   'can+sardines':{fail:"Extra oily! No. "+E('your line — sardines in the oil can'),r:'laugh/laugh'},
   'can+rope':{fail:"Doesn't fit. Wouldn't help. "+E('joke — rope in the oil can'),r:'facepalm/eyeroll'},
   'can+peg':{fail:"Now it's an oil can with a peg on it. "+E('joke — peg on the oil can'),r:'shrug/deadpan'},

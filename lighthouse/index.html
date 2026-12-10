@@ -266,7 +266,8 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g class="hs scen" data-spot="grass"><path class="hit" d="M-600 260 H1680 V940 H-600 Z"/><text class="lbl" x="600" y="560" text-anchor="middle">Grass</text></g>
       <g class="hs scen" data-spot="tower"><path class="hit" d="M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z"/><text class="lbl" x="420" y="-140" text-anchor="middle">Lighthouse</text></g>
       </g>
-      <g id="clouds" class="hs" data-spot="clouds" clip-path="url(#skyClip)"><image class="cloud" href="sprites/cloud1.png" x="-849" y="-170" width="170" height="60" style="--d:2640px;animation-duration:110s;animation-delay:-70s"/><image class="cloud" href="sprites/cloud2.png" x="-849" y="-80" width="150" height="50" style="--d:2640px;animation-duration:96s;animation-delay:-30s"/><image class="cloud" href="sprites/cloud5.png" x="-849" y="-130" width="180" height="58" style="--d:2640px;animation-duration:130s;animation-delay:-95s"/><image class="cloud" href="sprites/cloud6.png" x="-849" y="-30" width="130" height="44" style="--d:2640px;animation-duration:100s;animation-delay:-60s"/><image class="cloud" href="sprites/cloud0.png" x="-849" y="-150" width="200" height="72" style="--d:2640px;animation-duration:103s;animation-delay:-16s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-60" width="140" height="37" style="--d:2540px;animation-duration:93s;animation-delay:-18s"/><image class="cloud" href="sprites/cloud4.png" x="-747" y="0" width="120" height="42" style="--d:2540px;animation-duration:87s;animation-delay:-40s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-110" width="140" height="37" style="--d:2540px;animation-duration:120s;animation-delay:-48s"/></g>
+      <mask id="skyM" maskUnits="userSpaceOnUse" x="-560.4" y="-259.7" width="2189.5" height="1186.4"><image href="sprites/sky_mask.png" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/></mask>
+      <g id="clouds" class="hs" data-spot="clouds" mask="url(#skyM)"><image class="cloud" href="sprites/cloud1.png" x="-849" y="-170" width="170" height="60" style="--d:2640px;animation-duration:110s;animation-delay:-70s"/><image class="cloud" href="sprites/cloud2.png" x="-849" y="-80" width="150" height="50" style="--d:2640px;animation-duration:96s;animation-delay:-30s"/><image class="cloud" href="sprites/cloud5.png" x="-849" y="-130" width="180" height="58" style="--d:2640px;animation-duration:130s;animation-delay:-95s"/><image class="cloud" href="sprites/cloud6.png" x="-849" y="-30" width="130" height="44" style="--d:2640px;animation-duration:100s;animation-delay:-60s"/><image class="cloud" href="sprites/cloud0.png" x="-849" y="-150" width="200" height="72" style="--d:2640px;animation-duration:103s;animation-delay:-16s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-60" width="140" height="37" style="--d:2540px;animation-duration:93s;animation-delay:-18s"/><image class="cloud" href="sprites/cloud4.png" x="-747" y="0" width="120" height="42" style="--d:2540px;animation-duration:87s;animation-delay:-40s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-110" width="140" height="37" style="--d:2540px;animation-duration:120s;animation-delay:-48s"/></g>
       <clipPath id="splClip"><path clip-rule="evenodd" d="M-200 -220 H1240 V318 H1100 L1088 322 L1070 324 L1060 330 H120 L60 330 L40 320 L0 326 L-20 328 L-20 266 L-102 266 L-102 331 L-120 345 L-150 372 L-175 395 L-200 405 Z M45 -130 H80 V318 H45 Z"/></clipPath>
       <g id="splashes" pointer-events="none" clip-path="url(#splClip)"><image class="spl" data-x="-178" data-y="390" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="-80" data-y="360" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="20" data-y="334" href="" x="0" y="0" width="0" height="0"/></g>
       <clipPath id="odClip"><rect x="308" y="71" width="76" height="80"/></clipPath>
@@ -334,6 +335,8 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g id="terry" style="transform:translate(640px,412px)" pointer-events="none"><g id="terryHop"><image id="terryImg" href="sprites/t_stand.png" x="-44" y="-77" width="88" height="77"/></g>
         <text id="squawk" x="-30" y="-92" text-anchor="middle" style="font:400 22px Ultra,serif;fill:#fff;paint-order:stroke;stroke:#1a1a1a;stroke-width:5px;opacity:0">SQUAWK!</text></g>
       <g id="doorOpen" style="display:none" pointer-events="none"><path d="M321 357 V255 Q354.5 242 388 255 V357 Z" fill="#1b130d"/><path d="M332 340 H386 M338 323 H388 M344 306 H388 M350 289 H388" stroke="#3b2b1e" stroke-width="3"/><image id="doorLeaf" href="sprites/door_leaf.png" x="321" y="247" width="67" height="110" preserveAspectRatio="none" style="transform-origin:321px 300px"/></g>
+      <clipPath id="mastC"><path d="M60.5 -100 H67 L70 -40 L71 300 L70 391 H50 L53 300 L57 -40 Z"/></clipPath>
+      <image id="mastFG" href="sprites/bg_wide.jpg" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none" clip-path="url(#mastC)" pointer-events="none" style="display:none"/>
       <g id="odFull" style="display:none" pointer-events="none"><image id="odFullImg" href="sprites/od_walk.png" x="0" y="0" width="10" height="10"/></g>
       <g id="wrenG" class="hs" data-spot="wren"><image id="wren" href="sprites/w_idle.png"/>
         <g id="pw" style="display:none" pointer-events="none"></g></g>
@@ -382,7 +385,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
 const SP=n=>`sprites/${n}.png`;
 const WSZ={rdown:[263,290],racross:[265,448],rup:[239,494],embarrassed:[142,440],facepalm:[163,434],gross:[176,441],haul:[189,451],idle:[156,448],laugh:[186,443],reach:[161,444],shrug:[214,448],startled:[216,422],think:[135,447],triumph:[187,443],stare:[187,448],unimpressed:[155,448],really:[266,447],sigh:[147,425]};
 // restage: Wren walks between marks and is scaled by depth (feet y)
-const SPOTW={mbr:[1052,432],mb:[8,386],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
+const SPOTW={mbr:[1052,432],mb:[14,366],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
 const WH=y=>1.5*(96+(y-356)*0.43); // Wren height in scene units at feet y
 const FLIP={};const AX={rdown:.41,racross:.31,rup:.31}; // where her feet sit across each reach sprite
 const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'m2',socks:'m2',costume:'m2',nightshirt:'m2',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
@@ -404,7 +407,7 @@ function react(r,hold){
 }
 
 // ---------- walking: go to the mark first, then act; a new tap during a walk redirects her from where she is ----------
-function depthSort(y){const W=$('wrenG'),T=$('terry'),par=W.parentNode,bk=document.querySelector('.hs[data-spot="basket"]');let ref=$('odFull');
+function depthSort(y){{const mf=document.getElementById('mastFG');if(mf)mf.style.display=y<386?'':'none'}const W=$('wrenG'),T=$('terry'),par=W.parentNode,bk=document.querySelector('.hs[data-spot="basket"]');let ref=$('odFull');
   if(S&&S.bucket==='set'&&y<348)ref=bk;else if(y<ROCK.base-6)ref=$('rockT');if(W.nextSibling!==ref)par.insertBefore(W,ref)}
 function placeWren(x,y,flip,bob){depthSort(y);const WK=WH(y)/448,[w,h]=WSZ.idle,W=w*WK,H=h*WK,im=$('wren');
   im.setAttribute('href',SP('w_idle'));im.setAttribute('width',W);im.setAttribute('height',H);im.setAttribute('x',x-W/2);im.setAttribute('y',y-H-(bob||0));
@@ -482,9 +485,9 @@ function puppet(on){$('wren').style.visibility=on?'hidden':'';$('pw').style.disp
 // walkable land (scene units, traced on the painted plate). The bottom edge stays clear of the painted
 // foreground boulders and lobster pots, which would otherwise be drawn behind her (Eric, Dec 10: walk paths
 // must never break visual rules).
-const LAND=[[-40,420],[-30,392],[0,378],[60,376],[150,370],[300,366],[480,364],[540,368],[800,370],[960,372],[1075,385],[1078,440],[975,478],[930,560],[870,640],[300,640],[230,598],[20,520],[-30,490]];
+const LAND=[[-40,420],[-30,392],[0,370],[30,352],[110,350],[150,366],[300,366],[480,364],[540,368],[800,370],[960,372],[1075,385],[1078,440],[975,478],[930,560],[870,640],[300,640],[230,598],[20,520],[-30,490]];
 // props she must walk around, never through: the old painted rock, Terry's rock, the mast foot, the set bucket
-function obstacles(){const o=[{e:1,x:178,y:436,rx:118,ry:44},{e:1,x:640,y:440,rx:92,ry:30},{e:0,x0:30,y0:350,x1:94,y1:408}];
+function obstacles(){const o=[{e:1,x:178,y:436,rx:118,ry:44},{e:1,x:640,y:440,rx:92,ry:30},{e:1,x:60,y:388,rx:13,ry:6}];
   o.push({e:1,x:233,y:348,rx:30,ry:10});return o}// the rain barrel (the bucket sits on it)
 function inProp(x,y,pad){pad=pad||0;return obstacles().some(o=>o.e?((x-o.x)/(o.rx+pad))**2+((y-o.y)/(o.ry+pad*.5))**2<1:x>o.x0-pad&&x<o.x1+pad&&y>o.y0-pad&&y<o.y1+pad)}
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -512,7 +515,7 @@ function stopWalk(){if(!walking)return;const [x,y]=walking.cur,fl=walking.flip,m
   const old=wrenAt;walking=null;S.walk=false;wrenAt=m;if(/^free/.test(old))delete SPOTW[old];puppet(false);placeWren(x,y,fl,0)}
 function walkTo(m,done){
   if(!m||wrenAt===m||!SPOTW[m]){done&&done();return}
-  const pts=route(SPOTW[wrenAt],SPOTW[m]),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const A0=SPOTW[wrenAt],B0=SPOTW[m],pts=((A0[0]<40)!==(B0[0]<40))&&Math.max(A0[1],B0[1])<470?(A0[0]<40?[...route(A0,[24,360]),...route([24,360],[100,356]).slice(1),...route([100,356],B0).slice(1)]:[...route(A0,[100,356]),...route([100,356],[24,360]).slice(1),...route([24,360],B0).slice(1)]):route(A0,B0),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const tot=L[L.length-1];hideMsg();S.walk=true;
   walking={m,done,cur:pts[0].slice(),flip:pts[1][0]<pts[0][0]};let u=pwU,s=0,last=performance.now(),lastX=pts[0][0],lastY=pts[0][1];
   (function f(now){if(!walking)return;const dt=Math.min(50,now-last);last=now;

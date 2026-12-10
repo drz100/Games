@@ -360,12 +360,12 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
     <button id="gearBtn" aria-label="Options">⚙</button><div id="gearMenu"></div>
     <div id="say" role="status" aria-live="polite"><button id="sayX" aria-label="Close">✕</button><div id="sayT"></div><div id="sayN"></div></div>
     <div id="face"><img id="faceImg" src="sprites/f_wry.png" alt=""></div>
-    <div id="bag"><div class="panel"><div class="bh"><b>Wren's satchel</b><span>Drag one thing onto another to combine. Drag it out of the satchel to use it.</span><button class="btn ghost" id="bagX" aria-label="Close the satchel">Close</button></div><div id="bagGrid"></div></div></div>
+    <div id="bag"><div class="panel"><div class="bh"><b>My satchel</b><span>Drag one thing onto another to combine. Drag it out of my satchel to use it.</span><button class="btn ghost" id="bagX" aria-label="Close my satchel">Close</button></div><div id="bagGrid"></div></div></div>
     <div id="zoom"><div class="card"><img id="zImg" src="" alt=""><h2 id="zName"></h2><p id="zDesc"></p><div class="zb"><button class="btn" id="zOpen">Open it</button><button class="btn" id="zTake">Take one sardine</button><button class="btn ghost" id="zClose">Close</button></div></div></div>
     <div id="win"><div class="card"><img src="sprites/w_triumph.png" alt=""><h2>Full oil can!</h2><p>Puzzle solved.</p><p id="stats"></p><button class="btn" id="again">Play again</button></div></div>
   </div>
   <div id="bar">
-    <button class="it" id="bagBtn" aria-label="Open Wren's satchel"><img src="sprites/ui_bag.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain"><span id="bagN"></span></button>
+    <button class="it" id="bagBtn" aria-label="Open my satchel"><img src="sprites/ui_bag.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain"><span id="bagN"></span></button>
     <div id="items"></div>
     <div id="status"></div>
     <div id="msgWrap" style="display:none"><div id="msg" role="status" aria-live="polite"><button id="msgX" aria-label="Close message">×</button><div id="msgT"></div></div><div id="more">more ▾</div></div>
@@ -1210,7 +1210,7 @@ function hintLines(full){
   let key,H;
   if(S.odWait){key='O';H=['Odessa came down after all.','She\'s on the doorstep, holding out the can.','Tap Odessa at the door.'];}
   else if(S.loot){key='L';H=['Something of yours is missing.','Terry dropped it on the rocks at the foot of the lighthouse.','Tap the rocks beside the lighthouse to get it back.'];}
-  else if(S.sealed&&!S.up){key='S';H=['Something in Wren\'s satchel isn\'t ready to use yet.','The tin of sardines is still sealed. Tap it in Wren\'s satchel for a closer look.','Tap the tin of sardines, then "Open it".'];}
+  else if(S.sealed&&!S.up){key='S';H=['Something in my satchel isn\'t ready to use yet.','The tin of sardines is still sealed. Tap it in my satchel for a closer look.','Tap the tin of sardines, then "Open it".'];}
   else if(!S.up){
     key='A';let ans="Tap the open tin and take one sardine. Clip the clothespeg onto Pete's rope, pinch the sardine in the peg, then give the baited rope to Terry.";
     if(has('bait'))ans='Give the rope with sardine bait to Terry.';

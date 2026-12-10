@@ -254,27 +254,27 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
 <body>
 <div id="app">
   <div id="stage" class="nolbl">
-    <svg id="scene" viewBox="-160 -200 1390 927" preserveAspectRatio="xMidYMid slice" aria-label="Lighthouse base scene">
+    <svg id="scene" viewBox="-160 -250 1390 977" preserveAspectRatio="xMidYMid slice" aria-label="Lighthouse base scene">
 
       <image href="sprites/bg_wide.jpg" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/>
       <mask id="seaM" maskUnits="userSpaceOnUse" x="-560.4" y="-259.7" width="2189.5" height="1186.4"><image href="sprites/sea_mask.png" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/></mask>
       <g id="sea" mask="url(#seaM)" pointer-events="none"></g>
-      <clipPath id="skyClip" clip-rule="evenodd"><path clip-rule="evenodd" d="M-600 -280 H1700 V200 H-600 Z M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z M60.5 -100 H67 L70 -40 L71 300 H53 L57 -40 Z M59 -104 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z M66.5 -99.5 L92 -100 L101 -93 L125 -85 L104 -76 L80 -77 L66.5 -80 Z M-48 68 H172 V92 H-48 Z M196 80 H284 V152 H196 Z"/></clipPath>
+      <clipPath id="skyClip" clip-rule="evenodd"><path clip-rule="evenodd" d="M-600 -280 H1700 V200 H-600 Z M234 359 L494 359 L468 -36 L475 -97 L435 -97 L435 -219 L299 -219 L299 -97 L258 -97 L265 -36 Z M60.5 -100 H67 L70 -40 L71 300 H53 L57 -40 Z M59 -104 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z M66.5 -99.5 L92 -100 L101 -93 L125 -85 L104 -76 L80 -77 L66.5 -80 Z M-48 68 H172 V92 H-48 Z M196 80 H284 V152 H196 Z"/></clipPath>
       <g id="scenHits">
       <g class="hs scen" data-spot="sky"><path class="hit" d="M-600 -280 H1680 V180 H-600 Z"/><text class="lbl" x="700" y="-150" text-anchor="middle">Sky</text></g>
       <g class="hs scen" data-spot="sea"><path class="hit" d="M-600 180 H1240 V260 H-600 Z"/><text class="lbl" x="620" y="215" text-anchor="middle">Sea</text></g>
       <g class="hs scen" data-spot="grass"><path class="hit" d="M-600 260 H1680 V940 H-600 Z"/><text class="lbl" x="600" y="560" text-anchor="middle">Grass</text></g>
-      <g class="hs scen" data-spot="tower"><path class="hit" d="M234 359 L494 359 L468 24 L475 -37 L435 -37 L435 -159 L299 -159 L299 -37 L258 -37 L265 24 Z"/><text class="lbl" x="420" y="-140" text-anchor="middle">Lighthouse</text></g>
+      <g class="hs scen" data-spot="tower"><path class="hit" d="M234 359 L494 359 L468 -36 L475 -97 L435 -97 L435 -219 L299 -219 L299 -97 L258 -97 L265 -36 Z"/><text class="lbl" x="420" y="-200" text-anchor="middle">Lighthouse</text></g>
       </g>
       <mask id="skyM" maskUnits="userSpaceOnUse" x="-560.4" y="-259.7" width="2189.5" height="1186.4"><image href="sprites/sky_mask.png" x="-560.4" y="-259.7" width="2189.5" height="1186.4" preserveAspectRatio="none"/></mask>
       <g id="clouds" class="hs" data-spot="clouds" mask="url(#skyM)"><image class="cloud" href="sprites/cloud1.png" x="-849" y="-170" width="170" height="60" style="--d:2640px;animation-duration:110s;animation-delay:-70s"/><image class="cloud" href="sprites/cloud2.png" x="-849" y="-80" width="150" height="50" style="--d:2640px;animation-duration:96s;animation-delay:-30s"/><image class="cloud" href="sprites/cloud5.png" x="-849" y="-130" width="180" height="58" style="--d:2640px;animation-duration:130s;animation-delay:-95s"/><image class="cloud" href="sprites/cloud6.png" x="-849" y="-30" width="130" height="44" style="--d:2640px;animation-duration:100s;animation-delay:-60s"/><image class="cloud" href="sprites/cloud0.png" x="-849" y="-150" width="200" height="72" style="--d:2640px;animation-duration:103s;animation-delay:-16s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-60" width="140" height="37" style="--d:2540px;animation-duration:93s;animation-delay:-18s"/><image class="cloud" href="sprites/cloud4.png" x="-747" y="0" width="120" height="42" style="--d:2540px;animation-duration:87s;animation-delay:-40s"/><image class="cloud" href="sprites/cloud3.png" x="-771" y="-110" width="140" height="37" style="--d:2540px;animation-duration:120s;animation-delay:-48s"/></g>
       <clipPath id="splClip"><path clip-rule="evenodd" d="M-200 -220 H1240 V318 H1100 L1088 322 L1070 324 L1060 330 H120 L60 330 L40 320 L0 326 L-20 328 L-20 266 L-102 266 L-102 331 L-120 345 L-150 372 L-175 395 L-200 405 Z M45 -130 H80 V318 H45 Z"/></clipPath>
       <g id="splashes" pointer-events="none" clip-path="url(#splClip)"><image class="spl" data-x="-178" data-y="390" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="-80" data-y="360" href="" x="0" y="0" width="0" height="0"/><image class="spl" data-x="20" data-y="334" href="" x="0" y="0" width="0" height="0"/></g>
-      <clipPath id="odClip"><rect x="308" y="71" width="76" height="80"/></clipPath>
-      <g id="odessaR" style="display:none" pointer-events="none" clip-path="url(#odClip)"><rect x="308" y="71" width="76" height="80" fill="#1d1713"/><image id="odImg" href="" x="0" y="0" width="10" height="10"/></g>
-      <image id="winEmpty" href="sprites/win_empty.png" x="308.3" y="68.8" width="84.2" height="89.6" style="display:none" pointer-events="none"/>
-      <g class="hs" data-spot="odessa"><path class="hit" d="M302 64 H390 V156 H302 Z"/><text class="lbl" x="400" y="60" text-anchor="start">Odessa</text></g>
-      <g class="hs" data-spot="pulley"><path class="hit" d="M186 96 H284 V152 H186 Z"/><text class="lbl" x="178" y="100" text-anchor="end">1 Pulley</text></g>
+      <clipPath id="odClip"><rect x="308" y="11.3" width="76" height="80"/></clipPath>
+      <g id="odessaR" style="display:none" pointer-events="none" clip-path="url(#odClip)"><rect x="308" y="11.3" width="76" height="80" fill="#1d1713"/><image id="odImg" href="" x="0" y="0" width="10" height="10"/></g>
+      <image id="winEmpty" href="sprites/win_empty.png" x="308.3" y="9.1" width="84.2" height="89.6" style="display:none" pointer-events="none"/>
+      <g class="hs" data-spot="odessa"><path class="hit" d="M302 4.3 H390 V96.3 H302 Z"/><text class="lbl" x="400" y="0" text-anchor="start">Odessa</text></g>
+      <g class="hs" data-spot="pulley"><path class="hit" d="M186 36.3 H284 V92.3 H186 Z"/><text class="lbl" x="178" y="40" text-anchor="end">1 Pulley</text></g>
       <g id="rig" pointer-events="none"><path id="pennant" d="M71 -98 Q95 -104 121 -92 Q95 -86 71 -80 Z" fill="none" stroke="none"/></g>
       <g class="hs" data-spot="perch"><path class="hit" d="M-44 70 H170 V96 H-44 Z M122 6 H180 V72 H122 Z M48 -112 H76 V392 H48 Z"/><text class="lbl" x="-20" y="60" text-anchor="start">2 Signal mast</text></g>
       <image id="loot" href="" x="-60" y="380" width="30" height="28" style="display:none" pointer-events="none"/>
@@ -285,7 +285,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g id="paintOut" pointer-events="none">
         <path class="pOut" data-k="door" d="M304 361 V250 Q304 238 318 234 Q354 226 390 234 Q403 238 403 250 V361 Z"/>
         <rect class="pOut" data-k="notice" x="315" y="186" width="70" height="34" rx="2"/>
-        <path class="pOut" data-k="odessa" d="M298 64 H397 V155 H400 V168 H296 V155 H298 Z"/>
+        <path class="pOut" data-k="odessa" d="M298 4.3 H397 V95.3 H400 V108.3 H296 V95.3 H298 Z"/>
         <g class="pOut" data-k="bell"><rect x="-91" y="275" width="63" height="13" rx="3"/><path d="M-88 287 H-78 L-84 348 H-100 Z M-44 287 H-33 L-22 348 H-37 Z M-70 292 Q-58 285 -47 292 L-44 316 L-40 321 H-76 L-73 316 Z"/><ellipse cx="-58" cy="323" rx="4" ry="5"/></g>
         <path class="pOut" data-k="rockL" d="M80 464 C76 444 92 420 124 410 C154 398 188 391 220 392 C254 394 282 406 290 428 C296 450 288 466 270 472 L104 474 C90 472 82 470 80 464 Z"/>
         <path class="pOut" data-k="pots" d="M941 300 Q943 290 952 288 Q952 262 990 260 Q1028 262 1031 284 Q1048 288 1052 300 L1054 318 Q1076 318 1080 330 L1081 350 H970 V314 H941 Z"/>
@@ -295,7 +295,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
         <path class="pOut" data-k="bench" d="M665 298 H773 V313 H762 V333 H743 V313 H692 V333 H672 V313 H665 Z"/>
         <path class="pOut" data-k="boat" d="M785 330 Q790 300 812 284 Q860 272 905 276 L903 262 L913 262 L914 282 Q935 288 940 300 L938 332 L884 344 L856 344 L800 336 Z"/>
         <path class="pOut" data-k="barrow" d="M86 284 Q140 268 196 280 L184 318 L152 322 L146 346 L118 346 L112 322 L92 316 Z"/>
-        <g class="pOut" data-k="pulley"><circle cx="211.7" cy="132.5" r="18.5"/><rect x="205" y="88" width="14" height="27"/><rect x="197" y="82" width="84" height="8" rx="3"/><path d="M238 86 H247 L281 122 V131 H272 Z"/><rect x="271" y="82" width="10" height="49"/></g>
+        <g class="pOut" data-k="pulley" transform="translate(0 -59.7)"><circle cx="211.7" cy="132.5" r="18.5"/><rect x="205" y="88" width="14" height="27"/><rect x="197" y="82" width="84" height="8" rx="3"/><path d="M238 86 H247 L281 122 V131 H272 Z"/><rect x="271" y="82" width="10" height="49"/></g>
       </g>
       <g class="hs" data-spot="bell"><path class="hit" d="M-100 268 H-22 V354 H-100 Z"/><text class="lbl" x="-60" y="262" text-anchor="middle">Fog bell</text></g>
       <g class="hs scen" data-spot="boats"><path class="hit" d="M795 167 H936 V207 H795 Z"/></g>
@@ -323,7 +323,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g class="hs" data-spot="post"><path class="hit" d="M566 446 C570 410 600 400 640 402 C690 404 714 420 713 448 C712 466 590 470 566 462 Z M602 340 H678 V412 H602 Z"/><text class="lbl" x="640" y="486" text-anchor="middle">4 Terry</text></g>
       <g class="hs" data-spot="rockL"><path class="hit" d="M82 440 C86 404 140 390 190 392 C250 394 292 414 292 446 C290 474 120 482 82 462 Z"/><text class="lbl" x="186" y="496" text-anchor="middle">Big rock</text></g>
       <g id="rope" class="rope" pointer-events="none"><path class="o" d=""/><path class="i" d=""/><circle id="knot" cx="228" cy="244" r="4" fill="#d6b06c" stroke="#2a1d12" stroke-width="2" style="display:none"/><g id="ropeTip" style="display:none"><path d="M-2 4 l-3 9 M2 4 l1 10 M0 4 l-1 11" stroke="#c9a061" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="5.5" ry="6.5" fill="#e2bd78" stroke="#2a1d12" stroke-width="2"/><path d="M-4 -2 Q0 2 4 -2" fill="none" stroke="#2a1d12" stroke-width="1.2"/></g></g>
-      <g id="h_ropeend" class="hs" data-spot="ropeend" style="display:none"><path class="hit" d="M210 150 H246 L248 330 H212 Z"/><text class="lbl" x="252" y="250" text-anchor="start">Rope end</text></g>
+      <g id="h_ropeend" class="hs" data-spot="ropeend" style="display:none"><path class="hit" d="M210 90.3 H246 L248 330 H212 Z"/><text class="lbl" x="252" y="250" text-anchor="start">Rope end</text></g>
       <g id="h_haul" class="hs" data-spot="haul" style="display:none"><image href="sprites/i_peg.png" x="73" y="318" width="10" height="17"/><path class="hit" d="M60 250 H96 L96 340 H60 Z"/><text class="lbl" x="52" y="320" text-anchor="end">Hauling end</text></g>
       <g class="hs" data-spot="basket">
         <g id="basket"><image id="basketImg" href="sprites/b_bucket.png" x="203" y="218" width="50" height="72"/></g>
@@ -613,7 +613,7 @@ const $=id=>document.getElementById(id);
 const OSZ={outraged:[241,277,29],eyeroll:[199,248,0],smug:[196,247,0],impatient:[262,249,0]};
 function odessa(m){const g=$('odessaR');if(!m){g.style.display='none';return}
   const [w,h,drop]=OSZ[m],k=.33,W=w*k,H=h*k,i=$('odImg');
-  i.setAttribute('href',SP('o_'+m));i.setAttribute('width',W);i.setAttribute('height',H);i.setAttribute('x',345-W/2);i.setAttribute('y',152+drop*k-H);g.style.display=''}
+  i.setAttribute('href',SP('o_'+m));i.setAttribute('width',W);i.setAttribute('height',H);i.setAttribute('x',345-W/2);i.setAttribute('y',92.3+drop*k-H);g.style.display=''}
 // audio cue on every line: a chime when the puzzle moved forward, a bwomp after a wrong try
 const progSig=()=>S?[...S.inv].sort().join()+'|'+[S.sealed,S.pegTaken,S.up,S.tied,S.canIn,S.bucket,S.down,!!S.odWait].join():'';let lastSig='',lastWrong=0;
 function cue(){if(!S)return;setTimeout(saveGame,0);const g=progSig();const c=S.wrong>lastWrong?'bad':lastSig&&g!==lastSig?'good':'';if(c){SFX[c]();(window.__cues=window.__cues||[]).push(c)}lastSig=g;lastWrong=S.wrong}
@@ -661,7 +661,7 @@ function placeSay(){
   else if(SAY.who==='Wren'){const im=$('wren'),wx=+im.getAttribute('x'),ww=+im.getAttribute('width'),cx=wx+ww/2,top=+im.getAttribute('y');
     // keep Wren's words off the action: Odessa's window, the pulley, Terry, the bucket, the bell, and Wren herself
     const R=(x0,y0,x1,y1)=>{const [l,t]=svgPt(x0,y0),[r,b]=svgPt(x1,y1);return [l,t,r,b]},tb=$('terryImg').getBoundingClientRect(),sr=$('stage').getBoundingClientRect(),bk=$('basket').getBoundingClientRect();
-    const AV=[R(296,60,396,160),R(186,98,240,156),R(-100,268,-22,354),R(316,184,389,358),[tb.left-sr.left,tb.top-sr.top,tb.right-sr.left,tb.bottom-sr.top],[bk.left-sr.left,bk.top-sr.top,bk.right-sr.left,bk.bottom-sr.top],R(wx,top,wx+ww,top+(+im.getAttribute('height')))].filter(q=>q[2]-q[0]>1);
+    const AV=[R(296,0,396,100),R(186,38,240,96),R(-100,268,-22,354),R(316,184,389,358),[tb.left-sr.left,tb.top-sr.top,tb.right-sr.left,tb.bottom-sr.top],[bk.left-sr.left,bk.top-sr.top,bk.right-sr.left,bk.bottom-sr.top],R(wx,top,wx+ww,top+(+im.getAttribute('height')))].filter(q=>q[2]-q[0]>1);
     const [ax,ay]=svgPt(cx+8,top+6),[,hy]=svgPt(cx,top+40),[rx]=svgPt(wx+ww,0),[lx]=svgPt(wx,0);
     const C=[[ax-w/2,ay-h-16],[ax-w*.15,ay-h-16],[ax-w*.85,ay-h-16],[rx+14,hy-h/2],[lx-w-14,hy-h/2],[svgPt(505,0)[0]+12,ay-h-16],[svgPt(505,0)[0]+12,hy-h],[ax-w/2,ay-h-16-90],[rx+14,8],[lx-w-14,8]];
     const clamp=([x,y])=>[Math.max(8,Math.min(W-w-8,x)),Math.max(8,Math.min(H-h-90,y))];
@@ -682,7 +682,7 @@ function renderItems(){
 }
 const T_ROCK='translate(640px,412px)',T_PERCH='translate(150px,77px)',T_ROCKL='translate(176px,414px)',TS=.86,ROCK={x:640,y:412,base:460};
 // ---------- one continuous rope: left end, up to the pulley, over the wheel, down/out the right side ----------
-const PC={x:210,y:130,r:17.6},CLEAT={x:78,y:265},PEGEND={x:76,y:330};
+const PC={x:210,y:70.3,r:17.6},CLEAT={x:78,y:265},PEGEND={x:76,y:330};
 const handsAt=()=>{const [fx,fy]=SPOTW.m6,k=WH(fy)/262;return {x:fx+33*k,y:fy-266*k}};
 const tp=()=>{const m=new DOMMatrix(getComputedStyle($('terry')).transform);return {x:m.e,y:m.f}};
 // The bucket hangs from the LEFT of the wheel; the rope runs over the top and off toward Terry on the right.
@@ -1131,7 +1131,7 @@ function use(k,spot){aim(spot);
     if(!S.canIn)return msg("Not yet. Down he'd come, and up would go an empty bucket. Can in first. "+E('joke — tin before the can is in'),null,'think/think');
     remove('sardines');renderItems();S.busy=true;S.tinOn=true;S.ropeFlight='down';fly(false);renderScene();
     const B=$('basket');B.style.transition='none';SFX.creak(2600);
-    tweenTerry([[150,77],[130,170],[148,300],[176,414]],2600,(x,y,u)=>{S.lift=66*u;B.style.transform=`translateY(${-S.lift}px)`},
+    tweenTerry([[150,77],[130,170],[148,300],[176,414]],2600,(x,y,u)=>{S.lift=125.7*u;B.style.transform=`translateY(${-S.lift}px)`},
       ()=>{S.down=true;S.ropeFlight=null;S.flying=false;renderScene();finale()});
     msg("Tin on the big rock. Down he glides with the rope… and a gull full of sardines outweighs an empty bucket! "+E('joke — Terry hauls the bucket'),null,'laugh/laugh');
     return;
@@ -1358,10 +1358,10 @@ $('fontBtn').onclick=()=>{fi=(fi+1)%FONTS.length;setFont();msg(`Font ${fi+1} of 
 // The strip below the scene holds the bar and Wren's portrait, so nothing covers the picture.
 function fitScene(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
   const sc=$('scene'),f=$('face'),a=w/h;document.body.classList.remove('side');
-  // extended painting spans x -560..1630, y -260..927; the core scene is -160..1230 x -200..727 and must always show whole.
+  // extended painting spans x -560..1630, y -260..927; the core scene is -160..1230 x -250..727 (taller tower, Eric Dec 10) and must always show whole.
   // The satchel bar and portrait float over a band of filler art under the core.
   const EX0=-560,EX1=1630,EY0=-260,EY1=927,band=($('bar').offsetHeight||90)+14;
-  let H=927/Math.max(.5,1-band/h),W=H*a;if(W<1390){W=1390;H=W/a}
+  let H=977/Math.max(.5,1-band/h),W=H*a;if(W<1390){W=1390;H=W/a}
   let vw=Math.min(W,EX1-EX0),vh=Math.min(H,EY1-EY0);if(vw/vh>a)vh=Math.min(EY1-EY0,vw/a);else vw=Math.min(EX1-EX0,vh*a);
   let x0=535-vw/2;x0=Math.max(EX0,Math.min(EX1-vw,x0));let y0=727+band*vh/h-vh;y0=Math.max(EY0,Math.min(EY1-vh,y0));
   sc.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);{const v=$('vigR');v.setAttribute('x',x0);v.setAttribute('y',y0);v.setAttribute('width',vw);v.setAttribute('height',vh)}sc.setAttribute('preserveAspectRatio','xMidYMid meet');

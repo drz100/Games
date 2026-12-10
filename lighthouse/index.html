@@ -999,7 +999,7 @@ function look(spot){aim(spot);
     socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
     costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
     nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
-    bloomers:["Odessa's bloomers, flying from the mast. Skull and crossbones on the seat. That explains a lot. "+E('joke — bloomers flag'),'embarrassed/wince'],
+    bloomers:["Odessa's bloomers, flying from the mast. The skull and crossbones explains a lot. They look good there. I'm not touching them. "+E('joke — bloomers flag'),'embarrassed/wince'],
   };
   msg(L[spot][0],null,L[spot][1]);
 }
@@ -1062,8 +1062,14 @@ function splashAt(x,y,k){const FR=[['s_1',46,30],['s_2',80,81],['s_3',72,50]],e=
   (function step(){if(n>=FR.length){e.remove();return}const [nm,w0,h0]=FR[n],w=w0*k,h=h0*k;e.setAttribute('href',SP(nm));e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('x',x-w/2);e.setAttribute('y',y-h+8*k);n++;setTimeout(step,n===2?420:260)})()}
 function freeLobsters(){
   if(S.down)return msg("Not now. Odessa's got her hands full. "+E('joke — pots during the finale'),null,'shrug/deadpan');
-  S.busy=true;walkTo('mpot',()=>{S.faceX=1000;S.faceY=320;react('reach/determined',true);SFX.creak(500);
-    msg("Lobster pots. Three lobsters in there, looking hopeful.",null,'reach/determined');
+  S.busy=true;walkTo('mpot',()=>{S.faceX=1000;S.faceY=320;S.busy=false;
+    // close-up first (Eric): three sad lobsters, with the choice to open the pot
+    S.zk='pots';$('zImg').src=SP('z_pots');$('zName').textContent='Lobster pot';
+    $('zDesc').textContent="Three lobsters in there, looking at me like I'm their last hope. The door's only held by a wooden peg.";
+    $('zTake').style.display='none';$('zOpen').style.display='';$('zoom').classList.add('on');react('idle/wince');});
+}
+function openPot(){S.busy=true;react('reach/determined',true);SFX.creak(500);
+    msg("Lobster pot. Peg out, door open. Go on, lads.",null,'reach/determined');
     setTimeout(()=>{S.lobGo=true;$('lobMesh').style.display='none';const els=LOBS.map((_,i)=>$('lob'+i));els.forEach(e=>{e.style.filter='';$('lobs').appendChild(e)});let yelled=false;
       // out of the pots, down the path past the lighthouse (and Odessa), across the front of the grass, over the rocks into the sea
       // routed like Wren (around the rocks, mast and bucket), out of the pots, past the lighthouse, across the grass,
@@ -1080,7 +1086,7 @@ function freeLobsters(){
           // over the lip: tip nose-down and sink behind the rock edge
           g.setAttribute('clip-path','url(#lipClip)');const t1=performance.now();
           (function drop(now){const v=Math.min(1,(now-t1)/650),yy=y+38*v*v,rr=-28*v;lobPose(e,x-4*v,yy,kk,fl,rr*fl*-1);if(v<1)requestAnimationFrame(drop);else{g.remove();SFX.crash(-100)}})(t1)})(performance.now())});
-      setTimeout(()=>{S.freed=true;lobsDraw();S.busy=false},8200)},900)});
+      setTimeout(()=>{S.freed=true;lobsDraw();S.busy=false},8200)},900);
 }
 // ---------- haul (pull the free end) ----------
 function haul(){
@@ -1233,11 +1239,12 @@ function zoom(k){
   $('zTake').style.display=k==='sardines'&&!S.sealed&&!S.up&&!['sardine','pegFish','bait'].some(x=>S.inv.includes(x))?'':'none';$('zoom').classList.add('on');
   react(k==='sardines'&&S.sealed?'idle/think':DESCR[k]||'idle/wry');
 }
-$('zClose').onclick=()=>{$('zoom').classList.remove('on')};
+const potShut=()=>{if(S.zk==='pots'){S.zk=null;msg("Lobster pots. Odessa's dinner. Not mine to set free… probably.",null,'idle/think')}};
+$('zClose').onclick=()=>{$('zoom').classList.remove('on');potShut()};
 $('zTake').onclick=()=>{$('zoom').classList.remove('on');add('sardine');setSard(SARD1);renderItems();
   msg("One sardine. The others look away. "+E('joke — taking one sardine'),null,'idle/wince')};
-$('zoom').onclick=e=>{if(e.target.id==='zoom')$('zoom').classList.remove('on')};
-$('zOpen').onclick=()=>{S.sealed=false;setSard(SARD0);renderItems();
+$('zoom').onclick=e=>{if(e.target.id==='zoom'){$('zoom').classList.remove('on');potShut()}};
+$('zOpen').onclick=()=>{if(S.zk==='pots'){S.zk=null;$('zoom').classList.remove('on');return openPot()}S.sealed=false;setSard(SARD0);renderItems();
   $('zImg').src=SP(ZOOM.sardines);$('zName').textContent=NAME.sardines;$('zDesc').textContent=DESC.sardines;$('zOpen').style.display='none';
   msg("Ugh. Even the sardines can't look. A gull would come a long way for this. "+E('joke — opening the tin'),null,'idle/wince');zoom('sardines')};
 $('scene').addEventListener('click',e=>{

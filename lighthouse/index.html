@@ -280,8 +280,8 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <image id="loot" href="" x="-60" y="380" width="30" height="28" style="display:none" pointer-events="none"/>
       <g class="hs scen" data-spot="rocks"><path class="hit" d="M-600 300 H20 V940 H-600 Z M1240 300 H1680 V940 H1240 Z"/><text class="lbl" x="-90" y="320" text-anchor="middle">Rocks</text></g>
       <g class="hs" data-spot="flags"><g id="flagHoist"></g><rect class="hit" id="flagHit" x="-54" y="84" width="30" height="40"/></g>
-      <g id="h_bloom" class="hs" data-spot="bloomers" style="display:none"><g id="bloomFlag" style="transform-origin:66px -66px"><g transform="translate(96 -52) rotate(-90)"><image href="sprites/u_clean.png" x="-20" y="-27" width="40" height="55"/><image href="sprites/i_peg.png" x="6" y="-29" width="6" height="10"/></g></g><path class="hit" d="M66 -74 H130 V-30 H66 Z"/><text class="lbl" x="138" y="-46">Bloomers</text></g>
-      <g id="bloomFly" style="display:none" pointer-events="none"><image href="sprites/u_clean.png" x="-20" y="-27" width="40" height="55"/><image href="sprites/i_peg.png" x="6" y="-29" width="6" height="10"/></g>
+      <g id="h_bloom" class="hs" data-spot="bloomers" style="display:none"><g id="bloomFlag" style="transform-origin:66px -66px"><g transform="translate(106 -52) rotate(-90)"><image href="sprites/u_flagpink.png" x="-27" y="-37" width="54" height="74"/><image href="sprites/i_peg.png" x="8" y="-40" width="8" height="13"/></g></g><path class="hit" d="M66 -80 H146 V-24 H66 Z"/><text class="lbl" x="152" y="-46">Bloomers</text></g>
+      <g id="bloomFly" style="display:none" pointer-events="none"><image href="sprites/u_pink.png" x="-27" y="-37" width="54" height="74"/><image href="sprites/i_peg.png" x="8" y="-40" width="8" height="13"/></g>
       <g id="paintOut" pointer-events="none">
         <path class="pOut" data-k="door" d="M304 361 V250 Q304 238 318 234 Q354 226 390 234 Q403 238 403 250 V361 Z"/>
         <rect class="pOut" data-k="notice" x="315" y="186" width="70" height="34" rx="2"/>
@@ -315,7 +315,7 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g id="h_bucket" class="hs" data-spot="bucket"><image href="sprites/b_bucket.png" x="400" y="308" width="34" height="50"/><path class="hit" d="M400 314 H436 L434 360 H402 Z"/><text class="lbl" x="418" y="380" text-anchor="middle">Old bucket</text></g>
       <g id="laundry">
       <g class="hs sway" data-spot="socks"><image href="sprites/c_socks.png" x="560" y="231" width="25" height="43"/><path class="hit" d="M558 227 H587 V275 H558 Z"/></g>
-      <g class="hs sway" data-spot="line"><image id="undiesUp" href="sprites/u_clean.png" x="598" y="233" width="38" height="53"/><image id="bPegL" href="sprites/i_peg.png" x="604" y="230" width="5" height="9"/><image id="bPegR" href="sprites/i_peg.png" x="625" y="230" width="5" height="9"/><path class="hit" d="M596 228 H638 V288 H596 Z"/><text class="lbl" x="617" y="216" text-anchor="middle">6 Bloomers</text></g>
+      <g class="hs sway" data-spot="line"><image id="undiesUp" href="sprites/u_pink.png" x="591.5" y="232" width="51" height="72"/><image id="bPegL" href="sprites/i_peg.png" x="599" y="228" width="7" height="12"/><image id="bPegR" href="sprites/i_peg.png" x="627" y="228" width="7" height="12"/><path class="hit" d="M589 226 H645 V306 H589 Z"/><text class="lbl" x="617" y="216" text-anchor="middle">6 Bloomers</text></g>
       <g class="hs sway" data-spot="costume"><image href="sprites/c_costume.png" x="648" y="232" width="24" height="43"/><path class="hit" d="M646 228 H674 V277 H646 Z"/></g>
       <g class="hs sway" data-spot="nightshirt"><image href="sprites/c_nightshirt.png" x="684" y="230" width="27" height="43"/><path class="hit" d="M682 226 H714 V276 H682 Z"/></g>
       <g pointer-events="none"><image href="sprites/i_peg.png" x="563" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="577" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="651" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="665" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="687" y="227" width="5" height="9"/><image href="sprites/i_peg.png" x="704" y="227" width="5" height="9"/></g>
@@ -994,7 +994,7 @@ function look(spot){aim(spot);
     socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
     costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
     nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
-    bloomers:["Odessa's bloomers, flying from the mast. Way too high. And honestly, they suit it. "+E('joke — bloomers flag'),'embarrassed/wince'],
+    bloomers:["Odessa's bloomers, flying from the mast. Skull and crossbones on the seat. That explains a lot. "+E('joke — bloomers flag'),'embarrassed/wince'],
   };
   msg(L[spot][0],null,L[spot][1]);
 }

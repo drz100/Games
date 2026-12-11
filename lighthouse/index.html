@@ -407,8 +407,10 @@ function react(r,hold){
 }
 
 // ---------- walking: go to the mark first, then act; a new tap during a walk redirects her from where she is ----------
+let WY=500;const LOB_BASE=372; // lobsters sit in the back pot stack: Wren in front of the stack draws over them
 function depthSort(y){{const mf=document.getElementById('mastFG');if(mf)mf.style.display=y<386?'':'none'}const W=$('wrenG'),T=$('terry'),par=W.parentNode,bk=document.querySelector('.hs[data-spot="basket"]');let ref=$('odFull');
-  if(S&&S.bucket==='set'&&y<348)ref=bk;else if(y<ROCK.base-6)ref=$('rockT');if(W.nextSibling!==ref)par.insertBefore(W,ref)}
+  if(S&&S.bucket==='set'&&y<348)ref=bk;else if(y<ROCK.base-6)ref=$('rockT');if(W.nextSibling!==ref)par.insertBefore(W,ref);WY=y;
+  {const L=$('lobs');if(y>LOB_BASE){if(W.previousSibling!==L)par.insertBefore(L,W)}else if(W.nextSibling!==L)par.insertBefore(L,W.nextSibling)}}
 function placeWren(x,y,flip,bob){depthSort(y);const WK=WH(y)/448,[w,h]=WSZ.idle,W=w*WK,H=h*WK,im=$('wren');
   im.setAttribute('href',SP('w_idle'));im.setAttribute('width',W);im.setAttribute('height',H);im.setAttribute('x',x-W/2);im.setAttribute('y',y-H-(bob||0));
   if(flip)im.setAttribute('transform',`translate(${2*x} 0) scale(-1 1)`);else im.removeAttribute('transform')}
@@ -1082,7 +1084,7 @@ function openPot(){S.busy=true;react('reach/determined',true);SFX.creak(500);
         const tot=L[L.length-1],t0=performance.now()+i*700,ms=tot/.2;
         (function f(now){const u=Math.max(0,Math.min(1,(now-t0)/ms)),d=u*tot;let j=1;while(j<P.length-1&&L[j]<d)j++;const q=(d-L[j-1])/((L[j]-L[j-1])||1),dx=P[j][0]-P[j-1][0],
             x=P[j-1][0]+dx*q,y=P[j-1][1]+(P[j][1]-P[j-1][1])*q-Math.abs(Math.sin(d/7))*1.4,r=Math.sin(d/4)*6,kk=k*(1+Math.max(0,y-300)/170),fl=dx<0?-1:1;
-          lobPose(e,x,y,kk,fl,r);{const behind=y<ROCK.base-4&&Math.abs(x-ROCK.x)<130,want=behind?$('rockT'):null;if(behind&&g.nextSibling!==want)want.parentNode.insertBefore(g,want);else if(!behind&&g.parentNode!==$('lobs'))$('lobs').appendChild(g)}
+          lobPose(e,x,y,kk,fl,r);{const behind=y<ROCK.base-4&&Math.abs(x-ROCK.x)<130,want=behind?$('rockT'):null;if(behind&&g.nextSibling!==want)want.parentNode.insertBefore(g,want);else if(!behind){const W=$('wrenG');if(y>WY+2){if(g.previousSibling!==W)W.parentNode.insertBefore(g,W.nextSibling)}else if(g.parentNode!==$('lobs'))$('lobs').appendChild(g)}}
           if(!yelled&&x<430){yelled=true;odessa('outraged');msg("Hey! That was my dinner!",'Odessa','embarrassed/embarrassed','outraged');setTimeout(()=>{S.faceX=352;msg("Oops. Sorry, Odessa! Well… back to sea, lads!",null,'embarrassed/embarrassed')},2600)}
           if(u<1)return requestAnimationFrame(f);
           // over the lip: tip nose-down and sink behind the rock edge

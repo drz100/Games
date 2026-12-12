@@ -976,7 +976,7 @@ function look(spot){aim(spot);
     bench:["A bench. For staring at the sea, by the look of it. "+E('seed — the bench'),'idle/deadpan'],
     barrow:["Coal barrow. Coal for her stove. Not what I came for. "+E('seed — the coal barrow'),'shrug/eyeroll'],
     sign:["Signpost. “To Town.” Every lamp in it is waiting on me. "+E('seed — the bridge sign'),'sigh/sigh'],
-    barrel:[S.bucket==='set'?"Rain barrel. Makes a good stand for the bucket, right under the pulley.":S.bucket==='held'?"Rain barrel, right under the pulley. Good height for a bucket.":S.up?"Rain barrel, right under the rope end. Something to carry the can could sit on top.":"Rain barrel, right under the pulley. Odessa's whole water supply.",'think/think'],
+    barrel:[S.bucket==='set'?"Rain barrel. Makes a good stand for the bucket, right under the pulley.":S.bucket==='held'?"Rain barrel, right under the pulley. Nice flat lid.":S.up?"Rain barrel, right under the rope end. Flat lid. Handy height.":"Rain barrel, right under the pulley. Odessa's whole water supply.",'think/think'],
     cottage:["Brindle, across the bridge. Lights out until I get back. "+E('seed — the town'),'think/think'],
     boats:["Fishing boats. They'll want lights by dark. "+E('seed — boats at sea'),'think/think'],
     boulder:["Mossy boulder. It's having a calmer day than me. "+E('seed — the boulder'),'idle/wry'],
@@ -1000,9 +1000,9 @@ function look(spot){aim(spot);
     rocks:["Rocks. Wet, slippery, and no help to me. "+E('joke — look at the rocks'),'shrug/deadpan'],
     tower:["The lighthouse. Too smooth to climb. The pulley's the only way up. "+E('joke — look at the lighthouse'),'think/think'],
     line:["Washing line. One pair of bloomers lighter. I've got my peg. "+E('joke — second look at the washing line'),'embarrassed/wince'],
-    socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. The bloomers' peg looks looser. "+E('joke — look at the socks'),'idle/wince'],
-    costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. The bloomers' peg looks looser. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
-    nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. The bloomers' peg looks looser. "+E('joke — look at the nightshirt'),'idle/deadpan'],
+    socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. Maybe another peg's looser. "+E('joke — look at the socks'),'idle/wince'],
+    costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. Can't all be this stubborn. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
+    nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. Something on this line must be hanging on by less. "+E('joke — look at the nightshirt'),'idle/deadpan'],
     bloomers:["Odessa's bloomers, flying from the mast. The skull and crossbones explains a lot. They look good there. I'm not touching them. "+E('joke — bloomers flag'),'embarrassed/wince'],
   };
   msg(L[spot][0],null,L[spot][1]);

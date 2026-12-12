@@ -385,10 +385,10 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
 const SP=n=>`sprites/${n}.png`;
 const WSZ={rdown:[263,290],racross:[265,448],rup:[239,494],embarrassed:[142,440],facepalm:[163,434],gross:[176,441],haul:[189,451],idle:[156,448],laugh:[186,443],reach:[161,444],shrug:[214,448],startled:[216,422],think:[135,447],triumph:[187,443],stare:[187,448],unimpressed:[155,448],really:[266,447],sigh:[147,425]};
 // restage: Wren walks between marks and is scaled by depth (feet y)
-const SPOTW={mbr:[1052,432],mb:[14,366],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
+const SPOTW={mbr:[1052,432],mb:[14,366],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384],mlS:[572,375],mlB:[617,375],mlC:[660,375],mlN:[698,375]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
 const WH=y=>1.5*(96+(y-356)*0.43); // Wren height in scene units at feet y
 const FLIP={};const AX={rdown:.41,racross:.31,rup:.31}; // where her feet sit across each reach sprite
-const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'m2',socks:'m2',costume:'m2',nightshirt:'m2',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
+const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'mlB',socks:'mlS',costume:'mlC',nightshirt:'mlN',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
 // keep reactions subtle: big poses/faces fall back to calmer ones
 const CALMB={gross:'idle'},CALMF={};
 let wrenAt='home',idleT=0,walking=null;

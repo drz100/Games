@@ -126,7 +126,9 @@ html,body{margin:0;height:100%;background:#1c2a3a;color:var(--ink);overflow:hidd
 #squawk{display:none}@keyframes sq{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 .fade{transition:opacity .6s}
 .rope{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rope .o{stroke:#3a2614;stroke-width:6.5}.rope .i{stroke:#d6b06c;stroke-width:3.5}
+.rope .o{stroke:#3a2614;stroke-width:3.6}.rope .i{stroke:#eee4cc;stroke-width:1.8}
+#cordG .o{stroke:#3a2614;stroke-width:3.2;fill:none}#cordG .i{stroke:#eee4cc;stroke-width:1.6;fill:none}
+.fallen{transition:transform .9s cubic-bezier(.55,0,.9,.6)}.fallen.down image{filter:sepia(.45) brightness(.78)}
 #wren{transition:opacity .15s}
 #wrenG.pop{animation:pop .28s ease-out}
 @keyframes pop{0%{transform:translateY(0)}40%{transform:translateY(-6px)}100%{transform:translateY(0)}}
@@ -313,12 +315,13 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
       <g pointer-events="none" style="font:700 12px 'Cabin Condensed',sans-serif;fill:#3b2414;letter-spacing:.05em" text-anchor="middle"><text x="1114" y="252">TO TOWN</text></g>
       <g class="hs" data-spot="notice"><path class="hit" d="M312 184 H386 V222 H312 Z"/><text class="lbl" x="300" y="205" text-anchor="end">Notice</text></g>
       <g id="h_bucket" class="hs" data-spot="bucket"><image href="sprites/b_bucket.png" x="400" y="308" width="34" height="50"/><path class="hit" d="M400 314 H436 L434 360 H402 Z"/><text class="lbl" x="418" y="380" text-anchor="middle">Old bucket</text></g>
+      <g id="cordG" class="hs" data-spot="cord"><path class="o" d="M555 222 Q643 241 732 222"/><path class="i" id="cord" d="M555 222 Q643 241 732 222"/><path class="hit" d="M538 196 H748 V227 H538 Z M538 227 H557 V300 H538 Z M716 227 H748 V290 H716 Z"/><text class="lbl" x="752" y="214" text-anchor="start">Clothesline</text></g>
       <g id="laundry">
-      <g class="hs sway" data-spot="socks"><image href="sprites/c_socks.png" x="560" y="231" width="25" height="43"/><path class="hit" d="M558 227 H587 V275 H558 Z"/></g>
-      <g class="hs sway" data-spot="line"><image id="undiesUp" href="sprites/u_pink.png" x="591.5" y="232" width="51" height="72"/><image id="bPegL" href="sprites/i_peg.png" x="599" y="228" width="7" height="12"/><image id="bPegR" href="sprites/i_peg.png" x="627" y="228" width="7" height="12"/><path class="hit" d="M589 226 H645 V306 H589 Z"/><text class="lbl" x="617" y="216" text-anchor="middle">6 Bloomers</text></g>
-      <g class="hs sway" data-spot="costume"><image href="sprites/c_costume.png" x="648" y="232" width="24" height="43"/><path class="hit" d="M646 228 H674 V277 H646 Z"/></g>
-      <g class="hs sway" data-spot="nightshirt"><image href="sprites/c_nightshirt.png" x="684" y="230" width="27" height="43"/><path class="hit" d="M682 226 H714 V276 H682 Z"/></g>
-      <g pointer-events="none"><image href="sprites/i_peg.png" x="563" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="577" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="651" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="665" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="687" y="227" width="5" height="9"/><image href="sprites/i_peg.png" x="704" y="227" width="5" height="9"/></g>
+      <g class="fallen" id="fSocks" style="transform-box:fill-box;transform-origin:50% 50%"><g class="hs sway" data-spot="socks"><image href="sprites/c_socks.png" x="560" y="231" width="25" height="43"/><path class="hit" d="M558 227 H587 V275 H558 Z"/></g></g>
+      <g class="hs sway" id="h_line" data-spot="line"><image id="undiesUp" href="sprites/u_pink.png" x="591.5" y="232" width="51" height="72"/><image id="bPegL" href="sprites/i_peg.png" x="599" y="228" width="7" height="12"/><image id="bPegR" href="sprites/i_peg.png" x="627" y="228" width="7" height="12"/><path class="hit" d="M589 226 H645 V306 H589 Z"/><text class="lbl" x="617" y="216" text-anchor="middle">6 Bloomers</text></g>
+      <g class="fallen" id="fCostume" style="transform-box:fill-box;transform-origin:50% 50%"><g class="hs sway" data-spot="costume"><image href="sprites/c_costume.png" x="648" y="232" width="24" height="43"/><path class="hit" d="M646 228 H674 V277 H646 Z"/></g></g>
+      <g class="fallen" id="fNight" style="transform-box:fill-box;transform-origin:50% 50%"><g class="hs sway" data-spot="nightshirt"><image href="sprites/c_nightshirt.png" x="684" y="230" width="27" height="43"/><path class="hit" d="M682 226 H714 V276 H682 Z"/></g></g>
+      <g id="linePegs" pointer-events="none"><image href="sprites/i_peg.png" x="563" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="577" y="228" width="5" height="9"/><image href="sprites/i_peg.png" x="651" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="665" y="229" width="5" height="9"/><image href="sprites/i_peg.png" x="687" y="227" width="5" height="9"/><image href="sprites/i_peg.png" x="704" y="227" width="5" height="9"/></g>
       </g>
       <g class="hs" data-spot="post"><path class="hit" d="M566 446 C570 410 600 400 640 402 C690 404 714 420 713 448 C712 466 590 470 566 462 Z M602 340 H678 V412 H602 Z"/><text class="lbl" x="640" y="486" text-anchor="middle">4 Terry</text></g>
       <g class="hs" data-spot="rockL"><path class="hit" d="M82 440 C86 404 140 390 190 392 C250 394 292 414 292 446 C290 474 120 482 82 462 Z"/><text class="lbl" x="186" y="496" text-anchor="middle">Big rock</text></g>
@@ -385,10 +388,10 @@ body.side #bar{flex-direction:column;top:50%;bottom:auto;transform:translateY(-5
 const SP=n=>`sprites/${n}.png`;
 const WSZ={rdown:[263,290],racross:[265,448],rup:[239,494],embarrassed:[142,440],facepalm:[163,434],gross:[176,441],haul:[189,451],idle:[156,448],laugh:[186,443],reach:[161,444],shrug:[214,448],startled:[216,422],think:[135,447],triumph:[187,443],stare:[187,448],unimpressed:[155,448],really:[266,447],sigh:[147,425]};
 // restage: Wren walks between marks and is scaled by depth (feet y)
-const SPOTW={mbr:[1052,432],mb:[14,366],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384],mlS:[572,375],mlB:[617,375],mlC:[660,375],mlN:[698,375]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
+const SPOTW={mbr:[1052,432],mb:[14,366],m1:[800,500],m2:[760,450],m3:[455,362],m4:[282,378],m5:[548,482],m6:[100,400],mod:[466,386],mpot:[918,384],mlS:[572,375],mlB:[617,375],mlC:[660,375],mlN:[698,375],mlE:[722,375]};SPOTW.home=SPOTW.m1;SPOTW.haul=SPOTW.m6;
 const WH=y=>1.5*(96+(y-356)*0.43); // Wren height in scene units at feet y
 const FLIP={};const AX={rdown:.41,racross:.31,rup:.31}; // where her feet sit across each reach sprite
-const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'mlB',socks:'mlS',costume:'mlC',nightshirt:'mlN',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
+const MARK={bridge:'mbr',bell:'mb',door:'m3',bucket:'m3',odessa:'m3',notice:'m3',line:'mlB',cord:'mlE',socks:'mlS',costume:'mlC',nightshirt:'mlN',basket:'m4',ropeend:'m4',pulley:'m4',post:'m5',rockL:'m6',perch:'m6',flags:'m6',haul:'m6',bloomers:'m6'};
 // keep reactions subtle: big poses/faces fall back to calmer ones
 const CALMB={gross:'idle'},CALMF={};
 let wrenAt='home',idleT=0,walking=null;
@@ -535,25 +538,26 @@ function flashSpot(spot){return;document.querySelectorAll(`.hs[data-spot="${spot
 // dumb tries: Wren breaks the fourth wall (looks at the player) or facepalms
 const WRONGR=['stare/stare','facepalm/eyeroll','unimpressed/brow','really/blink','sigh/sigh','idle/eyeroll'];let wr=0;
 const wrongR=()=>WRONGR[(wr++)%WRONGR.length];
-const ICON={can:'i_can',rope:'i_rope',sardines:'i_sardines',sardine:'i_sardine',fine:'i_fine',peg:'i_peg',ropePeg:'i_ropePeg',pegFish:'i_pegFish',bait:'i_bait',fullCan:'i_fullCan',bucket:'i_bucket',ropeEnd:'i_rope',bucketCan:'i_bucketCan'};
-const ZOOM={can:'z_can',rope:'z_rope',sardines:'z_sardines',sardine:'z_sardine',fine:'z_fine',peg:'z_peg',ropePeg:'z_ropePeg',pegFish:'z_pegFish',bait:'z_bait',fullCan:'z_fullCan',bucket:'z_bucket',ropeEnd:'z_rope',bucketCan:'z_bucketCan'};
-const NAME={can:'Empty oil can',rope:"Pete's rope",sardines:'Tin of sardines',sardine:'One sardine',fine:'HURTS penalty notice',peg:'Clothespeg',ropePeg:'Rope with peg',pegFish:'Peg with sardine',bait:'Rope with sardine bait',fullCan:'Full oil can',bucket:'Old bucket',ropeEnd:'Rope end',bucketCan:'Bucket with oil can'};
+const ICON={potPeg:'i_potPeg',can:'i_can',rope:'i_rope',sardines:'i_sardines',sardine:'i_sardine',fine:'i_fine',peg:'i_peg',ropePeg:'i_ropePeg',pegFish:'i_pegFish',bait:'i_bait',fullCan:'i_fullCan',bucket:'i_bucket',ropeEnd:'i_rope',bucketCan:'i_bucketCan'};
+const ZOOM={potPeg:'z_potPeg',can:'z_can',rope:'z_rope',sardines:'z_sardines',sardine:'z_sardine',fine:'z_fine',peg:'z_peg',ropePeg:'z_ropePeg',pegFish:'z_pegFish',bait:'z_bait',fullCan:'z_fullCan',bucket:'z_bucket',ropeEnd:'z_rope',bucketCan:'z_bucketCan'};
+const NAME={potPeg:'Lobster-pot peg',can:'Empty oil can',rope:"Clothesline",sardines:'Tin of sardines',sardine:'One sardine',fine:'HURTS penalty notice',peg:'Clothespeg',ropePeg:'Clothesline with peg',pegFish:'Peg with sardine',bait:'Clothesline with sardine bait',fullCan:'Full oil can',bucket:'Old bucket',ropeEnd:'Rope end',bucketCan:'Bucket with oil can'};
 const DESC={
   can:'An empty oil can. The lamp needs filling before dark.',
-  rope:"Pete's rope. Long and sound.",
+  rope:"Odessa's clothesline. Thin cotton cord, but long, and strong enough to haul a full can.",
+  potPeg:"The lobster pot's door peg. Hardwood, thick as my thumb. This one won't snap.",
   sardines:'An open tin of sardines. Pungent enough to fetch every gull on the coast.',
   fine:'Humans for Under-Represented Terrestrial Seabirds. Penalty for Persistent Pestering of a Gull. Nobody saw who delivered it.',
   sardine:'One sardine, slippery and sulking. On its own it won\'t stay put on anything.',
-  peg:'A wooden clothespeg.',
-  ropePeg:"Pete's rope with a clothespeg clipped to the end.",
-  pegFish:'A clothespeg with a sardine pinched in it.',
-  bait:"Rope, peg, sardine. Gull bait.",
+  peg:'A wooden clothespeg. Sun-baked, salt-dried, and older than I am.',
+  ropePeg:"The clothesline, with the hardwood peg knotted on the end.",
+  pegFish:"The hardwood peg, skewered through a sardine. That fish isn't going anywhere.",
+  bait:"Clothesline, hardwood peg, sardine. Gull bait.",
   fullCan:'A full oil can.',
-  ropeEnd:'The loose end of Pete\'s rope, running up over the pulley. You\'re holding on to it. It wants tying to something that can carry a can.',
+  ropeEnd:'The loose end of the clothesline, running up over the pulley. You\'re holding on to it. It wants tying to something that can carry a can.',
   bucket:'An old tin bucket, dented into a permanent scowl. The bottom\'s sound and the wire handle\'s strong. It would carry a can, once there\'s a rope over that pulley to tie it to.',
   bucketCan:'The old bucket with your empty oil can in it. Now it needs a rope on the handle and a way up.'
 };
-const DESCR={sardines:'idle/wince',sardine:'idle/wince',pegFish:'idle/wince',bait:'idle/smug',fullCan:'idle/pleased',bucket:'idle/wry',bucketCan:'idle/pleased'};
+const DESCR={peg:'idle/think',potPeg:'idle/pleased',sardines:'idle/wince',sardine:'idle/wince',pegFish:'idle/wince',bait:'idle/smug',fullCan:'idle/pleased',bucket:'idle/wry',bucketCan:'idle/pleased'};
 const SARD0={n:NAME.sardines,i:'i_sardines',d:DESC.sardines};
 const SARD1={n:'Leftover sardines',i:'i_leftover',d:'The open tin, one sardine short. The rest are past caring. Still plenty here for a hungry gull.'};
 const SARDX={n:'Sealed tin of sardines',i:'i_sealed',z:'z_sardSealed',d:'A sealed tin of sardines. The little key is still soldered to the side.'};
@@ -563,7 +567,7 @@ const ROPES=['rope','ropePeg','bait'],RB0={};ROPES.forEach(r=>RB0[r]=[ICON[r],ZO
 function setRB(){const c=S&&S.rb;ROPES.forEach(r=>{const [i,z,n,d]=RB0[r];if(!c){ICON[r]=i;ZOOM[r]=z;NAME[r]=n;DESC[r]=d;return}
   const suf=r+(c.can?'_can':'');ICON[r]='i_rb_'+suf;ZOOM[r]='z_rb_'+suf;NAME[r]=n+', tied to the bucket';DESC[r]=d+' One end is tied to the old bucket'+(c.can?', with the can inside':'')+'.'})}
 function setSard(v){NAME.sardines=v.n;ICON.sardines=v.i;DESC.sardines=v.d;ZOOM.sardines=v.z}
-const SPOT={barrel:'the rain barrel',pots:'the lobster pots',fgpot:'the big lobster pot',boat:'the rowboat',bench:'the bench',barrow:'the coal barrow',sign:'the signpost',cottage:'the town',boats:'the fishing boats',boulder:'the boulder',bridge:'the bridge',bell:'the fog bell',notice:'the notice board',flags:'the signal flags',pulley:'the pulley',perch:'the signal mast',basket:'the bucket',bucket:'the old bucket',post:'Terry',rockL:'the big rock',door:'the lighthouse door',line:"Odessa's bloomers",socks:"Odessa's socks",costume:'the bathing costume',nightshirt:"Odessa's nightshirt",bloomers:'the bloomers on the mast',odessa:'Odessa',ropeend:'the rope end',sky:'the sky',clouds:'the clouds',sea:'the sea',grass:'the grass',rocks:'the rocks',tower:'the lighthouse',wren:'Wren',haul:'the hauling end'};
+const SPOT={barrel:'the rain barrel',pots:'the lobster pots',fgpot:'the big lobster pot',boat:'the rowboat',bench:'the bench',barrow:'the coal barrow',sign:'the signpost',cottage:'the town',boats:'the fishing boats',boulder:'the boulder',bridge:'the bridge',bell:'the fog bell',notice:'the notice board',flags:'the signal flags',pulley:'the pulley',perch:'the signal mast',basket:'the bucket',bucket:'the old bucket',post:'Terry',rockL:'the big rock',door:'the lighthouse door',line:"Odessa's bloomers",cord:'the clothesline',socks:"Odessa's socks",costume:'the bathing costume',nightshirt:"Odessa's nightshirt",bloomers:'the bloomers on the mast',odessa:'Odessa',ropeend:'the rope end',sky:'the sky',clouds:'the clouds',sea:'the sea',grass:'the grass',rocks:'the rocks',tower:'the lighthouse',wren:'Wren',haul:'the hauling end'};
 const E=t=>"";// joke-slot notes live in the Game sheet now, not on screen (Eric, Dec 10)
 const WRONG={
   notice:i=>`You hold the ${i} up to the notice board. It has nothing to say about it. ${E(`joke — use ${i} on the notice board`)}`,
@@ -574,6 +578,7 @@ const WRONG={
   post:i=>`Terry looks at it, then at you. ${E(`joke — use ${i} on Terry`)}`,
   door:i=>`The door stays locked. If you can't get in, the can will have to go up the outside. ${E(`joke — use ${i} on the lighthouse door`)}`,
   line:i=>`The washing line flaps in the wind. ${E(`joke — use ${i} on the washing line`)}`,
+  cord:i=>`Clothesline. It doesn't need the ${i}. The line itself might be more use to me.`,
   socks:i=>`Odessa's socks don't need that. ${E(`joke — use ${i} on the socks`)}`,
   costume:i=>`The bathing costume doesn't need that. ${E(`joke — use ${i} on the costume`)}`,
   nightshirt:i=>`The nightshirt doesn't need that. ${E(`joke — use ${i} on the nightshirt`)}`,
@@ -594,22 +599,23 @@ const HIGH={pulley:1,perch:1,odessa:1,bloomers:1,clouds:1};
 // specific "obvious tries": text + Wren's reaction
 const SPECIFIC={
   'sardines|post':['Terry lunges for the tin and you pull it back just in time. It\'s too heavy for him to fly off with, so he\'d sit right here and eat the lot. '+E('joke — sardines on Terry'),'startled/shocked'],
-  'rope|post':['Terry pecks the rope. Not food, so not interesting. '+E('joke — rope on Terry'),'shrug/deadpan'],
+  'rope|post':['Terry pecks the clothesline. Not food, so not interesting. '+E('joke — rope on Terry'),'shrug/deadpan'],
   'ropePeg|post':['Terry eyes the peg. Wood isn\'t food either. '+E('joke — rope with peg on Terry'),'shrug/deadpan'],
   'pegFish|post':['Terry snaps at it and you whip it away. He\'d fly off to the signal mast with it, and that would be the last you saw of your peg. '+E('joke — peg with sardine on Terry'),'startled/shocked'],
-  'rope|pulley':['You throw the rope up. It falls well short and lands on your head. '+E('joke — throwing rope at the pulley'),'facepalm/wince'],
+  'rope|pulley':['You throw the clothesline up. It falls well short and lands on your head. '+E('joke — throwing rope at the pulley'),'facepalm/wince'],
   'ropePeg|pulley':['You throw it up. Still well short. '+E('joke — throwing rope with peg at the pulley'),'facepalm/eyeroll'],
   'bait|pulley':['You throw it up. Still well short. '+E('joke — throwing bait rope at the pulley'),'facepalm/eyeroll'],
   'rope|basket':['You could tie it on, but the other end would still need to get up over that pulley. '+E('joke — rope on bucket'),'think/think'],
   'can|odessa':['You hold the can up. She can\'t reach it, you can\'t reach her. '+E('joke — oil can on Odessa'),'reach/deadpan'],
   'can|door':['Locked. Nobody\'s filling anything down here. '+E('joke — oil can on door'),'shrug/eyeroll'],
   'peg|line':['You are not hanging those bloomers back up. Odessa is watching. '+E('joke — clothespeg back on the washing line'),'embarrassed/embarrassed'],
-  'rope|line':['The washing line is fine. It\'s the pulley that needs rope. '+E('joke — rope on washing line'),'shrug/deadpan'],
+  'potPeg|pots':['Lobster pots. Those lobsters are long gone. The peg stays with me.','embarrassed/wince'],
+  'peg|pots':['Lobster pots. A clothespeg won\'t hold that door. Not that the lobsters care any more.','shrug/deadpan'],
   'sardines|odessa':['Odessa: "I\'ve eaten." '+E('joke — sardines on Odessa'),'reach/smug'],
 };
 // ---------- state ----------
 let S;
-const fresh=()=>({sealed:true,inv:['can','rope','sardines'],pegTaken:false,bucket:'found',sel:null,up:false,tied:false,down:false,canIn:false,won:false,busy:false,flying:false,taps:0,wrong:0,hints:0,tier:0,tierKey:''});
+const fresh=()=>({sealed:true,inv:['can','sardines'],pegTaken:false,lineTaken:false,pegSnapped:false,bucket:'found',sel:null,up:false,tied:false,down:false,canIn:false,won:false,busy:false,flying:false,taps:0,wrong:0,hints:0,tier:0,tierKey:''});
 const $=id=>document.getElementById(id);
 // Odessa's window reactions: shown while her line is up, painted pose otherwise
 const OSZ={outraged:[241,277,29],eyeroll:[199,248,0],smug:[196,247,0],impatient:[262,249,0]};
@@ -617,7 +623,7 @@ function odessa(m){const g=$('odessaR');if(!m){g.style.display='none';return}
   const [w,h,drop]=OSZ[m],k=.33,W=w*k,H=h*k,i=$('odImg');
   i.setAttribute('href',SP('o_'+m));i.setAttribute('width',W);i.setAttribute('height',H);i.setAttribute('x',345-W/2);i.setAttribute('y',152+drop*k-H);g.style.display=''}
 // audio cue on every line: a chime when the puzzle moved forward, a bwomp after a wrong try
-const progSig=()=>S?[...S.inv].sort().join()+'|'+[S.sealed,S.pegTaken,S.up,S.tied,S.canIn,S.bucket,S.down,!!S.odWait].join():'';let lastSig='',lastWrong=0;
+const progSig=()=>S?[...S.inv].sort().join()+'|'+[S.sealed,S.pegTaken,S.lineTaken,S.up,S.tied,S.canIn,S.bucket,S.down,!!S.odWait].join():'';let lastSig='',lastWrong=0;
 function cue(){if(!S)return;setTimeout(saveGame,0);const g=progSig();const c=S.wrong>lastWrong?'bad':lastSig&&g!==lastSig?'good':'';if(c){SFX[c]();(window.__cues=window.__cues||[]).push(c)}lastSig=g;lastWrong=S.wrong}
 const msg=(h,who,r,om)=>{cue();if(!who&&/^Odessa: /.test(h)){who='Odessa';h=h.replace(/^Odessa: /,'');om=om||'smug'}
   if(!who&&!msg.box)who='Wren';msg.box=false;
@@ -763,6 +769,7 @@ function renderScene(){
   $('h_ropeend').style.display=S.up&&!S.tied&&!S.flying&&!S.holdEnd?'':'none';
   drawRope();
   $('basketImg').setAttribute('href',SP(S.canIn?'b_bucketCan':'b_bucket'));$('basketImg').style.display=S.bucket==='set'?'':'none';$('h_bucket').style.display=S.bucket==='found'?'':'none';$('bucketLbl').textContent='3 Bucket';document.querySelector('.hs[data-spot="basket"]').style.display=S.bucket==='set'?'':'none';
+  layLaundry();
   $('undiesUp').style.display=S.pegTaken?'none':'';$('bPegL').style.display=S.pegTaken?'none':'';$('bPegR').style.display=S.pegTaken?'none':'';if(!S.bloomFlying)$('h_bloom').style.display=S.pegTaken?'':'none';
   if($('postLbl'))$('postLbl').textContent=onPerch?'4 Rock':'4 Terry';
   layLabels();
@@ -829,6 +836,7 @@ const SFX={
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.55);
     n.connect(f);f.connect(g);if(p){p.pan.value=Math.max(-1,Math.min(1,(x-512)/600));g.connect(p);p.connect(a.destination)}else g.connect(a.destination);n.start(t);n.stop(t+1.6)}catch(_){}},
   gulp(){try{const a=ac(),t=a.currentTime;[0,.22].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(520,t+d);o.frequency.exponentialRampToValueAtTime(140,t+d+.2);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.23)})}catch(_){}},
+  snap(){try{const a=ac(),t=a.currentTime,n=noise(.18),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+.18)}catch(_){}},
   pop(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(900,t+.08);
     g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.15)}catch(_){}},
   thump(){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);
@@ -929,6 +937,35 @@ function ringBell(){if((S.bells||0)>=2)return msg("Fog bell. Better not.",null,'
     "\"Ring that bell again and I'll ring yours!\""];
   const i=S.bells-1;msg(W[i],null,'startled/shocked');
   S.busy=true;setTimeout(()=>{S.busy=false;msg(O[i],'Odessa',i?'embarrassed/wince':'shrug/eyeroll','outraged')},3400)}
+// ---------- the clothesline (Eric, Dec 15): the line that goes over the pulley is Odessa's clothesline ----------
+function blowBloomers(){S.bloomFlying=true;renderScene();
+  const f=$('bloomFly');f.style.display='';SFX.whoosh();
+  const a=f.animate([{transform:'translate(617px,259px) rotate(0deg)'},{transform:'translate(540px,190px) rotate(-40deg)',offset:.2},{transform:'translate(380px,40px) rotate(120deg)',offset:.5},{transform:'translate(190px,-60px) rotate(200deg)',offset:.8},{transform:'translate(96px,-52px) rotate(450deg)'}],{duration:2400,easing:'ease-in-out'});
+  a.onfinish=()=>{f.style.display='none';S.bloomFlying=false;renderScene()}}
+// where each garment lands when the line comes down: [dx, dy, rotate]
+const FALL={fSocks:[-4,92,84],fCostume:[3,96,-78],fNight:[6,94,96]};
+function layLaundry(anim){const down=!!S.lineTaken;
+  $('cordG').style.display=down?'none':'';$('linePegs').style.display=down?'none':'';$('h_line').style.display=down?'none':'';
+  for(const id in FALL){const g=$(id),[dx,dy,r]=FALL[id];if(!anim)g.style.transition='none';
+    g.style.transform=down?`translate(${dx}px,${dy}px) rotate(${r}deg)`:'';g.classList.toggle('down',down);
+    g.querySelector('.hs').classList.toggle('sway',!down);if(!anim){void g.getBBox();g.style.transition=''}}}
+function takeLine(){
+  const bloom=!S.pegTaken;S.lineTaken=true;S.busy=true;
+  if(bloom){S.pegTaken=true;add('peg')}add('rope');renderItems();
+  react('reach/determined',true);SFX.creak(400);
+  layLaundry(true);if(bloom)blowBloomers();setTimeout(()=>SFX.thump(),650);
+  msg("Clothesline. Knot's off, and… "+(bloom?"there go the bloomers. I kept a clothespeg, at least.":"down it all comes."),null,'startled/shocked');
+  setTimeout(()=>{msg(bloom?"\"My WASHING! In the DIRT! And my BLOOMERS are up the MAST!\"":"\"My WASHING! In the DIRT!\"",'Odessa','embarrassed/embarrassed','outraged')},bloom?3000:2400);
+  setTimeout(()=>{S.faceX=352;msg("You could have just come down.",'Wren','shrug/eyeroll')},bloom?6000:5200);
+  setTimeout(()=>{S.busy=false;msg("\"…Fair enough.\"",'Odessa','idle/smug','eyeroll')},bloom?8600:7800);
+}
+function snapPeg(other){
+  remove('peg');S.pegSnapped=true;renderItems();SFX.snap();
+  S.zk='snap';$('zImg').src=SP('z_pegSnap');$('zName').textContent='Clothespeg (snapped)';$('zDesc').textContent='Sun-baked to kindling. Two halves and a spring.';
+  $('zOpen').style.display='none';$('zTake').style.display='none';$('zoom').classList.add('on');
+  const good=['potPeg','ropePeg','pegFish','bait'].some(k=>S.inv.includes(k))||S.up;react('startled/wince',true);
+  snapPeg.line=()=>msg("Clothespeg. Snap. Odessa's been airing those since the Monroe administration. "+(good?"Good thing I've got the lobster pot's.":"I need a tougher peg."),null,'startled/wince');
+}
 function aim(spot){const h=document.querySelector(`.hs[data-spot="${spot}"] .hit`);try{const b=h.getBBox();S.faceX=b.x+b.width/2;S.faceY=b.y+b.height/2}catch(_){S.faceX=S.faceY=null}}
 function look(spot){aim(spot);
   if(S.odWait&&(spot==='door'||spot==='odessa'||spot==='tower')){takeCan();return}
@@ -959,16 +996,14 @@ function look(spot){aim(spot);
   if((spot==='basket'||spot==='ropeend')&&S.up&&!S.tied)return tryTie(spot);
   if(spot==='basket'&&!S.up&&S.canIn){S.canIn=false;add('can');renderItems();renderScene();return msg("Can's back out. It wasn't going anywhere.",null,'shrug/deadpan')}
   if(spot==='haul')return haul();
-  if(spot==='line'&&!S.pegTaken){
-    S.pegTaken=true;S.bloomFlying=true;add('peg');renderItems();renderScene();S.busy=true;
-    const f=$('bloomFly');f.style.display='';SFX.whoosh();
-    const a=f.animate([{transform:'translate(617px,259px) rotate(0deg)'},{transform:'translate(540px,190px) rotate(-40deg)',offset:.2},{transform:'translate(380px,40px) rotate(120deg)',offset:.5},{transform:'translate(190px,-60px) rotate(200deg)',offset:.8},{transform:'translate(96px,-52px) rotate(450deg)'}],{duration:2400,easing:'ease-in-out'});
-    a.onfinish=()=>{f.style.display='none';S.bloomFlying=false;renderScene()};
+  if(spot==='line'&&!S.pegTaken&&!S.lineTaken){
+    S.pegTaken=true;add('peg');renderItems();blowBloomers();S.busy=true;
     msg("One peg off. Uh oh. Up, up, up… "+E('joke — bloomers blow away'),null,'startled/shocked');
     setTimeout(()=>{msg("…right to the top of the mast. "+E('joke — bloomers on the mast'),null,'embarrassed/embarrassed')},2500);
     setTimeout(()=>{S.busy=false;msg("\"Get those DOWN!\"",'Odessa','embarrassed/embarrassed','outraged')},5200);
     return;
   }
+  if(spot==='cord'&&!S.lineTaken)return takeLine();
   const L={
     fgpot:["Lobster traps. Empty, like Terry's soul.",'idle/deadpan'],
     pots:["Lobster pots. Empty now. Odessa's still sore about her dinner. "+E('seed — pots after the lobsters are freed'),'shrug/deadpan'],
@@ -981,9 +1016,9 @@ function look(spot){aim(spot);
     boats:["Fishing boats. They'll want lights by dark. "+E('seed — boats at sea'),'think/think'],
     boulder:["Mossy boulder. It's having a calmer day than me. "+E('seed — the boulder'),'idle/wry'],
     notice:["“Brindle Lighthouse.” AKA Odessa's crib.",'idle/wry'],
-    pulley:[!S.up?"Pulley, under her window. No rope, and way too high."
-      :onPerch?"Pulley. Rope's over it, and Terry's up on the mast holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
-      :"Pulley. Pete's rope runs over it, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
+    pulley:[!S.up?"Pulley, under her window. Nothing over it, and way too high."
+      :onPerch?"Pulley. The clothesline's over it, and Terry's up on the mast holding the far end."+(S.tied?" The other end is tied to the bucket.":S.bucket==='set'?" This end wants tying to the bucket.":" The other end dangles under the pulley with nothing to tie on to.")
+      :"Pulley. The clothesline runs over it, from the bucket down to Terry on the big rock.",!S.up?'reach/think':'think/think'],
     perch:[S.up&&!S.down?"Signal mast. Terry's up on the yardarm with the rope. He'd only come down for food, and not far. "+E('joke — Terry on the yardarm'):S.pegTaken?"Signal mast. Storm flags, and now Odessa's bloomers. "+E('seed — the signal mast'):"Signal mast. Storm flags. Yardarm's right up by the pulley. "+E('seed — the signal mast'),'think/think'],
     rockL:[S.down?"Big flat rock. Terry's face-first in the tin, and all that gull is holding the bucket up. "+E('joke — Terry eating on the big rock'):S.up?"A big flat rock, right under Terry's yardarm. "+E('seed — the big rock'):"A big flat rock. "+E('seed — the big rock'),S.down?'idle/wince':'think/think'],
     basket:[!S.up?(S.canIn?"Old bucket, with the can in it. Pulley still needs a rope.":"Old bucket, on the barrel. Pulley still needs a rope.")
@@ -996,13 +1031,13 @@ function look(spot){aim(spot);
     clouds:["Clouds. In no hurry. Unlike me. "+E('joke — look at a cloud'),'think/think'],
     sky:["The sky. Dark in an hour. I need that oil. "+E('joke — look at the sky'),'think/think'],
     sea:["The sea. Lots of water, no lamp oil. "+E('joke — look at the sea'),'idle/wry'],
-    grass:[S.pegTaken?"Salt-burned grass. At least Odessa's bloomers aren't in it. "+E('joke — grass after bloomers'):"Salt-burned grass. Everything useful today is up off the ground. "+E('joke — look at the grass'),S.pegTaken?'embarrassed/wince':'idle/deadpan'],
+    grass:[S.lineTaken?"Salt-burned grass, with Odessa's washing in it. Not my finest moment.":S.pegTaken?"Salt-burned grass. At least Odessa's bloomers aren't in it. "+E('joke — grass after bloomers'):"Salt-burned grass. Everything useful today is up off the ground. "+E('joke — look at the grass'),S.pegTaken?'embarrassed/wince':'idle/deadpan'],
     rocks:["Rocks. Wet, slippery, and no help to me. "+E('joke — look at the rocks'),'shrug/deadpan'],
     tower:["The lighthouse. Too smooth to climb. The pulley's the only way up. "+E('joke — look at the lighthouse'),'think/think'],
-    line:["Washing line. One pair of bloomers lighter. I've got my peg. "+E('joke — second look at the washing line'),'embarrassed/wince'],
-    socks:[S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. Maybe another peg's looser. "+E('joke — look at the socks'),'idle/wince'],
-    costume:[S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. Can't all be this stubborn. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
-    nightshirt:[S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. Something on this line must be hanging on by less. "+E('joke — look at the nightshirt'),'idle/deadpan'],
+    line:["Washing line. One pair of bloomers lighter. Long bit of line, though, if it came down. "+E('joke — second look at the washing line'),'embarrassed/wince'],
+    socks:[S.lineTaken?"Odessa's socks, in the dirt. The line was the useful part.":S.pegTaken?"Odessa's socks. Got my peg, so leave her the socks. "+E('joke — socks after the peg'):"Odessa's socks. Pegged tight. Maybe another peg's looser. "+E('joke — look at the socks'),'idle/wince'],
+    costume:[S.lineTaken?"Bathing costume, in the dirt. She can rinse it in the sea.":S.pegTaken?"A striped bathing costume. One peg's all I need, and I have it. "+E('joke — costume after the peg'):"A bathing costume. Odessa swims? Pegs stuck with salt. Can't all be this stubborn. "+E('joke — look at the bathing costume'),'unimpressed/brow'],
+    nightshirt:[S.lineTaken?"Odessa's nightshirt, in the dirt. Not hanging it back up. No line.":S.pegTaken?"Odessa's nightshirt. I have a peg already. Don't push my luck. "+E('joke — nightshirt after the peg'):"Odessa's nightshirt. Pegged down hard. Something on this line must be hanging on by less. "+E('joke — look at the nightshirt'),'idle/deadpan'],
     bloomers:["Odessa's bloomers, flying from the mast. The skull and crossbones explains a lot. They look good there. I'm not touching them. "+E('joke — bloomers flag'),'embarrassed/wince'],
   };
   msg(L[spot][0],null,L[spot][1]);
@@ -1069,11 +1104,11 @@ function freeLobsters(){
   S.busy=true;walkTo('mpot',()=>{S.faceX=1000;S.faceY=320;S.busy=false;
     // close-up first (Eric): three sad lobsters, with the choice to open the pot
     S.zk='pots';$('zImg').src=SP('z_pots');$('zName').textContent='Lobster pot';
-    $('zDesc').textContent="Three lobsters in there, looking at me like I'm their last hope. The door's only held by a wooden peg.";
-    $('zTake').style.display='none';$('zOpen').style.display='';$('zoom').classList.add('on');react('idle/wince');});
+    $('zDesc').textContent="Three lobsters in there, looking at me like I'm their last hope. The door's held shut by a stout hardwood peg.";
+    $('zTake').style.display='none';$('zOpen').style.display='';$('zOpen').textContent='Take the peg';$('zoom').classList.add('on');react('idle/wince');});
 }
-function openPot(){S.busy=true;react('reach/determined',true);SFX.creak(500);
-    msg("Lobster pot. Peg out, door open. Go on, lads.",null,'reach/determined');
+function openPot(){S.busy=true;react('reach/determined',true);SFX.creak(500);add('potPeg');renderItems();
+    msg("Lobster pot. Good hardwood peg. I'll just borrow… oh. That peg was the door.",null,'reach/determined');
     setTimeout(()=>{S.lobGo=true;$('lobMesh').style.display='none';const els=LOBS.map((_,i)=>$('lob'+i));els.forEach(e=>{e.style.filter='';$('lobs').appendChild(e)});let yelled=false;
       // out of the pots, down the path past the lighthouse (and Odessa), across the front of the grass, over the rocks into the sea
       // routed like Wren (around the rocks, mast and bucket), out of the pots, past the lighthouse, across the grass,
@@ -1117,7 +1152,7 @@ function use(k,spot){aim(spot);
   if(terryHere(spot))flap();
   if(S.rb&&ROPES.includes(k)&&['barrel','basket','pulley'].includes(spot)){S.wrong++;return msg("The bucket can stand there once the other end's up over the pulley. "+(k==='bait'?"Terry can take it up.":"I can't reach that high.")+" "+E('joke — tied bucket under the pulley too soon'),null,'think/think')}
   if(k==='bait'&&spot==='post'&&!S.up){
-    remove('bait');renderItems();S.busy=true;S.ropeFlight='up';S.wrapped=false;S.endY=410;fly(false);renderScene();
+    squawk();remove('bait');renderItems();S.busy=true;S.ropeFlight='up';S.wrapped=false;S.endY=410;fly(false);renderScene();
     S.endY=PC.y+6;
     tweenTerry([[640,412],[540,300],[390,170],[268,98],[214,84],[178,80],[150,77]],3000,(x,y,u)=>{if(!S.wrapped&&u>.6&&x<PC.x+2)S.wrapped=true;if(S.wrapped)S.endY=Math.min(214,S.endY+5)},
       ()=>{S.up=true;S.ropeFlight=null;S.flying=false;S.endY=214;S.gulp='hold';renderScene();
@@ -1127,14 +1162,14 @@ function use(k,spot){aim(spot);
         if(rb)walkTo('m4',()=>{S.bucket='set';S.canIn=rb.can;S.rb=null;setRB();tieDone();S.busy=false;
           msg("Bucket on the barrel, right under the pulley."+(S.canIn?" Now Terry needs a reason to come down.":" Now the can goes in.")+" "+E('joke — bucket set on the barrel'),null,'idle/determined')})});
     const rb=S.rb;
-    msg("Got it! He's dragged the rope up over the pulley"+(rb?", and the bucket's still tied to my end.":", and the loose end's dangling underneath."+(S.bucket==='set'?" Right over the bucket.":" Nothing on it to carry the can, though."))+" "+E('joke — Terry takes the bait'),null,'laugh/laugh');
+    msg("Got it! He's dragged the clothesline up over the pulley"+(rb?", and the bucket's still tied to my end.":", and the loose end's dangling underneath."+(S.bucket==='set'?" Right over the bucket.":" Nothing on it to carry the can, though."))+" "+E('joke — Terry takes the bait'),null,'laugh/laugh');
     if(!rb)setTimeout(()=>{S.busy=false},3300);return;
   }
   if(k==='sardines'&&spot==='post'&&onPerch){S.wrong++;return msg("He won't fly all the way back here with the rope. Somewhere right under him. "+E('joke — tin on the far rock'),null,'think/think')}
   if(k==='sardines'&&spot==='rockL'&&onPerch){
     // physics: the gull's weight comes down, so the load on the other end goes up. Only worth it with the can tied on.
-    if(!S.tied)return msg("Not yet. If he comes down for these now, he'll drag the rope clean off the pulley. Tie the bucket on first. "+E('joke — tin before the bucket is tied'),null,'think/wince');
-    if(!S.canIn)return msg("Not yet. Down he'd come, and up would go an empty bucket. Can in first. "+E('joke — tin before the can is in'),null,'think/think');
+    if(!S.tied){S.wrong++;return msg("Not yet. If he comes down for these now, he'll drag the rope clean off the pulley. Tie the bucket on first. "+E('joke — tin before the bucket is tied'),null,'think/wince')}
+    if(!S.canIn){S.wrong++;return msg("Not yet. Down he'd come, and up would go an empty bucket. Can in first. "+E('joke — tin before the can is in'),null,'think/think')}
     remove('sardines');renderItems();S.busy=true;S.tinOn=true;S.ropeFlight='down';fly(false);renderScene();
     const B=$('basket');B.style.transition='none';SFX.creak(2600);
     tweenTerry([[150,77],[130,170],[148,300],[176,414]],2600,(x,y,u)=>{S.lift=66*u;B.style.transform=`translateY(${-S.lift}px)`},
@@ -1168,7 +1203,8 @@ function use(k,spot){aim(spot);
   S.wrong++;if(spot==='post')flap();
   const sp=SPECIFIC[k+'|'+spot];
   if(sp)return msg(sp[0],null,sp[1]);
-  msg(WRONG[spot](nm),null,HIGH[spot]?'reach/deadpan':wrongR());
+  const sn=(SPOT[spot]||'that').replace(/^the /,''),W=WRONG[spot]||(i=>`${sn[0].toUpperCase()+sn.slice(1)}. The ${i} won't help there.`);
+  msg(W(nm),null,HIGH[spot]?'reach/deadpan':wrongR());
 }
 // ---------- combine ----------
 const COMBO={
@@ -1178,15 +1214,19 @@ const COMBO={
   'can+sardines':{fail:"Extra oily! No. "+E('your line — sardines in the oil can'),r:'laugh/laugh'},
   'can+rope':{fail:"Doesn't fit. Wouldn't help. "+E('joke — rope in the oil can'),r:'facepalm/eyeroll'},
   'can+peg':{fail:"Now it's an oil can with a peg on it. "+E('joke — peg on the oil can'),r:'shrug/deadpan'},
-  'rope+sardine':{fail:"Too slippery. Needs something to pinch it. "+E('joke — sardine won\'t stay on rope'),r:'think/wince'},
+  'rope+sardine':{fail:"Too slippery to tie on. It needs something through it. "+E('joke — sardine won\'t stay on rope'),r:'think/wince'},
   'rope+sardines':{fail:"Not the whole tin. Just one sardine. "+E('joke — whole tin on the rope'),r:'shrug/deadpan'},
   'can+sardine':{fail:"Extra oily! No. "+E('your line — sardine in the oil can'),r:'laugh/laugh'},
-  'peg+rope':{out:'ropePeg',txt:"Peg on the rope. "+E('joke — rope with peg'),r:'idle/pleased'},
-  'ropePeg+sardine':{out:'bait',txt:"Sardine in the peg. Gull bait. "+E('joke — baited rope'),r:'idle/determined'},
-  'peg+sardine':{out:'pegFish',txt:"Sardine in the peg. "+E('joke — peg with sardine'),r:'idle/determined'},
+  'peg+rope':{snap:1},'peg+sardine':{snap:1},'peg+ropePeg':{snap:1},
+  'peg+potPeg':{fail:"Two pegs. One of them is any good.",r:'shrug/deadpan'},
+  'can+potPeg':{fail:"An oil can with a peg in the spout. No.",r:'shrug/deadpan'},
+  'potPeg+rope':{out:'ropePeg',txt:"Hardwood peg, knotted on the end of the clothesline.",r:'idle/pleased'},
+  'ropePeg+sardine':{out:'bait',txt:"Sardine, skewered on the peg. Gull bait.",r:'idle/determined'},
+  'potPeg+sardine':{out:'pegFish',txt:"Straight through the sardine. It's not going anywhere.",r:'idle/determined'},
   'ropePeg+sardines':{fail:"Not the whole tin. Tap the tin and take just one sardine out. "+E('joke — whole tin in the peg'),r:'shrug/deadpan'},
   'peg+sardines':{fail:"Not the whole tin. Just one sardine. "+E('joke — whole tin in the peg'),r:'shrug/deadpan'},
-  'pegFish+rope':{out:'bait',txt:"Peg and sardine on the rope. "+E('joke — baited rope'),r:'idle/smug'},
+  'potPeg+sardines':{fail:"Not the whole tin. Just one sardine.",r:'shrug/deadpan'},
+  'pegFish+rope':{out:'bait',txt:"Peg and sardine, knotted on the clothesline.",r:'idle/smug'},
 };
 function combine(a,b){
   if(S.sealed&&(a==='sardines'||b==='sardines')){S.sel=null;return sealedNo()}
@@ -1202,6 +1242,7 @@ function combine(a,b){
     walkTo('m4',()=>{remove(o);S.bucket='set';S.canIn=o==='bucketCan';tieDone();S.busy=false;
       msg("Bowline on the handle, bucket on the barrel."+(S.canIn?"":" Now the can goes in.")+" "+E('joke — tying the bucket'),null,'idle/determined')});return}
   if(!c){S.wrong++;renderItems();return msg(`Not sure that helps. ${E(`joke — combine ${NAME[a]} with ${NAME[b]}`)}`,null,wrongR())}
+  if(c.snap)return snapPeg();
   if(c.fail){S.wrong++;renderItems();return msg(c.fail,null,c.r)}
   if(a!==c.keep)remove(a);if(b!==c.keep)remove(b);add(c.out);renderItems();msg(c.txt,null,c.r);
 }
@@ -1222,13 +1263,15 @@ function hintLines(full){
   else if(S.loot){key='L';H=['Something of yours is missing.','Terry dropped it on the rocks at the foot of the lighthouse.','Tap the rocks beside the lighthouse to get it back.'];}
   else if(S.sealed&&!S.up){key='S';H=['Something in my satchel isn\'t ready to use yet.','The tin of sardines is still sealed. Tap it in my satchel for a closer look.','Tap the tin of sardines, then "Open it".'];}
   else if(!S.up){
-    key='A';let ans="Tap the open tin and take one sardine. Clip the clothespeg onto Pete's rope, pinch the sardine in the peg, then give the baited rope to Terry.";
-    if(has('bait'))ans='Give the rope with sardine bait to Terry.';
-    else if(has('ropePeg'))ans=has('sardine')?'Drag the sardine onto the rope with the peg, then give it to Terry.':'Tap the tin to take one sardine, put it in the peg on the rope, then give it to Terry.';
-    else if(has('pegFish'))ans='Clip the peg with the sardine onto Pete\'s rope, then give it to Terry.';
-    else if(!S.pegTaken)ans="Take the clothespeg off Odessa's bloomers and clip it onto Pete's rope. Tap the tin to take one sardine, pinch it in the peg, then give the baited rope to Terry.";
-    H=['The can needs a rope run over that pulley, and you can\'t reach it. Who around here can get up high?',
-       'Terry takes anything edible somewhere high to eat it, and the signal mast\'s yardarm, right by the pulley, is his favourite spot. If a sardine were on the end of the rope… but a sardine won\'t hold on a rope on its own. It needs something to fasten it.',ans];
+    key='A';const rope=['rope','ropePeg','bait'].some(has),good=['potPeg','ropePeg','pegFish','bait'].some(has),fish=['sardine','pegFish','bait'].some(has);let ans;
+    if(has('bait'))ans='Give the clothesline with the sardine bait to Terry.';
+    else{const p=[];
+      if(!rope)p.push("Untie Odessa's clothesline: tap the line itself, up by the posts.");
+      if(!good)p.push(S.pegSnapped||S.freed?"Take the hardwood peg from the lobster pot's door: tap the stacked pots.":has('peg')?"Try the clothespeg on a sardine.":"Take a clothespeg off Odessa's bloomers.");
+      if(!fish)p.push('Tap the open tin and take one sardine.');
+      p.push('Knot the peg on the clothesline, skewer the sardine on it, and give it to Terry.');ans=p.join(' ')}
+    H=['The can needs a line run over that pulley, and you can\'t reach it. Who around here can get up high?',
+       'Terry takes anything edible somewhere high to eat it, and the signal mast\'s yardarm, right by the pulley, is his favourite spot. A sardine on the end of a long line would do it, but a sardine won\'t stay on a line by itself. It needs a peg through it.',ans];
   }else if(!S.tied&&S.bucket!=='set'){key='F';H=['The rope end is dangling from the pulley, but there\'s nothing on it to carry the can.','There\'s an old bucket lying at the foot of the lighthouse.',S.bucket==='found'?'Take the old bucket by the lighthouse door and set it on the rain barrel, right under the dangling rope end.':'Drag the bucket onto the rain barrel, right under the dangling rope end.'];}
   else if(!S.tied){key='B';H=['The rope is over the pulley, but the near end is just dangling.','That end hangs right over the bucket. It needs tying on.',(tieMode==='take'?(S.bucket==='set'?'Tap the dangling rope end, or the bucket, and Wren ties them together.':'Drag the old bucket onto the rain barrel. Wren ties the rope on.'):tieMode==='steps'?'Tap the rope end, then tap the bowline steps in order: loop, round the handle, up, round the back, down.':'Tap the rope end, or the bucket, to tie the rope to the bucket.')];}
   else if(!S.canIn){key='D';H=['The bucket is tied on. What needs to go up to Odessa?','Odessa fills whatever reaches her window.','Put the empty oil can in the bucket.'];}
@@ -1245,11 +1288,11 @@ function hintLines(full){
 }));
 function zoom(k){
   S.zk=k;$('zImg').src=SP(ZOOM[k]);$('zName').textContent=NAME[k];$('zDesc').textContent=DESC[k];
-  $('zOpen').style.display=k==='sardines'&&S.sealed?'':'none';
+  $('zOpen').style.display=k==='sardines'&&S.sealed?'':'none';$('zOpen').textContent='Open it';
   $('zTake').style.display=k==='sardines'&&!S.sealed&&!S.up&&!['sardine','pegFish','bait'].some(x=>S.inv.includes(x))?'':'none';$('zoom').classList.add('on');
   react(k==='sardines'&&S.sealed?'idle/think':DESCR[k]||'idle/wry');
 }
-const potShut=()=>{if(S.zk==='pots'){S.zk=null;msg("Lobster pots. Odessa's dinner. Not mine to set free… probably.",null,'idle/think')}};
+const potShut=()=>{if(S.zk==='snap'){S.zk=null;snapPeg.line&&snapPeg.line();snapPeg.line=null;return}if(S.zk==='pots'){S.zk=null;msg("Lobster pots. Odessa's dinner. Not mine to set free… probably.",null,'idle/think')}};
 $('zClose').onclick=()=>{$('zoom').classList.remove('on');potShut()};
 $('zTake').onclick=()=>{$('zoom').classList.remove('on');add('sardine');setSard(SARD1);renderItems();
   msg("One sardine. The others look away. "+E('joke — taking one sardine'),null,'idle/wince')};
@@ -1412,7 +1455,7 @@ $('tieBtn').onclick=e=>{e.stopPropagation();const i=(TIES.findIndex(t=>t[0]===ti
 $('reset').onclick=()=>{localStorage.removeItem('lhSave');start()};$('again').onclick=()=>{localStorage.removeItem('lhSave');start()};
 // SAVE GAME: progress is kept on this device after every line and every few seconds, at calm moments only
 // (never mid-walk, mid-flight or during the finale). Opening the page again picks up where you left off.
-const SKIP=new Set(['busy','flying','tween','ropeFlight','holdEnd','hauling','bloomFlying','terryGone','awayT','lobGo','flapping','zk','sel','walk','lift','swing','odWait','won','gulp']);
+const SKIP=new Set(['zkSnap','busy','flying','tween','ropeFlight','holdEnd','hauling','bloomFlying','terryGone','awayT','lobGo','flapping','zk','sel','walk','lift','swing','odWait','won','gulp']);
 function saveGame(){if(S&&S.won){localStorage.removeItem('lhSave');return}if(!S||S.busy||S.flying||S.tween||S.ropeFlight||S.lobGo||S.down||S.won||walking||S.bloomFlying)return;
   const o={};for(const k in S)if(!SKIP.has(k))o[k]=S[k];o.inv=[...S.inv];o.sardV=NAME.sardines===SARD1.n?1:NAME.sardines===SARD0.n?0:'X';o.at=SPOTW[wrenAt]||SPOTW.m1;
   try{localStorage.setItem('lhSave',JSON.stringify(o))}catch(_){}}
@@ -1425,11 +1468,11 @@ function loadGame(){let o;try{o=JSON.parse(localStorage.getItem('lhSave')||'null
 // ---------- help levels (Eric, Dec 10): Normal = no glow; Easy = yellow on everything you can tap;
 // Super Easy = cyan on what the puzzle still needs, yellow on the rest; Widdle Baby = Super Easy + labels.
 const HELP=['Normal','Easy','Super Easy','Widdle Baby'];let help=+(localStorage.getItem('lhHelp')??1);if(!(help>=0&&help<4))help=1;
-const NEED={line:()=>!S.pegTaken,post:()=>!S.up,bucket:()=>S.bucket==='found',barrel:()=>S.bucket==='held',basket:()=>S.bucket==='set'&&(!S.tied||!S.canIn),ropeend:()=>S.up&&!S.tied,rockL:()=>S.up&&!S.down,door:()=>!!S.odWait};
+const NEED={cord:()=>!S.lineTaken,pots:()=>!S.freed&&!['potPeg','ropePeg','pegFish','bait'].some(k=>S.inv.includes(k))&&!S.up,post:()=>!S.up,bucket:()=>S.bucket==='found',barrel:()=>S.bucket==='held',basket:()=>S.bucket==='set'&&(!S.tied||!S.canIn),ropeend:()=>S.up&&!S.tied,rockL:()=>S.up&&!S.down,door:()=>!!S.odWait};
 function glowTargets(){const T=[];const add=(el,k,ring)=>{if(el)T.push([el,k,ring])};
   document.querySelectorAll('.hs.sway').forEach(g=>g.querySelectorAll('image').forEach(i=>add(i,g.dataset.spot)));
   document.querySelectorAll('#h_bucket image').forEach(i=>add(i,'bucket'));add($('basketImg'),'basket');add($('terryImg'),S.up&&!S.down?'perch':S.down?'rockL':'post');
-  add($('rockT'),'post');document.querySelectorAll('#bloomFlag image').forEach(i=>add(i,'bloomers'));add($('flagHoist'),'flags');add($('odFull'),'door');add($('ropeTip'),'ropeend');
+  add($('rockT'),'post');document.querySelectorAll('#bloomFlag image').forEach(i=>add(i,'bloomers'));add($('flagHoist'),'flags');add($('odFull'),'door');add($('ropeTip'),'ropeend');add($('cord'),'cord');
   document.querySelectorAll('.pOut[data-k]').forEach(e=>add(e,e.dataset.k,1));return T}
 function applyGlow(){if(!S)return;for(const [el,k,ring] of glowTargets()){
     if(k==='door'&&ring&&S.odWait){el.style.display='none';continue}  // the doorway glow would sit behind her; she glows instead
